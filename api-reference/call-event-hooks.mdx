@@ -142,7 +142,7 @@ Fired after the call ends. Contains the complete conversation history and the LL
 | `shortSummary` | `string \| null` | Short LLM-generated summary of the call |
 | `summary` | `string \| null` | Full LLM-generated summary of the call |
 | `callRecording` | `string \| null` | Base64-encoded audio recording of the entire call. Omitted when the hook has `includeAudio` set to `false` or the Assistant or Agent has `recordCalls` set to `false`. |
-| `stereoRecordingUrl` | `string \| null` | URL of the stereo recording, with the caller on the left channel and the bot on the right. Fetch it with your API token, like [Get Stereo Session Recording](/api-reference/sessions/recording-stereo). Omitted when no stereo recording exists. |
+| `stereoRecordingUrl` | `string \| null` | URL of the stereo recording, with the caller on the left channel and the bot on the right. Fetch it with your API token. Omitted when no stereo recording exists. |
 | `transport` | `object \| null` | Transport info |
 | `messages` | `array` | Ordered conversation history |
 
