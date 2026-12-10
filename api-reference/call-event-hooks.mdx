@@ -142,7 +142,7 @@ Fired after the call ends. Contains the complete conversation history and the LL
 | `shortSummary` | `string \| null` | Short LLM-generated summary of the call |
 | `summary` | `string \| null` | Full LLM-generated summary of the call |
 | `callRecording` | `string \| null` | Base64-encoded audio recording of the entire call. Omitted when the hook has `includeAudio` set to `false` or the Assistant or Agent has `recordCalls` set to `false`. |
-| `stereoRecordingUrl` | `string \| null` | URL of the stereo recording, with the caller on the left channel and the bot on the right. Fetch it with your API token. Omitted when no stereo recording exists. |
+| `stereoRecordingUrl` | `string \| null` | URL of the stereo recording, with the caller on the left channel and the bot on the right. Fetch it with your API token. Omitted when no stereo recording exists, for example when the Assistant or Agent has `recordCalls` set to `false`. |
 | `transport` | `object \| null` | Transport info |
 | `messages` | `array` | Ordered conversation history |
 
@@ -352,7 +352,7 @@ Call Event Hooks are configured per Assistant or Agent — they are not a standa
 1. Open the Assistant or Agent you want to configure.
 2. Navigate to the **Event Hooks** section.
 3. Click **Add Hook** (**Hinzufügen**), select the hook type, and enter your target URL and HTTP method.
-4. For a `call_concluded` hook, select **Include Audio** (**Audio mitsenden**) if the payload should contain the call audio.
+4. For a `call_concluded` hook, select **Include Audio** (**Audio mitsenden**) if the payload should contain the call audio. The **Record calls** setting of the Assistant or Agent also affects the audio. See [Audio in the payload](#audio-in-the-payload).
 5. Save. The hook is now active for all future calls on that Assistant or Agent.
 
 To update a hook, edit the URL in place and save. To remove a hook, delete it from the list and save.

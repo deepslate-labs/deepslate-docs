@@ -3043,6 +3043,13 @@
             "example": {
               "target_url": "https://my.updated.service/transcript",
               "secret_key": "n3w_s3cr3t"
+            },
+            "properties": {
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              }
             }
           }
         },
@@ -3171,6 +3178,13 @@
             "example": {
               "target_url": "https://my.updated-service.com/call_event",
               "auth_token": "bearer_xyz987"
+            },
+            "properties": {
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              }
             }
           }
         },
@@ -3389,6 +3403,13 @@
             "example": {
               "target_url": "https://my.internal.service/transcript",
               "secret_key": "s3cr3t_tr4nscr1pt"
+            },
+            "properties": {
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              }
             }
           }
         },
@@ -3503,6 +3524,13 @@
             "example": {
               "target_url": "https://my.internal.service/transcript",
               "secret_key": "s3cr3t_tr4nscr1pt"
+            },
+            "properties": {
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              }
             }
           }
         },
@@ -3667,6 +3695,13 @@
             "example": {
               "target_url": "https://my.service.com/call_event",
               "auth_token": "bearer_abc123"
+            },
+            "properties": {
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              }
             }
           }
         },
@@ -3795,6 +3830,13 @@
             "example": {
               "target_url": "https://my.service.com/call_event",
               "auth_token": "bearer_abc123"
+            },
+            "properties": {
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              }
             }
           }
         },
