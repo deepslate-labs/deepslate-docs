@@ -3047,8 +3047,7 @@
             "properties": {
               "includeAudio": {
                 "type": "boolean",
-                "default": false,
-                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               }
             }
           }
@@ -3182,8 +3181,7 @@
             "properties": {
               "includeAudio": {
                 "type": "boolean",
-                "default": false,
-                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               }
             }
           }
@@ -3408,7 +3406,7 @@
               "includeAudio": {
                 "type": "boolean",
                 "default": false,
-                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               }
             }
           }
@@ -3528,8 +3526,7 @@
             "properties": {
               "includeAudio": {
                 "type": "boolean",
-                "default": false,
-                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               }
             }
           }
@@ -3700,7 +3697,7 @@
               "includeAudio": {
                 "type": "boolean",
                 "default": false,
-                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               }
             }
           }
@@ -3834,8 +3831,7 @@
             "properties": {
               "includeAudio": {
                 "type": "boolean",
-                "default": false,
-                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               }
             }
           }
