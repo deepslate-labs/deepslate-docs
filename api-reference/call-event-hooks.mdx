@@ -10,7 +10,7 @@ Call Event Hooks are outbound HTTP webhooks that fire at specific points in a ca
 | Type | Fires when |
 |------|-----------|
 | `call_started` | The call is connected and audio has begun |
-| `call_concluded` | The call has ended. Includes the full conversation transcript and the summaries. Can include the call audio. |
+| `call_concluded` | The call has ended. Includes the full conversation transcript and the summaries. Includes call audio when [`includeAudio`](#audio-in-the-payload) is `true`. |
 
 ## Delivery
 
