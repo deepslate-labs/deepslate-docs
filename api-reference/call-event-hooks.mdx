@@ -10,7 +10,7 @@ Call Event Hooks are outbound HTTP webhooks that fire at specific points in a ca
 | Type | Fires when |
 |------|-----------|
 | `call_started` | An assistant call is connected and audio has begun. |
-| `call_concluded` | An answered call has ended. Includes the conversation transcript, the summaries, and the call recording. |
+| `call_concluded` | An answered call has ended. Includes the conversation transcript and summaries. Includes call audio when [`includeAudio`](#audio-in-the-payload) is `true`. |
 
 ## Call IDs
 
@@ -137,7 +137,9 @@ Fired when an assistant call is connected. It does not fire for agent calls. In 
 
 ### `call_concluded`
 
-Fired after an answered call ends, also when the call ends with an error. Contains the conversation history, the LLM-generated summaries, and the call recording if recording is on. An agent call that is never answered sends no `call_concluded` event.
+Fired after an answered call ends, even if it ends with an error. An agent call that is never answered sends no `call_concluded` event.
+
+The payload contains the conversation history and the LLM-generated summaries. The call audio is included only if the hook has `includeAudio` set to `true`. See [Audio in the payload](#audio-in-the-payload).
 
 **Fields**
 
@@ -150,12 +152,14 @@ Fired after an answered call ends, also when the call ends with an error. Contai
 | `endedAt` | `number \| null` | Call end time as a Unix timestamp in **milliseconds** |
 | `shortSummary` | `string \| null` | Short LLM-generated summary of the call |
 | `summary` | `string \| null` | Full LLM-generated summary of the call |
-| `callRecording` | `string \| null` | Base64-encoded MP3 recording of the entire call. Omitted when the Assistant or Agent has `recordCalls` set to `false`. |
-| `stereoRecordingUrl` | `string \| null` | URL of the stereo recording, with the caller on the left channel and the bot on the right. Fetch it with your API token, like [Get Stereo Session Recording](/api-reference/sessions/recording-stereo). Omitted when no stereo recording exists. |
+| `callRecording` | `string \| null` | Base64-encoded MP3 recording of the entire call. Omitted when the hook has `includeAudio` set to `false` or the Assistant or Agent has `recordCalls` set to `false`. |
+| `stereoRecordingUrl` | `string \| null` | URL of the stereo recording, with the caller on the left channel and the bot on the right. Fetch it with your API token, like [Get Stereo Session Recording](/api-reference/sessions/recording-stereo). Omitted when no stereo recording exists, for example when the Assistant or Agent has `recordCalls` set to `false`. |
 | `transport` | `object \| null` | Transport info |
 | `messages` | `array` | Ordered conversation history |
 
 **Example payload**
+
+The example comes from a hook with `includeAudio` set to `true`.
 
 ```json
 {
@@ -214,6 +218,26 @@ Fired after an answered call ends, also when the call ends with an error. Contai
 }
 ```
 
+### Audio in the payload
+
+The `includeAudio` hook parameter controls two parts of the `call_concluded` payload:
+
+- The `callRecording` field.
+- The `audio` entries in `messages`.
+
+If `includeAudio` is `false`, both are left out, and `messages` contains no `audio` entries. A new hook has `includeAudio` set to `false`. Hooks that existed before the parameter was added have it set to `true`, so their payloads stay the same.
+
+`includeAudio` does not affect `stereoRecordingUrl`. To get the recording without Base64 audio in the payload, set `includeAudio` to `false` and fetch the recording from `stereoRecordingUrl`.
+
+The `recordCalls` setting of the Assistant or Agent also affects the audio:
+
+| `recordCalls` | `includeAudio` | `callRecording` and `stereoRecordingUrl` | `audio` entries in `messages` |
+|---------------|----------------|------------------------------------------|-------------------------------|
+| `true` | `true` | Sent | Sent |
+| `true` | `false` | Only `stereoRecordingUrl` is sent | Not sent |
+| `false` | `true` | Not sent | Sent |
+| `false` | `false` | Not sent | Not sent |
+
 ### Messages
 
 The `messages` array contains every turn of the conversation in chronological order. Each element has a `type` discriminator field.
@@ -261,7 +285,7 @@ The `messages` array contains every turn of the conversation in chronological or
   </Accordion>
 
   <Accordion title="audio">
-    Represents a message that exists only as raw audio with no transcription available.
+    The raw audio of a turn. It usually follows a `text` message with the same `timestamp`. Sent only if the hook has `includeAudio` set to `true`.
 
     | Field | Type | Description |
     |-------|------|-------------|
@@ -340,7 +364,8 @@ Call Event Hooks are configured per Assistant or Agent. They are not a standalon
 1. Open the Assistant or Agent you want to configure.
 2. Navigate to the **Event Hooks** section.
 3. Click **Add Hook** (**Hinzufügen**), select the hook type, and enter your target URL and HTTP method.
-4. Save. The hook is now active for all future calls on that Assistant or Agent.
+4. For a `call_concluded` hook, select **Include Audio** (**Audio mitsenden**) if the payload should contain the call audio. The **Record calls** setting of the Assistant or Agent also affects the audio. See [Audio in the payload](#audio-in-the-payload).
+5. Save. The hook is now active for all future calls on that Assistant or Agent.
 
 To update a hook, edit the URL in place and save. To remove a hook, delete it from the list and save.
 
@@ -384,7 +409,8 @@ Hooks are managed through the Assistant and Agent endpoints. The examples below 
             "method": "POST",
             "headers": [
               { "name": "Authorization", "value": "Bearer your-secret" }
-            ]
+            ],
+            "includeAudio": false
           }
         }
       ]
@@ -400,6 +426,7 @@ Hooks are managed through the Assistant and Agent endpoints. The examples below 
     | `parameters.url` | `string` | The target URL for this hook |
     | `parameters.method` | `string` | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method. |
     | `parameters.headers` | `array` | Optional. Extra HTTP headers sent with every delivery, as `name` and `value` pairs. |
+    | `parameters.includeAudio` | `boolean` | `call_concluded` only. Whether the payload contains the call audio. See [Audio in the payload](#audio-in-the-payload). Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current value. |
   </Accordion>
 
   <Accordion title="Create hooks: POST /assistants">

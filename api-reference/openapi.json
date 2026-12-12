@@ -4926,6 +4926,10 @@
                 ],
                 "description": "HTTP method of the webhook request. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method."
               },
+              "includeAudio": {
+                "type": "boolean",
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              },
               "headers": {
                 "type": "array",
                 "description": "Extra HTTP headers sent with every delivery, for example an authorization header.",
@@ -5148,6 +5152,10 @@
                   "DELETE"
                 ],
                 "description": "HTTP method of the webhook request. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method."
+              },
+              "includeAudio": {
+                "type": "boolean",
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               },
               "headers": {
                 "type": "array",
@@ -5655,6 +5663,11 @@
                 "default": "POST",
                 "description": "HTTP method of the webhook request. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method."
               },
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              },
               "headers": {
                 "type": "array",
                 "description": "Extra HTTP headers sent with every delivery, for example an authorization header.",
@@ -5835,6 +5848,10 @@
                   "DELETE"
                 ],
                 "description": "HTTP method of the webhook request. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method."
+              },
+              "includeAudio": {
+                "type": "boolean",
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               },
               "headers": {
                 "type": "array",
@@ -6090,6 +6107,11 @@
                 "default": "POST",
                 "description": "HTTP method of the webhook request. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method."
               },
+              "includeAudio": {
+                "type": "boolean",
+                "default": false,
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
+              },
               "headers": {
                 "type": "array",
                 "description": "Extra HTTP headers sent with every delivery, for example an authorization header.",
@@ -6304,6 +6326,10 @@
                   "DELETE"
                 ],
                 "description": "HTTP method of the webhook request. Defaults to `POST` for a new hook. Omitting it on an existing hook keeps the current method."
+              },
+              "includeAudio": {
+                "type": "boolean",
+                "description": "Only for `call_concluded` hooks. Whether the payload contains `callRecording` and the `audio` messages. `callRecording` also requires `recordCalls` set to `true`. See [Audio in the payload](/api-reference/call-event-hooks#audio-in-the-payload). Send a JSON boolean. Defaults to `false` for a new hook. Omitting it on an existing hook keeps the current setting."
               },
               "headers": {
                 "type": "array",
