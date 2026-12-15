@@ -1,0 +1,65 @@
+---
+title: "Generation Strategies"
+description: "One reusable set of speech model, voice and settings."
+type: concept
+keywords: ["generation strategy", "Model", "llm-generation-strategies", "speech model", "voice", "temperature", "sample rate", "VAD", "Modell", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+A generation strategy (dashboard: **Model**) bundles the speech model, the voice and the generation settings of a call. Several voice agents can share one, so a change reaches every voice agent that uses it from its next call.
+
+## What a generation strategy contains
+
+<AccordionGroup>
+  <Accordion title="Speech model" icon="brain">
+    The Opal version that runs the conversation. Default: `{{defaultSpeechModel}}`. See [Speech Models](/intro/models).
+  </Accordion>
+  <Accordion title="Voice" icon="waveform-lines">
+    The voice that speaks the replies: a Deepslate voice, a cloned voice or an ElevenLabs voice. See [Choose a Voice](/platform/voices).
+  </Accordion>
+  <Accordion title="Turn taking" icon="comments">
+    Voice activity detection values under **Advanced Settings**. See [Turn Taking](/platform/turn-taking).
+  </Accordion>
+  <Accordion title="LLM Temperature" icon="temperature-half">
+    How much the replies vary, from 0 to 1. Default: 0.3. On `{{previewSpeechModel}}`, the speech model ignores this value.
+  </Accordion>
+  <Accordion title="Audio Quality (kHz)" icon="sliders">
+    Sample rate of the generated speech: 16, 22.05, 24 or 44.1 kHz. Default: 44.1 kHz.
+  </Accordion>
+</AccordionGroup>
+
+## Create a generation strategy
+
+Create the generation strategy before the voice agent, because every voice agent needs one.
+
+<Visibility for="humans">
+Click **Bots** and open the **Models** tab. Click **New Model**, pick a speech model and a voice, and save. Select the generation strategy in the **Model** field of your voice agent.
+</Visibility>
+
+<Visibility for="agents">
+Send `POST /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies` with this body. VAD values are in seconds.
+
+- `voice.voiceId`: the `id` of a voice from [List voices](/api-reference/voices/list).
+- `type`: always `phonebot-v2.1`.
+
+```json
+{
+  "name": "Reception",
+  "type": "phonebot-v2.1",
+  "parameters": {
+    "model": "{{defaultSpeechModel}}",
+    "temperature": 0.3,
+    "outputSampleRate": 44100,
+    "voice": { "voiceId": "YOUR_VOICE_ID" },
+    "vad": {
+      "confidenceThreshold": 0.5,
+      "minVolume": 0.0,
+      "startDuration": 0.3,
+      "stopDuration": 0.4,
+      "backbufferDuration": 1.0
+    }
+  }
+}
+```
+
+The voice agent refers to the new strategy by its id in `llmAudioContentGenerationStrategyId`. To change a strategy, send the complete body with `PUT` to the same path plus `/{strategyId}`.
+</Visibility>

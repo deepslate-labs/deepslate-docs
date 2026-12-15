@@ -1,0 +1,198 @@
+---
+title: "Realtime API"
+description: "Stream audio to the speech model and play its replies."
+type: how-to
+keywords: ["realtime api", "websocket", "protobuf", "InitializeSessionRequest", "SessionReady", "UserInput", "PlaybackClearBuffer", "PlaybackDuck", "SessionEnded", "ping", "experiments", "audio format", "sample rate", "Echtzeit-API", "Audioformat", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeSessionIdleTimeout from "/snippets/troubleshooting/realtime-session-idle-timeout.mdx";
+
+Your client holds one WebSocket per conversation and exchanges protobuf messages with the speech model over it. Every message and field is in the [Realtime API reference](/api-reference/realtime).
+
+```mermaid
+sequenceDiagram
+    participant C as Your client
+    participant S as Realtime API
+    C->>S: WebSocket upgrade with API key
+    C->>S: InitializeSessionRequest
+    S-->>C: SessionReady
+    C->>S: UserInput with audio, in real time
+    S-->>C: VadStateEvent as the caller starts and stops speaking
+    S-->>C: ResponseBegin
+    S-->>C: ModelTextFragment and ModelAudioChunk
+    S-->>C: ResponseEnd
+    Note over C,S: When the speech model calls a tool
+    S-->>C: ToolCallRequest
+    C->>S: ToolCallResponse
+    S-->>C: Reply that uses the result
+    Note over C,S: End of the conversation
+    C->>S: Close the WebSocket
+```
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id, as in [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- A WebSocket client and protobuf bindings, or one of the [SDKs](#sdks).
+
+## Connect
+
+Open a WebSocket with your API key as a bearer token. To choose the speech model, append its id to the path; without it, the session uses `{{defaultSpeechModel}}`.
+
+```text
+URL     {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime[/{model}]
+Header  Authorization: Bearer YOUR_API_KEY
+
+Optional headers, true or false, for this session only:
+X-Deepslate-Retain-Zero-Data
+X-Deepslate-Retain-Audio
+X-Deepslate-Retain-Chat-History
+```
+
+The optional headers override your organization's [data retention](/intro/data-retention) settings. If the platform refuses the handshake, look up the HTTP status in [Errors](/intro/errors#realtime-api-handshake).
+
+Every message is one binary protobuf frame, and a text frame ends the session with close code 1003. The examples on this page show messages in the protobuf JSON form for readability.
+
+## Configure the session
+
+The first message is an `InitializeSessionRequest`. It needs four parts: the input audio format, the output audio format, voice activity detection (VAD) and the system prompt. If one is missing, the session ends with a configuration error. A voice is optional.
+
+This message sets 16 kHz mono audio in both directions, the VAD values from [Turn Taking](/platform/turn-taking) and a hosted voice:
+
+```json
+{
+  "initializeSessionRequest": {
+    "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
+    "outputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
+    "vadConfiguration": {
+      "confidenceThreshold": 0.5,
+      "minVolume": 0,
+      "startDuration": { "seconds": 0, "nanos": 300000000 },
+      "stopDuration": { "seconds": 0, "nanos": 400000000 },
+      "backbufferDuration": { "seconds": 1, "nanos": 0 }
+    },
+    "inferenceConfiguration": {
+      "systemPrompt": "You are the receptionist of a dental practice. Answer in one or two sentences."
+    },
+    "ttsConfiguration": {
+      "hosted": { "voiceRef": { "voiceId": "YOUR_VOICE_ID" } }
+    }
+  }
+}
+```
+
+Without `tts_configuration`, replies are text only; [Choose a Voice](/platform/voices) lists the voice ids. The server answers with `SessionReady`, and your client waits for it before it sends audio, text or tools.
+
+## Send audio
+
+Stream the caller's audio as `UserInput` messages in the input format you configured. The service accepts these formats:
+
+```text
+Sample formats  UNSIGNED_8_BIT, SIGNED_16_BIT, SIGNED_32_BIT, FLOAT_32_BIT, FLOAT_64_BIT
+Float samples   -1.0 to 1.0
+Sample rate     any rate above 0 Hz
+Channels        1 or more, interleaved
+```
+
+Send audio no faster than real time. The service accepts a burst of up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice. If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error. The service resamples all input to 16 kHz mono before it processes it.
+
+## Receive the reply
+
+A reply streams as a sequence of messages. Play the audio chunks in the order they arrive.
+
+```text
+ResponseBegin       a reply starts
+ModelTextFragment   text of the reply, as the speech model writes it
+ModelAudioChunk     audio of the reply, only with a voice configured
+ResponseEnd         no more audio for this reply
+```
+
+If your client buffers audio before it plays it, report the bytes played with `PlaybackPositionReport`. Without reports, the service assumes your client plays the audio in real time as it arrives.
+
+## Stop playback when the caller interrupts
+
+When the caller speaks over a reply, the service tells your client what to do with playback. The two speech models differ at this step.
+
+| Speech model | Message | Your client |
+|---|---|---|
+| `{{defaultSpeechModel}}` | `PlaybackClearBuffer` | drops queued audio |
+| `{{previewSpeechModel}}` | `PlaybackDuck`, `ducked: true` | lowers the volume |
+| `{{previewSpeechModel}}` | `PlaybackClearBuffer` | drops queued audio |
+| `{{previewSpeechModel}}` | `PlaybackDuck`, `ducked: false` | restores the volume |
+
+On `{{previewSpeechModel}}`, the clear only follows if the service decides to cut the reply, and the volume restore always follows. The public protobuf file describes the default speech model and does not yet contain preview-only messages such as `PlaybackDuck`. A client built from that file receives them with an empty payload and must ignore them.
+
+## Tools
+
+Your client defines the tools and runs them. Send the definitions after `SessionReady`; each new list replaces the previous one.
+
+```text
+UpdateToolDefinitionsRequest   client to server: name, description and JSON Schema of each tool
+ToolCallRequest                server to client: the speech model calls a tool, with a call id
+ToolCallResponse               client to server: the result, with the same call id
+```
+
+Answer every `ToolCallRequest`, also when the tool fails. The service waits for your answer without a deadline, and the idle timeout pauses while a call is open. An answer with an unknown call id ends the session. Tools on the platform are covered in [Tools](/platform/tools).
+
+## Keep the session alive and end it
+
+A session ends after {{idleTimeoutSeconds}} seconds without activity from your client. Send a ping every {{pingIntervalSeconds}} seconds for the whole session; the server answers each one with a pong.
+
+```json
+{ "ping": {} }
+```
+
+To end a session, close the WebSocket. When the service ends it, the two speech models report it differently:
+
+| Speech model | Session ends with | Close code |
+|---|---|---|
+| `{{defaultSpeechModel}}` | error message | `1001` |
+| `{{previewSpeechModel}}`, idle or limit | `SessionEnded` with a reason | `1000` |
+| `{{previewSpeechModel}}`, error | error message | depends on the error |
+
+Every error ends the session. The protocol has no way to resume a session, so your client opens a new one. Error categories and close codes are in [Errors](/intro/errors), and the session limits of the preview model are in [Limits](/intro/limits#preview-model-limits).
+
+## Experiments
+
+The `experiments` map in the first message turns experimental features on or off by key. Experiments have no stability guarantee and may change or disappear without notice. Unknown keys are ignored.
+
+On the preview model, the value `false` switches an experiment off. This message turns off the lowered volume on interruptions:
+
+```json
+{ "initializeSessionRequest": { "experiments": { "barge-in:2": false } } }
+```
+
+The code of the preview model turns these experiments on by default. The deployed defaults may differ.
+
+```text
+firered-vad:1
+speculative-inference:1
+turn-end:2
+unified-turn-end:1
+quick-yield:1
+barge-in:2
+think-tool:1
+tool-keepalive:1
+prompt-rules:1
+draft-audio-reuse:1
+split-first-chunk:1
+```
+
+Because of `firered-vad:1`, the preview model ignores your VAD values by default; [Turn Taking](/platform/turn-taking#vad-on-the-preview-model) shows how to change that.
+
+## SDKs
+
+The SDKs and the protobuf file save you from writing the protocol layer yourself.
+
+- `deepslate-core` (Python): a session client that handles the protocol, used in [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- `@deepslate-labs/core` (Node.js): a session client that handles the protocol, used in [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- [LiveKit](/realtime/livekit) and [Pipecat](/realtime/pipecat): plugins that use the Realtime API from LiveKit Agents or Pipecat.
+- Protobuf file of the default speech model: https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto
+- `@deepslate-labs/proto` (npm): TypeScript bindings generated from the protocol.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+  <RealtimeSessionIdleTimeout />
+</AccordionGroup>

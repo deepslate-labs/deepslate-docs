@@ -1,0 +1,73 @@
+---
+title: "Billing"
+description: "Prepaid balance in euros, charged by session time."
+type: reference
+keywords: ["pricing", "billing", "balance", "top up", "starter credit", "invoice", "402", "Preise", "Abrechnung", "Guthaben", "Startguthaben", "Rechnung", "aufladen", "Voicebot", "bot"]
+---
+
+Your organization pays from a prepaid balance in EUR. The price per minute for each speech model is listed at {{pricingUrl}}.
+
+## What is billed
+
+Each session costs its duration as the speech model reports it. Speech and silence count the same, so a caller who stays silent on the line is still billed.
+
+- Phone calls, inbound and outbound
+- Realtime API sessions
+- VAD sessions
+
+Your own prices per speech model are in the **Pricing** card on the billing page.
+
+## Starter credit
+
+Every new organization gets credit twice. Both entries appear on the **Transactions** tab.
+
+| When | Credit | Transaction |
+|---|---|---|
+| Organization created | {{starterCreditEur}} EUR | **Initial Credits** |
+| Company onboarding completed | {{onboardingCreditEur}} EUR | **Setup Credits** |
+
+## Balance at zero
+
+New sessions start only while the balance is above zero. What happens at zero or below depends on the path.
+
+<AccordionGroup>
+  <Accordion title="Realtime API and VAD sessions" icon="plug-circle-xmark">
+    The WebSocket handshake fails with HTTP `402` and an empty body. See [402 at the handshake](/intro/errors#handshake-402).
+  </Accordion>
+  <Accordion title="Inbound calls" icon="phone-slash">
+    No voice agent answers. The call rings for about {{ringTimeMinutes}} minutes, then ends.
+  </Accordion>
+  <Accordion title="Planned calls" icon="calendar-xmark">
+    Planned calls stay planned and are not dialed. Dialing resumes once the balance is above zero.
+  </Accordion>
+</AccordionGroup>
+
+## Top up the balance
+
+Top-ups need a completed company onboarding (**Onboarding**).
+
+1. Open **Organization**, then the tab **Billing**.
+2. Click **Top Up Balance**, enter the amount and pay.
+
+<AccordionGroup>
+  <Accordion title="Auto-Recharge" icon="arrows-rotate">
+    The **Billing Options** card tops up the balance when it falls below a threshold. It needs a payment method on the **Payment Methods** tab.
+
+    - **Threshold (€)**: the balance that triggers a recharge.
+    - **Recharge Amount (€)**: the amount charged each time. With a heavily negative balance, a multiple of this amount may be charged at once.
+    - **Monthly Limit (€, optional)**: the most charged per month. Empty means no limit.
+  </Accordion>
+</AccordionGroup>
+
+## Invoices and transactions
+
+The **Invoices** tab lists each invoice with its date, amount and status. The **Transactions** tab lists every change to the balance with one of these types:
+
+| Type | Reason |
+|---|---|
+| **Initial Credits** | Starter credit |
+| **Setup Credits** | Onboarding credit |
+| **Manual Top-Up** | **Top Up Balance** |
+| **Auto-Recharge** | Automatic top-up |
+| **Usage** | Billed sessions |
+| **Manual Adjustment** | Manual correction |

@@ -1,0 +1,222 @@
+---
+title: "Pipecat"
+description: "Use Opal as the speech-to-speech service in your Pipecat pipeline."
+type: how-to
+keywords: ["pipecat", "deepslate-pipecat", "DeepslateRealtimeLLMService", "DeepslateOptions", "VadConfig", "HostedTtsConfig", "ElevenLabsTtsConfig", "LLMSetToolsFrame", "register_function", "speech-to-speech", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import PipecatToolCallsFail from "/snippets/troubleshooting/pipecat-tool-calls-fail.mdx";
+
+The package `deepslate-pipecat` adds Opal to a Pipecat pipeline as a single service. That service, `DeepslateRealtimeLLMService`, sends your pipeline's audio to the Realtime API and pushes the voice agent's spoken reply back into the pipeline.
+
+<Columns cols={2}>
+  <Card title="Pipecat Quickstart" icon="rocket" href="/intro/quickstart-pipecat">
+    Talk to Opal through your microphone in four steps.
+  </Card>
+  <Card title="Plugin README" icon="github" href="https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/pipecat">
+    The full API of the plugin, versioned with the code.
+  </Card>
+</Columns>
+
+## When to choose Pipecat
+
+Choose this path if your voice agent already runs on Pipecat, or if you want a transport that Pipecat provides, such as Daily, WebRTC or a telephony WebSocket. Your code owns the transport, the tools and the hosting; Deepslate runs Opal and the voice.
+
+<Columns cols={2}>
+  <Card title="Platform" icon="phone" href="/intro/quickstart-platform">
+    Phone calls without hosting your own code.
+  </Card>
+  <Card title="Realtime API" icon="plug" href="/intro/quickstart-realtime-api">
+    Your own client without a framework.
+  </Card>
+</Columns>
+
+## Prerequisites
+
+- A Deepslate API key, vendor id and organization id, as listed in [Pipecat Quickstart](/intro/quickstart-pipecat#prerequisites).
+- Python {{pipecatMinPythonVersion}} or later.
+- Pipecat {{pipecatMinVersion}} or later, the range that `deepslate-pipecat` declares. `pip` installs Pipecat with the plugin.
+
+## Install the plugin
+
+Install the package, then set the credentials that `DeepslateOptions.from_env()` reads.
+
+```bash
+pip install deepslate-pipecat
+
+export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+export DEEPSLATE_API_KEY="YOUR_API_KEY"
+```
+
+## Service options
+
+`DeepslateOptions` holds the prompt, the speech model and the connection. Pass any option as a keyword argument to `DeepslateOptions.from_env()`.
+
+<AccordionGroup>
+  <Accordion title="System prompt" icon="message">
+    The instructions for the voice agent, set with `system_prompt`.
+
+    - Default: `"You are a helpful assistant."`
+    - Writing guidance: [Prompting](/platform/system-prompt).
+  </Accordion>
+  <Accordion title="Temperature" icon="temperature-half">
+    How varied the replies are, set with `temperature`.
+
+    - Default: {{pluginTemperatureDefault}}.
+  </Accordion>
+  <Accordion title="Speech model" icon="microchip">
+    The Opal version, set with `model`. The environment variable `DEEPSLATE_MODEL` sets it as well.
+
+    - Default: none, so the session uses `{{defaultSpeechModel}}`.
+    - Available ids and how to enable a preview model: [Speech Models](/intro/models#select-a-speech-model).
+  </Accordion>
+  <Accordion title="Reconnection" icon="rotate">
+    How often the service reconnects after the connection drops, set with `max_retries`.
+
+    - Default: 3. The waits between attempts double from 2 seconds, up to 30 seconds.
+    - After the last attempt, the service pushes an `ErrorFrame`.
+    - The service does not retry if the platform refuses the handshake, except for HTTP 408 and 429.
+    - After every reconnect, the service pushes `DeepslateSessionInitializedFrame` again.
+  </Accordion>
+  <Accordion title="Experiments" icon="flask">
+    Server-side experiments, set with `experiments` as a dictionary of names and values.
+
+    - Default: none.
+    - Names and their stability: [Realtime API experiments](/realtime/guide#experiments).
+  </Accordion>
+</AccordionGroup>
+
+```python
+from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService
+
+llm = DeepslateRealtimeLLMService(
+    options=DeepslateOptions.from_env(
+        system_prompt="You are the booking line of a dental practice. Keep answers short.",
+        temperature=0.3,
+    ),
+)
+```
+
+## Voice
+
+Pass `tts_config` to the service to make the voice agent speak. How to find a voice id is in [Choose a Voice](/platform/voices).
+
+<AccordionGroup>
+  <Accordion title="Deepslate voice or your clone" icon="waveform-lines">
+    Reference the voice by its **Voice ID**. No other key is needed.
+
+    ```python
+    from deepslate.pipecat import HostedTtsConfig, HostedTtsMode
+
+    tts_config = HostedTtsConfig(voice_id="YOUR_VOICE_ID", mode=HostedTtsMode.HIGH_QUALITY)
+    ```
+
+    The mode defaults to `HIGH_QUALITY`. The mode `LOW_LATENCY` answers faster at reduced output quality.
+  </Accordion>
+  <Accordion title="Voice cloned for one session" icon="microphone">
+    Send a recording with the session instead of a voice id. The recording is raw signed 16-bit little-endian PCM with {{voiceCloneSpeechMinSeconds}} to {{voiceCloneSpeechMaxSeconds}} seconds of speech.
+
+    ```python
+    from pathlib import Path
+
+    from deepslate.pipecat import HostedVoiceCloneConfig
+
+    tts_config = HostedVoiceCloneConfig(
+        audio_data=Path("voice_sample.pcm").read_bytes(),
+        audio_sample_rate=24000,
+        audio_channels=1,
+        ref_text="EXACT_TRANSCRIPT_OF_THE_RECORDING",
+    )
+    ```
+
+    Guidance for the recording and its transcript: [Clone a Voice](/platform/voice-cloning).
+  </Accordion>
+  <Accordion title="ElevenLabs voice" icon="cloud">
+    Use your own ElevenLabs API key and a voice id that your ElevenLabs account can use. `ElevenLabsTtsConfig.from_env()` reads them from the environment:
+
+    ```bash
+    export ELEVENLABS_API_KEY="YOUR_ELEVENLABS_API_KEY"
+    export ELEVENLABS_VOICE_ID="YOUR_ELEVENLABS_VOICE_ID"
+    export ELEVENLABS_MODEL_ID="YOUR_ELEVENLABS_MODEL_ID"  # optional
+    ```
+
+    The location defaults to `ElevenLabsLocation.US`. The EU and India locations require ElevenLabs enterprise access:
+
+    ```python
+    from deepslate.pipecat import ElevenLabsLocation, ElevenLabsTtsConfig
+
+    tts_config = ElevenLabsTtsConfig.from_env(location=ElevenLabsLocation.EU)
+    ```
+  </Accordion>
+  <Accordion title="A Pipecat TTS service" icon="volume-high">
+    Leave out `tts_config`. The service then pushes the reply as text frames for a TTS service placed after it:
+
+    ```python
+    pipeline = Pipeline([transport.input(), llm, tts, transport.output()])
+    ```
+
+    Without `tts_config`, Deepslate does not know how much of a reply the caller heard before an interruption. It then cannot shorten the conversation history to what the caller heard.
+  </Accordion>
+</AccordionGroup>
+
+## Turn taking
+
+Opal detects on the server when the caller starts and stops speaking. Pass `vad_config` to tune the detection; durations are in milliseconds, and these values are the defaults:
+
+```python
+from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService, VadConfig
+
+llm = DeepslateRealtimeLLMService(
+    options=DeepslateOptions.from_env(),
+    vad_config=VadConfig(
+        confidence_threshold={{pluginVadConfidenceThreshold}},
+        min_volume={{pluginVadMinVolume}},
+        start_duration_ms={{pluginVadStartDurationMs}},
+        stop_duration_ms={{pluginVadStopDurationMs}},
+        backbuffer_duration_ms={{pluginVadBackbufferDurationMs}},
+    ),
+)
+```
+
+What each value does and which values to try first is in [Turn Taking](/platform/turn-taking). When the caller talks over the voice agent, the service pushes an `InterruptionFrame`, so your output transport drops the audio it has queued.
+
+## Tools
+
+Your Pipecat code defines and runs the tools. Register a handler for each tool on the service. Then queue an `LLMSetToolsFrame` with the definitions on the worker that runs your pipeline:
+
+```python
+from pipecat.frames.frames import LLMSetToolsFrame
+from pipecat.services.llm_service import FunctionCallParams
+
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "lookup_weather",
+            "description": "Get the current weather for a city.",
+            "parameters": {
+                "type": "object",
+                "properties": {"location": {"type": "string"}},
+                "required": ["location"],
+            },
+        },
+    },
+]
+
+
+async def lookup_weather(params: FunctionCallParams):
+    await params.result_callback({"location": params.arguments["location"], "temperature_celsius": 22})
+
+
+llm.register_function("lookup_weather", lookup_weather)
+await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
+```
+
+The service sends each result to Opal as JSON and sends the definitions again after every reconnect. How tools work on the Realtime API underneath is in [Tools](/platform/tools#tools-on-the-realtime-api).
+
+## Troubleshooting
+
+<AccordionGroup>
+  <PipecatToolCallsFail />
+</AccordionGroup>

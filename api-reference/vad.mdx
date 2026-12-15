@@ -1,338 +1,226 @@
 ---
-title: 'VAD WebSocket Protocol'
-description: 'Message schemas for the VAD-only WebSocket streaming endpoint'
-icon: 'waveform-lines'
+title: "VAD API Protocol"
+description: "Stream audio and receive speech start and stop events."
+type: reference
+keywords: ["VAD", "voice activity detection", "speech detection", "VAD API", "vad.proto", "VadStateEvent", "VadAnalysisFrame", "websocket", "protobuf", "Sprachaktivitätserkennung", "Voicebot", "bot"]
 ---
 
-The VAD WebSocket Protocol is a lightweight streaming endpoint for Voice Activity Detection without LLM inference. It uses Protocol Buffers for message encoding. All messages are wrapped in either `ServiceBoundMessage` (client to server) or `ClientBoundMessage` (server to client).
+The VAD API detects speech in an audio stream and reports when it starts and stops. It runs no speech model, no voice and no transcription, so you can drive your own pipeline from its events.
 
-<Note>
-Messages are binary-encoded protobuf. JSON examples below are shown for readability. [Download the proto file](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/vad.proto).
-</Note>
-
-<Info>
-This endpoint runs pure VAD — it does **not** perform LLM inference, TTS synthesis, or transcription. Use it when you only need speech activity events and want to drive your own processing pipeline downstream. For the full conversational AI pipeline, see the [Opal WebSocket Protocol](/api-reference/realtime).
-</Info>
-
-## Connection
-
-```
-wss://app.deepslate.eu/api/v1/vendors/{vendorId}/organizations/{organizationId}/realtime/vad
+```text
+Endpoint  {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/vad
+Header    Authorization: Bearer YOUR_API_KEY
+Proto     https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/vad.proto
 ```
 
-Authentication via Bearer token in the connection headers.
+Each message is one binary protobuf frame; examples show the protobuf JSON form. The handshake answers with the same HTTP statuses as the Realtime API, listed in [Errors](/intro/errors#realtime-api-handshake). An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time, separate from its other sessions; see [Limits](/intro/limits#concurrent-sessions).
 
----
+```mermaid
+sequenceDiagram
+    participant C as Your client
+    participant S as VAD API
+    C->>S: InitializeSessionRequest
+    S-->>C: SessionReady
+    C->>S: UserInput with audio, in real time
+    S-->>C: VadStateEvent SILENCE to SPEECH_STARTING
+    S-->>C: VadStateEvent SPEECH_STARTING to SPEECH
+    S-->>C: VadStateEvent SPEECH to SPEECH_ENDING
+    S-->>C: VadStateEvent SPEECH_ENDING to SILENCE
+    Note over C,S: Either side closes the WebSocket
+```
 
-## Client Messages
+## Client-to-server messages
 
-Messages sent from client to server, wrapped in `ServiceBoundMessage`.
+Your client wraps every message in `ServiceBoundMessage`, whose `oneof payload` holds one of these fields. Numbers 4 to 10 are reserved.
 
-<AccordionGroup>
-  <Accordion title="InitializeSessionRequest" icon="play" defaultOpen>
-    **Must be the first message sent.** Configures the audio input format and VAD parameters.
+| No. | Field | Message |
+|---|---|---|
+| 1 | `initialize_session_request` | [InitializeSessionRequest](#initializesessionrequest) |
+| 2 | `reconfigure_session_request` | [ReconfigureSessionRequest](#reconfiguresessionrequest) |
+| 3 | `user_input` | [UserInput](#userinput) |
 
-    <Note>
-    Inference, TTS, and playback reporting fields from the full realtime protocol are not used here and will be ignored if present.
-    </Note>
+### InitializeSessionRequest
 
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `input_audio_line` | AudioLineConfiguration | Input audio format configuration |
-    | `output_audio_line` | AudioLineConfiguration | Output audio format (reserved for symmetry; not actively used) |
-    | `vad_configuration` | VadConfiguration | Voice activity detection settings |
-    | `enable_vad_frame_telemetry` | bool | When `true`, the server emits per-frame `VadAnalysisFrame` messages (~50 Hz). Off by default. **Experimental.** |
+The first message of every session. Field numbers 4, 5 and 6 are reserved.
 
-    ```json
-    {
-      "initializeSessionRequest": {
-        "inputAudioLine": {
-          "sampleRate": 16000,
-          "channelCount": 1,
-          "sampleFormat": "SIGNED_16_BIT"
-        },
-        "vadConfiguration": {
-          "confidenceThreshold": 0.4,
-          "minVolume": 0,
-          "startDuration": { "seconds": 0, "nanos": 150000000 },
-          "stopDuration": { "seconds": 0, "nanos": 390000000 },
-          "backbufferDuration": { "seconds": 1, "nanos": 0 }
-        },
-        "enableVadFrameTelemetry": false
-      }
+| Field | Type | Description |
+|---|---|---|
+| `input_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Audio format you send |
+| `output_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Not used by the VAD API |
+| `vad_configuration` | [VadConfiguration](#vadconfiguration) | Detector settings |
+| `enable_vad_frame_telemetry` | bool | Sends `VadAnalysisFrame`; experimental |
+
+```json
+{
+  "initializeSessionRequest": {
+    "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
+    "vadConfiguration": {
+      "confidenceThreshold": 0.5,
+      "minVolume": 0,
+      "startDuration": { "seconds": 0, "nanos": 300000000 },
+      "stopDuration": { "seconds": 0, "nanos": 400000000 },
+      "backbufferDuration": { "seconds": 1, "nanos": 0 }
     }
-    ```
-  </Accordion>
+  }
+}
+```
 
-  <Accordion title="ReconfigureSessionRequest" icon="gear">
-    Reconfigure the input audio format of an ongoing session.
+### ReconfigureSessionRequest
 
-    <Warning>
-    Reconfiguration may not be seamless. There may be glitches or dropped audio during the transition.
-    </Warning>
+Changes the input audio format of a running session. The switch can cause glitches or dropped audio. Field number 2 is reserved.
 
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `input_audio_line` | AudioLineConfiguration | Updated input audio format configuration |
+| Field | Type | Description |
+|---|---|---|
+| `input_audio_line` | optional [AudioLineConfiguration](#audiolineconfiguration) | New input format |
 
-    ```json
-    {
-      "reconfigureSessionRequest": {
-        "inputAudioLine": {
-          "sampleRate": 48000,
-          "channelCount": 1,
-          "sampleFormat": "SIGNED_16_BIT"
-        }
-      }
-    }
-    ```
-  </Accordion>
+### UserInput
 
-  <Accordion title="UserInput" icon="microphone">
-    Raw PCM audio input for VAD processing. Only audio data is accepted — text input and inference trigger modes are not supported on this endpoint.
+Carries audio in the `input_audio_line` format. Field numbers 2 and 4 are reserved, so the VAD API takes no text and no trigger mode.
 
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `packet_id` | uint64 | Client-defined packet identifier. Used to correlate packets with VAD events (e.g. `VadStateEvent.packet_id`). Any numbering scheme is valid. |
-    | `audio_data` | AudioData | Raw PCM audio bytes matching the configured `input_audio_line` |
+| Field | Type | Description |
+|---|---|---|
+| `packet_id` | uint64 | Your id, echoed in events |
+| `audio_data` | [AudioData](#audiodata) | `oneof input`; audio |
 
-    ```json
-    {
-      "userInput": {
-        "packetId": 42,
-        "audioData": {
-          "data": "<binary-pcm-data>"
-        }
-      }
-    }
-    ```
-  </Accordion>
-</AccordionGroup>
+```json
+{ "userInput": { "packetId": 42, "audioData": { "data": "<pcm-bytes>" } } }
+```
 
----
+## Server-to-client messages
 
-## Server Messages
+The server wraps every message in `ClientBoundMessage`, whose `oneof payload` holds one of these fields. The other numbers up to 13 are reserved.
 
-Messages sent from server to client, wrapped in `ClientBoundMessage`.
+| No. | Field | Message |
+|---|---|---|
+| 8 | `error` | [SessionErrorNotification](#sessionerrornotification) |
+| 11 | `session_ready` | [SessionReady](#sessionready) |
+| 12 | `vad_analysis_frame` | [VadAnalysisFrame](#vadanalysisframe) |
+| 13 | `vad_state_event` | [VadStateEvent](#vadstateevent) |
 
-<AccordionGroup>
-  <Accordion title="SessionReady" icon="circle-check" defaultOpen>
-    Sent once the session is fully initialized and ready to accept audio input. Wait for this message before sending `UserInput`.
+### SessionReady
 
-    ```json
-    {
-      "sessionReady": {}
-    }
-    ```
-  </Accordion>
+Sent once the session accepts audio. Wait for it before you send `UserInput`. `SessionReady` has no fields.
 
-  <Accordion title="VadStateEvent" icon="wave-square">
-    Emitted on every VAD state-machine transition. Always sent, regardless of whether `enable_vad_frame_telemetry` is set.
+### VadStateEvent
 
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `session_time` | Duration | Time elapsed since the input pipeline started when the transition occurred |
-    | `from_state` | VadState | The state before the transition |
-    | `to_state` | VadState | The state after the transition |
-    | `packet_id` | uint64 | The `packet_id` of the `UserInput` packet that triggered the transition |
+The detector changed state. Sent on every transition, with or without `enable_vad_frame_telemetry`.
 
-    ```json
-    {
-      "vadStateEvent": {
-        "sessionTime": { "seconds": 2, "nanos": 340000000 },
-        "fromState": "SILENCE",
-        "toState": "SPEECH_STARTING",
-        "packetId": 42
-      }
-    }
-    ```
-  </Accordion>
+| Field | Type | Description |
+|---|---|---|
+| `session_time` | [Duration](#duration) | Time since input started |
+| `from_state` | [VadState](#vadstate) | State before |
+| `to_state` | [VadState](#vadstate) | State after |
+| `packet_id` | uint64 | Packet being processed |
 
-  <Accordion title="VadAnalysisFrame" icon="chart-waveform">
-    Per-frame VAD telemetry, emitted at ~50 Hz (20 ms frames on 16 kHz audio). Only sent when `enable_vad_frame_telemetry: true` was set in `InitializeSessionRequest`.
+```json
+{ "vadStateEvent": { "sessionTime": { "seconds": 2, "nanos": 340000000 }, "fromState": "SILENCE", "toState": "SPEECH_STARTING", "packetId": 42 } }
+```
 
-    <Warning>
-    This message type is **experimental** and may be changed or removed without a major version bump.
-    </Warning>
+### VadAnalysisFrame
 
-    Frame indexing is monotonic per session and reflects the post-resampling frame stream that the VAD engine actually processes.
+One detector frame, sent only with `enable_vad_frame_telemetry`. A frame covers 32 ms, about 31 frames per second. The message is experimental and can change without notice.
 
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `frame_index` | uint64 | Monotonic frame index for this session |
-    | `session_time` | Duration | Wall-clock time elapsed since the input pipeline started, at the end of this frame |
-    | `confidence` | float | Raw VAD confidence score from the underlying engine (0.0–1.0) |
-    | `volume` | float | Raw RMS volume of the audio frame (0.0–1.0) |
-    | `state` | VadState | The state-machine state at the **end** of this frame |
-    | `source_packet_ids` | uint64[] | `packet_id`s whose audio contributed to this frame. Usually one; multiple at packet boundaries or with very small packets. |
+| Field | Type | Description |
+|---|---|---|
+| `frame_index` | uint64 | Increasing frame number |
+| `session_time` | [Duration](#duration) | Wall-clock time at frame end |
+| `confidence` | float | Speech confidence, 0.0 to 1.0 |
+| `volume` | float | RMS volume, 0.0 to 1.0 |
+| `state` | [VadState](#vadstate) | State at frame end |
+| `source_packet_ids` | repeated uint64 | Packets in this frame |
 
-    ```json
-    {
-      "vadAnalysisFrame": {
-        "frameIndex": 117,
-        "sessionTime": { "seconds": 2, "nanos": 340000000 },
-        "confidence": 0.82,
-        "volume": 0.31,
-        "state": "SPEECH",
-        "sourcePacketIds": [42]
-      }
-    }
-    ```
-  </Accordion>
+### SessionErrorNotification
 
-  <Accordion title="SessionErrorNotification" icon="triangle-exclamation">
-    Structured error notification sent before the server closes the connection.
+Sent right before the server closes the WebSocket. Error handling is in [Errors](/intro/errors#errors-inside-a-session).
 
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `category` | SessionErrorCategory | Error category for programmatic handling |
-    | `message` | string | Human-readable message for logging or display |
-    | `trace_id` | string | Optional trace ID for correlating with server logs |
+| Field | Type | Description |
+|---|---|---|
+| `category` | [SessionErrorCategory](#sessionerrorcategory) | Broad category |
+| `message` | string | Human-readable text |
+| `trace_id` | optional string | Trace id, when set |
 
-    ```json
-    {
-      "error": {
-        "category": "ERROR_CONFIGURATION",
-        "message": "Invalid sample rate: must be between 8000 and 48000",
-        "traceId": "abc-123-xyz"
-      }
-    }
-    ```
-  </Accordion>
-</AccordionGroup>
+## Types
 
----
-
-## Type Definitions
+These messages and enums appear inside the messages above.
 
 ### AudioLineConfiguration
 
+Format of raw PCM audio. All input is resampled to 16 kHz mono before detection.
+
 | Field | Type | Description |
-|-------|------|-------------|
-| `sample_rate` | uint32 | Sample rate in Hz (e.g., 16000) |
-| `channel_count` | uint32 | Number of channels (typically 1 for mono) |
-| `sample_format` | SampleFormat | Audio sample format |
+|---|---|---|
+| `sample_rate` | uint32 | Hz, above 0 |
+| `channel_count` | uint32 | Channels, interleaved |
+| `sample_format` | [SampleFormat](#sampleformat) | Sample format |
 
 ### SampleFormat
 
-| Value | Description |
-|-------|-------------|
-| `UNSIGNED_8_BIT` | 8-bit unsigned integer samples |
-| `SIGNED_16_BIT` | 16-bit signed integer samples (recommended) |
-| `SIGNED_32_BIT` | 32-bit signed integer samples |
-| `FLOAT_32_BIT` | 32-bit floating point (0.0 to 1.0) |
-| `FLOAT_64_BIT` | 64-bit floating point (0.0 to 1.0) |
+| Value | No. | Description |
+|---|---|---|
+| `UNSIGNED_8_BIT` | 0 | 8-bit unsigned integer |
+| `SIGNED_16_BIT` | 1 | 16-bit signed integer |
+| `SIGNED_32_BIT` | 2 | 32-bit signed integer |
+| `FLOAT_32_BIT` | 3 | 32-bit float, -1.0 to 1.0 |
+| `FLOAT_64_BIT` | 4 | 64-bit float, -1.0 to 1.0 |
 
-### VadConfiguration
-
-Voice Activity Detection settings.
+### AudioData
 
 | Field | Type | Description |
-|-------|------|-------------|
-| `confidence_threshold` | float | Min confidence for speech detection (0.0–1.0) |
-| `min_volume` | float | Min volume level for speech (0.0–1.0) |
-| `start_duration` | Duration | How long speech must be detected continuously before triggering `SPEECH_STARTING` |
-| `stop_duration` | Duration | How long silence must persist before transitioning out of `SPEECH` |
-| `backbuffer_duration` | Duration | Audio buffered before the speech start point (recommended: 1 s) |
-
-### VadState
-
-The VAD pipeline is a debounced state machine. Rather than emitting a transition on every raw frame, the engine applies `start_duration` and `stop_duration` windows to smooth out transient noise and brief pauses before committing to a new state. A frame is considered **above threshold** when both `confidence ≥ confidence_threshold` AND `volume ≥ min_volume`; both conditions must hold simultaneously.
-
-```mermaid
-stateDiagram-v2
-    [*] --> SILENCE
-
-    SILENCE --> SPEECH_STARTING : frame above threshold
-    SPEECH_STARTING --> SPEECH : start_duration elapsed
-    SPEECH_STARTING --> SILENCE : frame below threshold
-
-    SPEECH --> SPEECH_ENDING : frame below threshold
-    SPEECH_ENDING --> SILENCE : stop_duration elapsed
-    SPEECH_ENDING --> SPEECH : frame above threshold
-
-    note right of SPEECH_STARTING
-        "above threshold" means
-        confidence ≥ confidence_threshold
-        AND volume ≥ min_volume
-    end note
-```
-
-**`SILENCE`** — The initial state. The engine is processing audio but no speech onset has been detected. Frames are evaluated every ~20 ms; the machine stays here until it sees a frame that clears both `confidence_threshold` and `min_volume`.
-
-**`SPEECH_STARTING`** — A potential speech onset has been detected: at least one frame exceeded both thresholds. The machine enters this state and starts the `start_duration` debounce timer. This window guards against brief noise bursts or transient spikes being misclassified as speech. Two outcomes are possible:
-- If frames remain above threshold continuously for the full `start_duration`, the machine advances to `SPEECH`.
-- If any frame drops below threshold before `start_duration` elapses, the machine returns to `SILENCE` immediately — the onset is treated as a false positive.
-
-**`SPEECH`** — Active speech is confirmed. The machine entered here after sustained above-threshold audio lasting at least `start_duration`. Audio is considered live speech until the engine sees a frame that drops below threshold, at which point the machine moves to `SPEECH_ENDING`.
-
-**`SPEECH_ENDING`** — A potential speech offset has been detected: a frame dropped below threshold while in `SPEECH`. The `stop_duration` debounce timer starts. This window prevents brief pauses — breaths, hesitations, word gaps — from prematurely ending a speech segment. Two outcomes are possible:
-- If any frame returns above threshold before `stop_duration` elapses, the machine snaps back to `SPEECH`, continuing the same segment.
-- If frames remain below threshold for the full `stop_duration`, the machine transitions to `SILENCE` and the speech segment is considered complete.
-
-| Value | Description |
-|-------|-------------|
-| `SILENCE` | No speech detected |
-| `SPEECH_STARTING` | Above-threshold frame seen; waiting for `start_duration` to confirm onset |
-| `SPEECH` | Active speech confirmed |
-| `SPEECH_ENDING` | Below-threshold frame seen; waiting for `stop_duration` to confirm offset |
+|---|---|---|
+| `data` | bytes | PCM in the line's format |
 
 ### Duration
 
 | Field | Type | Description |
-|-------|------|-------------|
+|---|---|---|
 | `seconds` | uint64 | Whole seconds |
-| `nanos` | uint32 | Nanoseconds component |
+| `nanos` | uint32 | Nanoseconds on top |
 
-```json
-// 150 milliseconds
-{ "seconds": 0, "nanos": 150000000 }
+### VadConfiguration
 
-// 1 second
-{ "seconds": 1, "nanos": 0 }
+Settings of the detector. Starting values are in [Turn Taking](/platform/turn-taking).
+
+| Field | Type | Description |
+|---|---|---|
+| `confidence_threshold` | float | Min speech confidence, 0.0 to 1.0 |
+| `min_volume` | float | Min volume, 0.0 to 1.0 |
+| `start_duration` | [Duration](#duration) | Speech before `SPEECH` |
+| `stop_duration` | [Duration](#duration) | Silence before `SILENCE` |
+| `backbuffer_duration` | [Duration](#duration) | Audio kept before speech; 1 s recommended |
+
+### VadState
+
+The detector debounces each frame through four states. A frame is above the threshold only when it reaches both `confidence_threshold` and `min_volume`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> SILENCE
+    SILENCE --> SPEECH_STARTING : frame above threshold
+    SPEECH_STARTING --> SPEECH : start_duration reached
+    SPEECH_STARTING --> SILENCE : frame below threshold
+    SPEECH --> SPEECH_ENDING : frame below threshold
+    SPEECH_ENDING --> SILENCE : stop_duration reached
+    SPEECH_ENDING --> SPEECH : frame above threshold
 ```
+
+| Value | No. | Description |
+|---|---|---|
+| `SILENCE` | 0 | No speech |
+| `SPEECH_STARTING` | 1 | Speech, `start_duration` not reached |
+| `SPEECH` | 2 | Speech confirmed |
+| `SPEECH_ENDING` | 3 | Silence, `stop_duration` not reached |
 
 ### SessionErrorCategory
 
-| Value | Description |
-|-------|-------------|
-| `ERROR_UNKNOWN` | Unknown or unclassified error |
-| `ERROR_SESSION` | Session lifecycle errors (not initialized, already initialized) |
-| `ERROR_CONFIGURATION` | Configuration errors (invalid audio format, missing required fields) |
-| `ERROR_PROTOCOL` | Protocol errors (malformed packets, unexpected message types) |
-| `ERROR_INFERENCE` | Reserved — not applicable to this endpoint |
-| `ERROR_AUDIO` | Audio pipeline errors (codec failure, VAD errors) |
-| `ERROR_TTS` | Reserved — not applicable to this endpoint |
-| `ERROR_INTERNAL` | Internal service errors (catch-all for server-side issues) |
+`ERROR_INFERENCE` and `ERROR_TTS` exist in the enum but do not apply to the VAD API.
 
----
-
-## Session Lifecycle
-
-A typical VAD session follows this sequence:
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Server
-
-    C->>S: InitializeSessionRequest
-    S->>C: SessionReady
-
-    C->>S: UserInput (audio)
-    C->>S: UserInput (audio)
-
-    S->>C: VadStateEvent (SILENCE → SPEECH_STARTING)
-    S->>C: VadStateEvent (SPEECH_STARTING → SPEECH)
-
-    C->>S: UserInput (audio)
-
-    S->>C: VadStateEvent (SPEECH → SPEECH_ENDING)
-    S->>C: VadStateEvent (SPEECH_ENDING → SILENCE)
-
-    note over C,S: Connection closed by either side
-```
-
-<Note>
-If `enable_vad_frame_telemetry` is `true`, `VadAnalysisFrame` messages are interleaved continuously between state events at ~50 Hz.
-</Note>
+| Value | No. | Description |
+|---|---|---|
+| `ERROR_UNKNOWN` | 0 | Unclassified |
+| `ERROR_SESSION` | 1 | Session lifecycle |
+| `ERROR_CONFIGURATION` | 2 | Invalid configuration |
+| `ERROR_PROTOCOL` | 3 | Malformed or unexpected message |
+| `ERROR_INFERENCE` | 4 | Not used here |
+| `ERROR_AUDIO` | 5 | Audio pipeline |
+| `ERROR_TTS` | 6 | Not used here |
+| `ERROR_INTERNAL` | 7 | Server-side failure |

@@ -1,0 +1,179 @@
+---
+title: "LiveKit Quickstart"
+description: "Run a LiveKit agent that talks to you through Opal."
+type: quickstart
+keywords: ["LiveKit", "LiveKit Agents", "deepslate-livekit", "@deepslate-labs/livekit", "RealtimeModel", "HostedTtsConfig", "python", "node.js", "Agent Console", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+
+You end up with a LiveKit agent that uses Opal as its realtime model, greets you in a Deepslate voice and answers your questions.
+
+## Prerequisites
+
+- A Deepslate account at {{dashboardUrl}}.
+- An API key. In the dashboard, open **API Keys** and click **Create API key**. The dashboard shows the key only once, so copy it when it appears.
+- Your vendor id and organization id. The **API Keys** page shows them as **Vendor ID** and **Organization ID**.
+- A voice id. In the dashboard, open **Voices** and copy the **Voice ID** of a Deepslate voice.
+- A LiveKit Cloud project with its URL, API key and API secret.
+- Node.js {{sdkMinNodeVersion}} or later, or Python {{sdkMinPythonVersion}} or later.
+
+<Warning>
+Keep the Deepslate API key on your server. An API key has admin access to your organization.
+</Warning>
+
+## Talk to Opal through LiveKit
+
+<Steps>
+  <Step title="Install the plugin">
+    Run this command in an empty directory:
+
+    <Tabs>
+      <Tab title="Node.js">
+        ```bash
+        npm install @deepslate-labs/livekit @livekit/agents @livekit/rtc-node
+        ```
+      </Tab>
+      <Tab title="Python">
+        ```bash
+        pip install deepslate-livekit
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Set your credentials">
+    Export the values from the prerequisites:
+
+    ```bash
+    export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+    export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+    export DEEPSLATE_API_KEY="YOUR_API_KEY"
+    export LIVEKIT_URL="YOUR_LIVEKIT_URL"
+    export LIVEKIT_API_KEY="YOUR_LIVEKIT_API_KEY"
+    export LIVEKIT_API_SECRET="YOUR_LIVEKIT_API_SECRET"
+    ```
+
+    The plugin reads the three `DEEPSLATE_` variables. LiveKit reads the three `LIVEKIT_` variables.
+  </Step>
+  <Step title="Write the LiveKit agent">
+    Save this code in the same directory and replace `YOUR_VOICE_ID`:
+
+    <Tabs>
+      <Tab title="Node.js">
+        ```javascript agent.mjs
+        import { fileURLToPath } from "node:url";
+        import { ServerOptions, cli, defineAgent, voice } from "@livekit/agents";
+        import { RealtimeModel } from "@deepslate-labs/livekit";
+
+        const VOICE_ID = "YOUR_VOICE_ID";
+
+        export default defineAgent({
+          entry: async (ctx) => {
+            await ctx.connect();
+
+            const session = new voice.AgentSession({
+              llm: new RealtimeModel({
+                ttsConfig: { provider: "hosted", voiceId: VOICE_ID },
+              }),
+            });
+
+            await session.start({
+              agent: new voice.Agent({
+                instructions: "You are a friendly receptionist. Answer in one or two sentences.",
+              }),
+              room: ctx.room,
+            });
+
+            session.generateReply({ instructions: "Greet the user and ask how you can help." });
+          },
+        });
+
+        cli.runApp(new ServerOptions({ agent: fileURLToPath(import.meta.url) }));
+        ```
+
+        `ttsConfig` sets the voice. Without it, Opal replies with text only.
+      </Tab>
+      <Tab title="Python">
+        ```python agent.py
+        from livekit import agents
+        from livekit.agents import Agent, AgentServer, AgentSession
+
+        from deepslate.livekit import HostedTtsConfig, RealtimeModel
+
+        VOICE_ID = "YOUR_VOICE_ID"
+
+        server = AgentServer()
+
+
+        @server.rtc_session()
+        async def entrypoint(ctx: agents.JobContext):
+            session = AgentSession(
+                llm=RealtimeModel(tts_config=HostedTtsConfig(voice_id=VOICE_ID)),
+            )
+
+            await session.start(
+                room=ctx.room,
+                agent=Agent(
+                    instructions="You are a friendly receptionist. Answer in one or two sentences."
+                ),
+            )
+
+            await session.generate_reply(instructions="Greet the user and ask how you can help.")
+
+
+        if __name__ == "__main__":
+            agents.cli.run_app(server)
+        ```
+
+        `tts_config` sets the voice. Without it, Opal replies with text only.
+      </Tab>
+    </Tabs>
+
+    The `instructions` of the LiveKit agent become Opal's system prompt. The session runs on `{{defaultSpeechModel}}`. To change the speech model, pass its id as `model`.
+  </Step>
+  <Step title="Run the LiveKit agent">
+    Start the LiveKit agent in development mode:
+
+    <Tabs>
+      <Tab title="Node.js">
+        ```bash
+        node agent.mjs dev
+        ```
+      </Tab>
+      <Tab title="Python">
+        ```bash
+        python agent.py dev
+        ```
+      </Tab>
+    </Tabs>
+
+    The LiveKit agent registers with your LiveKit Cloud project and waits for a room.
+  </Step>
+  <Step title="Talk to the LiveKit agent">
+    Open the [Agent Console](https://docs.livekit.io/testing/agent-console) of your LiveKit Cloud project, start a session and allow microphone access.
+
+    The LiveKit agent greets you in the voice you chose. Ask a question; Opal answers when you stop speaking, and stops talking when you interrupt it.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+If Deepslate refuses the connection, the plugin logs the HTTP status, for example `Deepslate rejected the WebSocket handshake (HTTP 401)`.
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+</AccordionGroup>
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="LiveKit" icon="sliders" href="/realtime/livekit">
+    Plugin options, tools and browser or mobile apps.
+  </Card>
+  <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
+    Deepslate voices, your clone or ElevenLabs.
+  </Card>
+  <Card title="Turn Taking" icon="comments" href="/platform/turn-taking">
+    Decide when Opal answers and how easily it is interrupted.
+  </Card>
+</Columns>

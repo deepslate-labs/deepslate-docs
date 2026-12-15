@@ -1,0 +1,18 @@
+<Accordion title="Inbound calls ring, but the agent never answers" icon="phone-slash">
+The number you saved does not exactly match the number your provider sends, so no voice agent takes the call. It rings for about {{ringTimeMinutes}} minutes, then ends.
+
+The platform compares both numbers character by character and converts nothing. These are three different numbers:
+
+```text
++4930123456
+004930123456
+4930123456
+```
+
+1. Ask your provider which format it sends for incoming calls. For sipgate trunking, it is the form that starts with 0049.
+2. Save the number in exactly that format, without spaces.
+3. Make sure the number has an inbound voice agent assigned.
+4. Make sure your balance is above zero.
+
+To check, call the number. The agent answers, and the call appears as an inbound call on the **Sessions** page.
+</Accordion>

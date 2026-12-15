@@ -1,0 +1,79 @@
+---
+title: "Build with a Coding Agent"
+description: "Let your coding agent set up Deepslate from the live docs."
+type: agent-entry
+keywords: ["coding agent", "AI agent", "Claude Code", "Cursor", "Codex", "MCP", "AGENTS.md", "llms.txt", "setup prompt"]
+---
+
+## Setup prompt
+
+Open your coding agent in your project folder and paste this prompt. The agent asks you which integration path fits before it writes code.
+
+```text Setup prompt
+Set up Deepslate in this project. Use the Deepslate docs MCP server at {{docsUrl}}/mcp, or help me connect it. Read {{docsUrl}}/intro/overview.md, ask me which integration path fits, then follow that path's quickstart. Read the API key from the DEEPSLATE_API_KEY environment variable; never ask me to paste it into the chat. Ask before any request that costs money. Never place a real phone call without my confirmation.
+```
+
+## Connect the docs MCP server
+
+The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and read any page as Markdown. It needs no sign-in and no API key.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Run this command:
+
+    ```bash
+    claude mcp add --transport http deepslate-docs {{docsUrl}}/mcp
+    ```
+
+    Check the connection with `claude mcp list`.
+  </Tab>
+  <Tab title="Cursor">
+    Open the command palette with <kbd>Cmd+Shift+P</kbd> (<kbd>Ctrl+Shift+P</kbd> on Windows), search for `Open MCP settings` and click **Add custom MCP**. Add the server to `mcp.json`:
+
+    ```json mcp.json
+    {
+      "mcpServers": {
+        "deepslate-docs": {
+          "url": "{{docsUrl}}/mcp"
+        }
+      }
+    }
+    ```
+
+    Check the connection by asking in Cursor's chat: "What tools do you have available?"
+  </Tab>
+  <Tab title="Codex">
+    Add the server to `~/.codex/config.toml`:
+
+    ```toml ~/.codex/config.toml
+    [mcp_servers.deepslate-docs]
+    url = "{{docsUrl}}/mcp"
+    ```
+
+    Check the connection by starting a Codex session and asking: "What tools do you have available?"
+  </Tab>
+</Tabs>
+
+## Add Deepslate to your AGENTS.md
+
+Copy this block into the `AGENTS.md` file of your repository, so that every agent session starts from the current docs instead of recalled knowledge.
+
+```markdown AGENTS.md
+## Deepslate
+
+- Docs index: {{docsUrl}}/llms.txt
+- Read any docs page as Markdown by appending `.md` to its URL.
+- Docs MCP server: {{docsUrl}}/mcp
+- Look up endpoints, fields and model ids in the docs. Never invent them.
+- Read the API key from `DEEPSLATE_API_KEY`. Never ask for it in chat, log it or commit it.
+- Ask before any request that costs money.
+- Never place a real phone call without confirmation.
+```
+
+## Docs for agents without MCP
+
+Agents that only fetch URLs can read the docs in three forms:
+
+- {{docsUrl}}/llms.txt: an index of all pages, one line per page.
+- {{docsUrl}}/llms-full.txt: every page in one file.
+- Any page URL with `.md` appended, for example {{docsUrl}}/intro/overview.md: that page as Markdown.

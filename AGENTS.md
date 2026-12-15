@@ -1,0 +1,145 @@
+# Deepslate docs: rules for writers and coding agents
+
+This repository is the source of https://docs.deepslate.eu (Mintlify). `CLAUDE.md` points here. Both files are excluded from the site by `.mintignore`.
+
+## Working rules
+
+- Never guess. Take every command, endpoint, parameter, default, limit and error string from source code, the OpenAPI spec, the protobuf files or a test. Leave out what cannot be verified and say so in the hand-off.
+- Ask instead of assuming. Push back with a source when an instruction conflicts with the facts.
+- No page for an unreleased feature. No comparison with competitors. No "known limitations" framing; state technical constraints as facts at the step they affect.
+- Do not promise quality ("no transcription errors", "under 300 ms"). No latency figures and no price per minute; link to https://deepslate.eu for pricing.
+- Never commit with `--no-verify`. Ask how to handle uncommitted changes before starting. Work on a branch.
+- Run `pnpm check` before handing off and fix findings instead of suppressing them. Before structural changes to `docs.json`, run `pnpm exec mint instructions configure navigation`.
+
+## Readers
+
+Developers and their coding agents (always written "coding agent"). Four integration paths of equal rank: the platform (dashboard, REST API, SIP), LiveKit, Pipecat, and the raw Realtime API. `/overview` routes each reader to one path. Agents read the Markdown export of each page (`/<page>.md`), so check that output too: `pnpm dev`, then open `http://localhost:3000/<page>.md`.
+
+## Terms
+
+One term per concept. There is no glossary page or glossary table; a term must be clear from the sentence it is used in.
+
+| Use | For | Do not use |
+|---|---|---|
+| voice agent; inbound voice agent, outbound voice agent | the thing that answers or places calls | bot, assistant, voicebot; bare `assistant` or `agent` for the REST resources outside code font |
+| speech model | an Opal model id such as `opal-v2.1` | LLM, model (alone) |
+| Opal | the model family | |
+| generation strategy | the reusable call configuration; first mention per page: "generation strategy (dashboard: **Model**)" | model, strategy |
+| tool | anything the bot can call; first mention on platform pages: "tool (dashboard: **LLM Extensions**)" | extension, function |
+| Realtime API | the realtime interface; WebSocket is its transport | Opal WebSocket Protocol, Deepslate Realtime |
+| platform | the product at app.deepslate.eu | phone-bot, console |
+| dashboard | the web UI of the platform | UI, web app |
+| planned call | a scheduled outbound call (API: planned session) | agent task |
+| API key | the credential (API: API token) | token |
+
+Rules for "agent":
+
+- Write "voice agent" in titles, headings, descriptions and at the first mention on a page. After that, bare "agent" is allowed only on pages where no other kind of agent appears.
+- Other agents are always compounds: "coding agent" (Claude Code, Cursor, Codex), "LiveKit agent" (the reader's LiveKit worker code), "human agent" for a person.
+- Direction is an adjective: "inbound voice agent", "outbound voice agent".
+- The REST API has two resources: `assistants` (inbound) and `agents` (outbound). Name them only in code font and pair them with the direction: "an outbound voice agent (the `agents` resource)". Never write "create an agent" on an API page without the direction.
+- The dashboard still says **Bots**, with **Inbound** and **Outbound** as the choice when creating one. Quote these labels exactly and in bold where the reader has to click them; do not use "bot" otherwise.
+- Put "Voicebot", "Telefonbot", "KI-Telefonassistent" and "bot" into `keywords` so searches land.
+
+Quote dashboard labels exactly and in bold. Name pages, headings and URLs after tasks ("Answer calls", "Place calls"), not after the REST resources.
+
+## Facts
+
+- Numbers and strings that appear on more than one page are variables in the `variables` object of `docs.json`, used as `{{camelCaseName}}`. Never type such a value by hand. Variables do not work in frontmatter or inside a link target; write a URL variable bare so it becomes an autolink. Keep the variables inline in `docs.json`: `mint validate` does not resolve a `$ref` file.
+- Tables of facts (errors, limits) are plain Markdown tables in `snippets/data/`. No JavaScript data imports: they do not reach the Markdown export.
+- A fact marked unverified in the facts area is not published.
+- Troubleshooting entries live once in `snippets/troubleshooting/`, one file per entry, 50 to 150 words. Layout: the file is one `<Accordion title="symptom in the reader's words" icon="...">` with a distinct icon; no frontmatter, no heading. Inside, in this order: one or two plain sentences on the cause without code font (name the speech model or path first if the entry applies only there); the fix as a short numbered list with one action per line; values, field names and payloads below the steps in a small code block or a table of at most 3 columns (for example Where and Setting), never inline; one plain sentence starting "To check, ...". At most one code span and one bold dashboard label per sentence. Pages include entries by import (`import BotInterrupts from "/snippets/troubleshooting/bot-interrupts.mdx";` then `<BotInterrupts />` inside an `<AccordionGroup>`); never restate them. Do not use `<Snippet file=...>`: it does not reach the Markdown export.
+
+## Page types
+
+Every page declares one type in frontmatter (`type:`) and follows its skeleton. Never mix types. Complete "After reading this page, the reader can ___" before writing; split the page if the answer has unrelated verbs.
+
+| type | purpose | skeleton |
+|---|---|---|
+| `overview` | route the reader | one tagline; card grids with icons and one-line subtitles (paths, coding agents, SDKs, trust); no table, no paragraphs |
+| `quickstart` | first working result on one path | prerequisites; numbered steps with one action each; complete runnable sample; expected output; "Next steps" with 2 to 4 links |
+| `how-to` | finish one task | prerequisites; steps; constraints at the step they affect; verification; troubleshooting snippets |
+| `concept` | explain how something works | a diagram first; then at most 3 short sections of 2 to 3 sentences, keeping "because" and "so"; links to the how-to pages |
+| `reference` | look up a fact | tables and field lists; no narrative; every row complete on its own |
+| `troubleshooting` | get unstuck | accordion groups by area; each entry is one collapsed accordion whose title is the symptom, included from `snippets/troubleshooting/` |
+| `agent-entry` | set up a coding agent | copyable prompt; docs MCP URL; `AGENTS.md` snippet for the reader's repo; under 400 words |
+
+## Frontmatter
+
+```yaml
+---
+title: "Title Case, Four Words at Most"
+description: "A short pitch of at most 12 words. No colon, no list of topics."
+type: how-to
+keywords: ["terms readers search for, including German terms customers use"]
+---
+```
+
+## Writing
+
+- Sentences under 25 words, one idea each. Paragraphs of 2 to 4 sentences with the point first.
+- On quickstart, how-to, reference and troubleshooting pages, turn any paragraph over 4 sentences into steps, a list or a table. Concept pages stay prose.
+- Address the reader as "you". Active voice, present tense. Write conditions as "if" clauses, condition before instruction.
+- Every H2 section must make sense alone: name the feature in the heading or first sentence. Replace "it", "this", "the above" with the named thing.
+- Keep a constraint in the same paragraph as the thing it constrains. Use the same value for the same fact everywhere.
+- State versions, defaults, limits and units as exact values.
+- Page titles: title case and as short as possible, four words at most ("Place Calls", "Built-in Tools", "LiveKit Quickstart"). No colons and no lists in a title.
+- Headings inside a page: sentence case, start at H2, name what the section covers. Not "Overview", "Introduction", "Summary", "What you'll learn".
+- Do not restate the title, announce what the page covers, or close with a summary.
+- No filler ("simply", "just", "in order to", "please note"), no evaluative words ("powerful", "seamless", "easy", "robust"), no hedging.
+- No em or en dashes, no emoji, no "not just X but Y", no groups of three for rhythm.
+- Bold only for dashboard labels. Code font for file names, commands, fields and values.
+- Delete any sentence that could appear unchanged in another product's docs.
+- Leave out what every reader already knows or can see on the screen: how single sign-on works, what a save button does, how to type into a form. Never repeat the same content under two headings or accordions.
+
+## Layout for skimming readers
+
+Readers skim. Design every page for scanning first; put detail behind an expand.
+
+- Rhythm: one or two sentences, then an element (code, card, steps, accordion, diagram), then the next heading. No heading followed by several paragraphs.
+- Tables: at most 3 columns. Headers of 1 to 3 words. Cells of a few words, never a sentence. If a cell needs a sentence, the content is not a table: use accordions with icons, cards, or a short list.
+- Never place two tables in a row, and at most two per page outside reference pages. Vary the format: cards, accordions, steps, a short example, a diagram.
+- Options, settings and choices with explanations: one `<Accordion>` per item with an `icon`, title of a few words, explanation inside. Group them with `<AccordionGroup>`.
+- Links to other pages that matter: `<Card>` with `icon` and a one-line subtitle, in `<Columns>`.
+- How parts relate: a Mermaid diagram, not prose. Lay it out top to bottom with at most about 8 nodes, and check that it is legible in the preview.
+- Show an example instead of describing a format. Put the example value in a code block, not in a table header.
+- Keep sentences readable: at most one code span and one bold label per sentence. A dashboard click path may name its labels in one sentence ("click **Bots**, then **New Bot**"). When a sentence would need several field names or values, move them into a small code block or a two-column table below it.
+- Icons are Font Awesome names (`phone`, `wave-square`, `robot`). Use one per card or accordion; pick icons that tell items apart.
+
+## Site design
+
+The owner approved this design on 2026-12-15. New pages follow it; do not change it without asking.
+
+- Theme `aspen`: search, Support, the GitHub button, the Dashboard button and the light/dark toggle sit in the top bar.
+- Header tabs are the large topics (Introduction, Platform, Realtime API, API Reference). The sidebar lists only the pages of the current tab.
+- Icons: tabs have icons. Sidebar groups and pages have none; never add `icon` to page frontmatter. Cards, accordions and landing page links always have one.
+- Landing page (`intro/overview.mdx`): full width, no table of contents, no "Copy page" menu, dithered logo on the right of the header. It is the only page with a custom layout, marked by `<div className="ds-landing" />` and styled in `style.css`.
+- Cards get a subtitle only when the title does not explain itself. Self-explaining links (SDK packages, reference, trust) are borderless rows with an icon on the left (`ds-link-grid`, `ds-link`).
+- Footer: link columns and social icons from `docs.json`. No duplicate destinations.
+- Dithering is a brand element. Any dithered graphic follows the shared parameters in the dither spec kept with the design sources; ask before adding one.
+
+## Mintlify
+
+- Steps of a procedure stay in the page flow. Tabs only for language, SDK or coding agent variants. Accordions for items the reader picks from (settings, options, symptoms); never for a required step.
+- `<Steps>` for procedures. Cards only for links.
+- Callouts sparingly and never back to back: `<Note>` for skippable information, `<Warning>` for data loss, cost or security.
+- `<Visibility for="humans">` for dashboard click paths and `<Visibility for="agents">` for the REST equivalent when both exist.
+- Internal links are root-relative (`/platform/sip-setup`). Link text says where the link goes. Generated files (`/llms.txt`, `/llms-full.txt`, `.md` pages) are not pages: write them as full URLs.
+- Every code block has a language tag and one introducing sentence. Samples are complete and runnable: imports, initialization, named placeholders such as `YOUR_API_KEY`, expected output. Use `example.com` for example URLs. Test every sample before publishing.
+- Every image has alt text and a text equivalent with the same facts.
+- When a page moves, add a redirect in `docs.json` and find inbound links with `pnpm exec mint broken-links --links-to /old-path`.
+- Each tab has one folder and URL prefix: `intro/`, `platform/`, `realtime/`, `api-reference/`. One level only (`/platform/sip-setup`, never `/platform/sip/setup`). A new page goes into the folder of its tab.
+
+## Exemplar pages
+
+Match the format and length of the exemplar for the page type you are writing.
+
+| type | exemplar |
+|---|---|
+| overview | `intro/overview.mdx` |
+| quickstart | `intro/quickstart-realtime-api.mdx` |
+| how-to | `platform/turn-taking.mdx` |
+| concept | `intro/models.mdx` |
+| reference | `platform/prompt-variables.mdx` |
+| troubleshooting | `intro/troubleshooting.mdx` |
+| agent-entry | `intro/coding-agents.mdx` |

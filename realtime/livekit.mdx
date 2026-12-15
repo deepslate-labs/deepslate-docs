@@ -1,0 +1,232 @@
+---
+title: "LiveKit"
+description: "Make Opal the realtime model of your LiveKit agent."
+type: how-to
+keywords: ["LiveKit", "LiveKit Agents", "LiveKit Cloud", "deepslate-livekit", "@deepslate-labs/livekit", "RealtimeModel", "VadConfig", "HostedTtsConfig", "WebRTC", "browser", "iOS", "Swift", "Android", "mobile app", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
+
+The Deepslate plugin for LiveKit Agents makes Opal the realtime model of your LiveKit agent, the worker code that joins LiveKit rooms. Opal hears the user's audio, decides when the turn ends and speaks the reply in the voice you choose.
+
+## When to choose LiveKit
+
+Choose this path in these cases:
+
+- Your users talk from a browser or a mobile app. See [Browser and mobile apps](#browser-and-mobile-apps).
+- You already build on LiveKit Agents, or want LiveKit Cloud to host your LiveKit agent.
+- Your own code runs the conversation logic and the tools.
+
+For phone calls without audio code, use the [platform](/intro/quickstart-platform). To stream audio from your own code without LiveKit, use the [Realtime API](/intro/quickstart-realtime-api).
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id, as in [LiveKit Quickstart](/intro/quickstart-livekit).
+- Node.js: version {{sdkMinNodeVersion}} or later, with `@livekit/agents` 1.7.1 or later.
+- Python: version {{sdkMinPythonVersion}} or later, with `livekit-agents` 1.7.1 or later.
+
+## Install the plugin
+
+Install the plugin package for your language:
+
+<Tabs>
+  <Tab title="Node.js">
+    ```bash
+    npm install @deepslate-labs/livekit @livekit/agents @livekit/rtc-node
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```bash
+    pip install deepslate-livekit
+    ```
+  </Tab>
+</Tabs>
+
+The plugin reads your credentials from these environment variables unless you pass them as options:
+
+```bash
+export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+export DEEPSLATE_API_KEY="YOUR_API_KEY"
+```
+
+## Plugin options
+
+Pass these options to `RealtimeModel` when you create it.
+
+<Tabs>
+  <Tab title="Node.js">
+    <AccordionGroup>
+      <Accordion title="Credentials" icon="key">
+        - Options: `vendorId`, `organizationId`, `apiKey`.
+        - Default: the matching `DEEPSLATE_` environment variable.
+      </Accordion>
+      <Accordion title="Speech model" icon="microchip">
+        - Option: `model`, a speech model id.
+        - Default: `{{defaultSpeechModel}}`.
+        - The `DEEPSLATE_MODEL` environment variable overrides the default.
+      </Accordion>
+      <Accordion title="System prompt" icon="file-lines">
+        - Option: `systemPrompt`.
+        - Default: `You are a helpful assistant.`
+        - The `instructions` of your LiveKit agent replace it when the session starts.
+      </Accordion>
+      <Accordion title="Temperature" icon="temperature-half">
+        - Option: `temperature`.
+        - Default: {{pluginTemperatureDefault}}.
+      </Accordion>
+      <Accordion title="Voice" icon="microphone">
+        - Option: `ttsConfig`, in one of the forms below.
+        - Default: none. Opal then replies with text only.
+
+        ```javascript
+        { provider: "hosted", voiceId: "YOUR_VOICE_ID" }
+        { provider: "eleven_labs", apiKey: "YOUR_ELEVENLABS_API_KEY", voiceId: "YOUR_ELEVENLABS_VOICE_ID" }
+        ```
+
+        The first form takes a Deepslate voice or your clone. `elevenLabsConfigFromEnv()` builds the second form from your ElevenLabs environment variables.
+      </Accordion>
+      <Accordion title="Turn taking" icon="comments">
+        - Option: `vad`, with the fields below.
+        - Defaults: the values in this example.
+
+        ```javascript
+        vad: {
+          confidenceThreshold: {{pluginVadConfidenceThreshold}},
+          minVolume: {{pluginVadMinVolume}},
+          startDurationMs: {{pluginVadStartDurationMs}},
+          stopDurationMs: {{pluginVadStopDurationMs}},
+          backbufferDurationMs: {{pluginVadBackbufferDurationMs}},
+        }
+        ```
+      </Accordion>
+      <Accordion title="Reply timeout" icon="stopwatch">
+        - Option: `generateReplyTimeout`, in seconds.
+        - Default: 30. Set 0 to wait without a limit.
+      </Accordion>
+    </AccordionGroup>
+  </Tab>
+  <Tab title="Python">
+    <AccordionGroup>
+      <Accordion title="Credentials" icon="key">
+        - Options: `vendor_id`, `organization_id`, `api_key`.
+        - Default: the matching `DEEPSLATE_` environment variable.
+      </Accordion>
+      <Accordion title="Speech model" icon="microchip">
+        - Option: `model`, a speech model id.
+        - Default: `{{defaultSpeechModel}}`.
+        - The `DEEPSLATE_MODEL` environment variable overrides the default.
+      </Accordion>
+      <Accordion title="System prompt" icon="file-lines">
+        - Option: `system_prompt`.
+        - Default: `You are a helpful assistant.`
+        - The `instructions` of your LiveKit agent replace it when the session starts.
+      </Accordion>
+      <Accordion title="Temperature" icon="temperature-half">
+        - Option: `temperature`.
+        - Default: {{pluginTemperatureDefault}}.
+      </Accordion>
+      <Accordion title="Voice" icon="microphone">
+        - Option: `tts_config`, one of the classes below.
+        - Default: `None`. Opal then replies with text only.
+
+        | Class | Voice |
+        |---|---|
+        | `HostedTtsConfig` | Deepslate voice or your clone |
+        | `HostedVoiceCloneConfig` | clone from a recording, per session |
+        | `ElevenLabsTtsConfig` | ElevenLabs, with your own key |
+
+        For the recording, see [Clone a voice inline](/platform/voice-cloning#clone-a-voice-inline-on-the-realtime-api). `ElevenLabsTtsConfig.from_env()` reads your ElevenLabs environment variables.
+      </Accordion>
+      <Accordion title="Turn taking" icon="comments">
+        - Option: `vad_config`.
+        - Defaults: the values in this example.
+
+        ```python
+        from deepslate.livekit import VadConfig
+
+        vad_config = VadConfig(
+            confidence_threshold={{pluginVadConfidenceThreshold}},
+            min_volume={{pluginVadMinVolume}},
+            start_duration_ms={{pluginVadStartDurationMs}},
+            stop_duration_ms={{pluginVadStopDurationMs}},
+            backbuffer_duration_ms={{pluginVadBackbufferDurationMs}},
+        )
+        ```
+      </Accordion>
+      <Accordion title="Reply timeout" icon="stopwatch">
+        - Option: `generate_reply_timeout`, in seconds.
+        - Default: 30.0. Set 0 to wait without a limit.
+      </Accordion>
+    </AccordionGroup>
+  </Tab>
+</Tabs>
+
+## Tools, voice and turn taking
+
+On this path, your LiveKit agent sets tools, voice and turn taking in code.
+
+<AccordionGroup>
+  <Accordion title="Tools" icon="wrench">
+    Define tools as LiveKit function tools on your LiveKit agent. The plugin sends their definitions to Opal, your LiveKit agent runs each call, and Opal continues its reply with the result.
+
+    - Node.js: create each tool with `llm.tool()` and list it in the tools of your LiveKit agent.
+    - Python: decorate a method of your LiveKit agent class with `@function_tool()`.
+
+    See [Tools on the Realtime API](/platform/tools#tools-on-the-realtime-api) for the messages underneath.
+  </Accordion>
+  <Accordion title="Voice" icon="microphone">
+    Set the voice with the voice option above. Deepslate voices and your clones need only their voice id. ElevenLabs voices need your own ElevenLabs API key.
+
+    See [Choose a voice on the Realtime API](/platform/voices#choose-a-voice-on-the-realtime-api) for where to find the ids.
+  </Accordion>
+  <Accordion title="Turn taking" icon="comments">
+    Deepslate detects speech on its server, so your LiveKit agent needs no voice activity detection or turn detector of its own. Tune detection with the turn taking option above.
+
+    See [VAD settings](/platform/turn-taking#vad-settings) for what each value changes.
+  </Accordion>
+</AccordionGroup>
+
+## Browser and mobile apps
+
+The API key never goes into a browser or an app, because it has admin access to your organization. Your app joins a LiveKit room with a LiveKit client SDK. Your LiveKit agent joins the same room from your server or LiveKit Cloud and holds the API key.
+
+```mermaid
+flowchart TB
+  app["Browser or mobile app<br/>LiveKit client SDK"]
+  room["LiveKit room"]
+  worker["Your LiveKit agent<br/>your server or LiveKit Cloud"]
+  opal["Opal on the Deepslate Realtime API"]
+  app <-->|audio| room
+  room <-->|audio| worker
+  worker <-->|"audio, with the API key"| opal
+```
+
+This is the supported way to bring Opal to browsers and mobile apps. LiveKit has client SDKs and starter apps for the web, iOS with Swift, Android and other platforms; see [LiveKit agent frontends](https://docs.livekit.io/frontends).
+
+## Hosting
+
+Run your LiveKit agent on your own server or deploy it to LiveKit Cloud. Both connect to Deepslate the same way.
+
+## Full plugin reference
+
+The plugin READMEs list every option, event and method, such as direct speech and chat history export.
+
+<div className="ds-link-grid">
+  <div>
+    <p className="ds-link"><Icon icon="node-js" /> [@deepslate-labs/livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/node/packages/livekit)</p>
+  </div>
+  <div>
+    <p className="ds-link"><Icon icon="python" /> [deepslate-livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/livekit)</p>
+  </div>
+</div>
+
+## Troubleshooting
+
+If Deepslate refuses the connection, the plugin logs the HTTP status, for example `Deepslate rejected the WebSocket handshake (HTTP 401)`.
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+  <ElevenLabsVoiceFailsOnRealtimeApi />
+</AccordionGroup>

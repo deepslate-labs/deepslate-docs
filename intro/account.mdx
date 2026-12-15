@@ -1,0 +1,130 @@
+---
+title: "Account and API Keys"
+description: "Manage sign-in, organization settings, team roles and API keys."
+type: how-to
+keywords: ["account", "sign in", "login", "organization", "members", "invite", "roles", "ADMIN", "VIEWER", "API key", "API token", "vendor id", "organization id", "preview model", "experiments", "Konto", "Organisation", "Mitglieder", "Rollen", "API-Schlüssel", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import InviteEmailNotReceived from "/snippets/troubleshooting/invite-email-not-received.mdx";
+
+Everything you build on the platform belongs to an organization. When you sign up, the dashboard creates an organization for you and makes you its ADMIN.
+
+## Prerequisites
+
+- A Deepslate account at {{dashboardUrl}}. The [platform quickstart](/intro/quickstart-platform) covers sign-up.
+- The ADMIN role in the organization for every change on this page.
+
+## Sign in
+
+Sign in at {{dashboardUrl}} with email and password, Google or Microsoft. If you use Google or Microsoft with an email that already has an account, the dashboard asks for that account's password once to link both.
+
+## Complete company onboarding
+
+Company onboarding adds your company and contact details. It gives the organization {{onboardingCreditEur}} EUR credit on top of the {{starterCreditEur}} EUR starter credit, and unlocks payment methods, top-ups and the **General** tab.
+
+<Steps>
+  <Step title="Open the onboarding form">
+    In the sidebar, under Configure, click **Onboarding**. The item disappears once onboarding is complete.
+  </Step>
+  <Step title="Submit your details">
+    Fill in the company, address and contact fields and click **Complete onboarding**. Each organization completes onboarding once.
+  </Step>
+</Steps>
+
+## Organization settings
+
+In the sidebar, click **Organization** and open the **General** tab. Each section except Experiments has its own save button.
+
+<AccordionGroup>
+  <Accordion title="Company Details" icon="building">
+    Company name, industry, address, country and the tax id that country requires, such as a VAT ID.
+  </Accordion>
+  <Accordion title="Billing Details" icon="file-invoice">
+    Name, email and address for invoices, and the invoice language. Switch on **Billing details same as company** to reuse the company details.
+  </Accordion>
+  <Accordion title="Data Retention" icon="database">
+    Whether sessions keep their chat history and audio recording after they end. These settings apply to Realtime API sessions only. Zero data retention is an enterprise feature; see [data retention](/intro/data-retention).
+  </Accordion>
+  <Accordion title="Experiments" icon="flask">
+    Turns on the preview speech model `{{previewSpeechModel}}` for the organization. See [Enable the preview speech model](#enable-the-preview-speech-model).
+  </Accordion>
+  <Accordion title="Contact Person" icon="address-card">
+    Name, email address and phone number of your organization's contact person.
+  </Accordion>
+</AccordionGroup>
+
+## Members and roles
+
+An organization has two roles. Every member you invite becomes ADMIN; to restrict a member, change the role afterwards.
+
+<AccordionGroup>
+  <Accordion title="ADMIN" icon="user-shield">
+    Full access to the organization: voice agents, generation strategies (dashboard: **Model**), voices, telephony, members, billing, API keys and the Realtime API.
+  </Accordion>
+  <Accordion title="VIEWER" icon="eye">
+    Sees voice agents, sessions, generation strategies, voices, telephony settings, members, billing, invoices and the list of API keys. A VIEWER cannot:
+
+    - create voice agents, generation strategies, voices or SIP credentials
+    - change or delete the organization
+    - manage payments
+    - invite members or change their roles
+    - create or revoke API keys
+    - use the Realtime API
+  </Accordion>
+</AccordionGroup>
+
+<Steps>
+  <Step title="Invite a member">
+    Click **Organization**, open the **Members** tab and click **Invite**. Enter first name, last name and email, then click **Invite**.
+  </Step>
+  <Step title="Change the role">
+    Click the member's row. Under **Permissions**, select VIEWER and clear ADMIN.
+  </Step>
+</Steps>
+
+## API keys
+
+An API key authenticates the REST API and the Realtime API. Every API key has admin access to the organization; API keys have no scopes.
+
+<Warning>
+Keep API keys on your server. Anyone with an API key can change everything in the organization.
+</Warning>
+
+<Steps>
+  <Step title="Open the API keys page">
+    In the sidebar, under Configure, click **API Keys**. The page shows your **Vendor ID** and **Organization ID**, which every API path needs.
+  </Step>
+  <Step title="Create the key">
+    Click **Create API key**, enter a name and click **Create**. A date in **Valid until (optional)** makes the key expire.
+  </Step>
+  <Step title="Copy the key">
+    Copy the key from the dialog. The dashboard shows it only once.
+  </Step>
+</Steps>
+
+To revoke a key, open its menu in the list and click **Revoke**. A revoked key stops working and cannot be reactivated. API keys exist only in the dashboard; the REST API has no endpoint to create or revoke them.
+
+## Enable the preview speech model
+
+The **Experiments** section turns on `{{previewSpeechModel}}` for the whole organization. The section is on the **General** tab, which appears after company onboarding.
+
+<Warning>
+Enabling the preview model allows Deepslate to record, store and use preview session data for evaluation and training. This applies even if your organization has zero data retention.
+</Warning>
+
+<Steps>
+  <Step title="Start enabling">
+    Click **Organization**, open the **General** tab and click **Enable** in the **Experiments** section.
+  </Step>
+  <Step title="Accept the terms">
+    In the dialog "Enable preview model?", check both boxes and click **Agree and enable**. The section then shows **Enabled**.
+  </Step>
+</Steps>
+
+Your generation strategies and Realtime API sessions can then use `{{previewSpeechModel}}`. Preview models are not recommended for production use. Once enabled, the preview model cannot be switched off again.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <InviteEmailNotReceived />
+</AccordionGroup>

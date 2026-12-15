@@ -1,43 +1,49 @@
-# Mintlify Starter Kit
+# Deepslate documentation
 
-Use the starter kit to get your docs deployed and ready to customize.
+Source of [docs.deepslate.eu](https://docs.deepslate.eu): guides and API reference for building voice agents on Opal, the Deepslate speech-to-speech model, through the platform, LiveKit, Pipecat or the Realtime API.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+- Read the docs: https://docs.deepslate.eu
+- SDK source and SDK issues: [deepslate-labs/deepslate-sdks](https://github.com/deepslate-labs/deepslate-sdks)
+- Index for AI tools: https://docs.deepslate.eu/llms.txt
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+## Report a problem or suggest a change
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+- Wrong, outdated or unclear page: [open an issue](https://github.com/deepslate-labs/deepslate-docs/issues/new) or open a pull request against `main`.
+- Product or account question: write to [support@deepslate.eu](mailto:support@deepslate.eu). This repository only tracks documentation.
+- Security report: write to [info@deepslate.eu](mailto:info@deepslate.eu).
 
-## Development
+## Run locally
 
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
+Requires Node.js 22 or 24 and [pnpm](https://pnpm.io).
 
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
+```bash
+git clone https://github.com/deepslate-labs/deepslate-docs.git
+cd deepslate-docs
+pnpm install
+pnpm dev
 ```
 
-View your local preview at `http://localhost:3000`.
+The preview runs at http://localhost:3000. Add `.md` to a page URL to see the Markdown version that AI tools read.
 
-## Publishing changes
+Before you open a pull request, run the checks. CI runs the same command.
 
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
+```bash
+pnpm check
+```
 
-## Need help?
+## Repository layout
 
-### Troubleshooting
+| Path | Content |
+|---|---|
+| `docs.json` | Navigation, redirects, theme, and the `variables` used for shared facts |
+| `intro/`, `platform/`, `realtime/` | Guide pages, one folder per tab |
+| `api-reference/` | REST and Realtime API reference, `openapi.json`, `.proto` files |
+| `snippets/` | Shared content such as troubleshooting entries |
+| `scripts/` | Checks run by `pnpm check` |
+| `AGENTS.md` | Writing and design rules for contributors and coding agents |
 
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
+Merging to `main` publishes to production.
 
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+## License
+
+Documentation text is licensed under [CC BY 4.0](LICENSE). Code samples, schemas and configuration are licensed under the [Apache License 2.0](LICENSE-CODE). The Deepslate name and logos are not covered by either license.

@@ -1,0 +1,17 @@
+<Accordion title="Realtime API session closes when your client sends nothing" icon="hourglass-end">
+Your client sent nothing for {{idleTimeoutSeconds}} seconds, so the server ended the session.
+
+| Speech model | What you receive |
+|---|---|
+| `{{defaultSpeechModel}}` | `ERROR_SESSION` with `Session closed due to inactivity.`, then close code `1001` |
+| `{{previewSpeechModel}}` | `SessionEnded` with `SESSION_END_REASON_IDLE_TIMEOUT`, then close code `1000` |
+
+1. Send a ping message every {{pingIntervalSeconds}} seconds for the whole session.
+2. Keep sending it while audio flows.
+
+```json
+{ "ping": {} }
+```
+
+The server answers each ping with a pong. To check, leave the session without input for longer than {{idleTimeoutSeconds}} seconds. It stays open, and every ping gets a pong.
+</Accordion>

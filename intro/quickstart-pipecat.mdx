@@ -1,0 +1,124 @@
+---
+title: "Pipecat Quickstart"
+description: "Talk to Opal through a Pipecat pipeline on your computer."
+type: quickstart
+keywords: ["pipecat", "deepslate-pipecat", "DeepslateRealtimeLLMService", "HostedTtsConfig", "LocalAudioTransport", "bot.py", "python", "speech-to-speech", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+
+You end up with a voice agent in a Pipecat pipeline that you talk to through your microphone and headphones.
+
+## Prerequisites
+
+- A Deepslate account at {{dashboardUrl}}.
+- An API key. In the dashboard, open **API Keys** and click **Create API key**. The dashboard shows the key only once, so copy it when it appears.
+- Your vendor id and organization id. The **API Keys** page shows them as **Vendor ID** and **Organization ID**.
+- A voice id. In the dashboard, open **Voices** and copy the **Voice ID** of a Deepslate voice.
+- Python {{pipecatMinPythonVersion}} or later, and Pipecat {{pipecatMinVersion}} or later, the range that `deepslate-pipecat` declares.
+- A microphone and headphones. The local audio transport has no echo cancellation, so speakers would feed the reply back into the microphone.
+
+<Warning>
+Keep the API key out of client apps and source control. An API key has admin access to your organization.
+</Warning>
+
+## Talk to the voice agent
+
+<Steps>
+  <Step title="Install the packages">
+    Run this command in an empty directory. The `local` extra installs PyAudio for the microphone and speakers.
+
+    ```bash
+    pip install deepslate-pipecat "pipecat-ai[local]>={{pipecatMinVersion}}"
+    ```
+
+    On macOS, PyAudio needs PortAudio. Install it first with `brew install portaudio`.
+  </Step>
+  <Step title="Set your credentials">
+    Export the four values from the prerequisites:
+
+    ```bash
+    export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+    export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+    export DEEPSLATE_API_KEY="YOUR_API_KEY"
+    export DEEPSLATE_VOICE_ID="YOUR_VOICE_ID"
+    ```
+
+    `DeepslateOptions.from_env()` reads the first three. The session uses `{{defaultSpeechModel}}`. To pick another speech model, set `DEEPSLATE_MODEL` to its id.
+  </Step>
+  <Step title="Write the pipeline">
+    Save this code as `bot.py`:
+
+    ```python bot.py
+    import asyncio
+    import os
+
+    from pipecat.pipeline.pipeline import Pipeline
+    from pipecat.pipeline.worker import PipelineWorker
+    from pipecat.transports.local.audio import LocalAudioTransport, LocalAudioTransportParams
+    from pipecat.workers.runner import WorkerRunner
+
+    from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService, HostedTtsConfig
+
+
+    async def main():
+        transport = LocalAudioTransport(
+            LocalAudioTransportParams(audio_in_enabled=True, audio_out_enabled=True)
+        )
+
+        llm = DeepslateRealtimeLLMService(
+            options=DeepslateOptions.from_env(
+                system_prompt="You are a friendly voice agent. Answer in one or two sentences."
+            ),
+            tts_config=HostedTtsConfig(voice_id=os.environ["DEEPSLATE_VOICE_ID"]),
+        )
+
+        pipeline = Pipeline([transport.input(), llm, transport.output()])
+
+        runner = WorkerRunner()
+        await runner.add_workers(PipelineWorker(pipeline))
+        await runner.run()
+
+
+    if __name__ == "__main__":
+        asyncio.run(main())
+    ```
+
+    The pipeline has three parts:
+
+    - `LocalAudioTransport` records your default microphone and plays audio on your default output device.
+    - `DeepslateRealtimeLLMService` streams your audio to Opal over the Realtime API. Opal detects the end of your turn on the server, so the pipeline needs no voice activity detection of its own.
+    - `HostedTtsConfig` makes Opal answer with audio in your voice. Without `tts_config`, the service emits text only.
+  </Step>
+  <Step title="Run the voice agent">
+    Start the pipeline:
+
+    ```bash
+    python bot.py
+    ```
+
+    Say "Hello, who are you?" into the microphone. The voice agent answers in your headphones, in the voice you chose. Talk while it answers, and it stops to listen. Press `Ctrl+C` to end the conversation.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+If the platform refuses the connection, the log names the HTTP status, for example `Deepslate rejected the WebSocket handshake (HTTP 401)`.
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+</AccordionGroup>
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="Pipecat" icon="diagram-project" href="/realtime/pipecat">
+    Service options, tools and other transports.
+  </Card>
+  <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
+    Deepslate voices, clones and ElevenLabs.
+  </Card>
+  <Card title="Turn Taking" icon="hourglass-end" href="/platform/turn-taking">
+    Control when the voice agent answers.
+  </Card>
+</Columns>

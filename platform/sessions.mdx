@@ -1,0 +1,91 @@
+---
+title: "Transcripts and Recordings"
+description: "Find a call, read its transcript and download the recording."
+type: how-to
+keywords: ["sessions", "transcript", "chat history", "recording", "call log", "SIP log", "telemetry", "session id", "Transkript", "Aufnahme", "Gesprächsverlauf", "Anrufprotokoll", "Voicebot", "Telefonbot", "bot"]
+---
+
+Every call and every Realtime API session is a session on the platform. A session holds the transcript, the recording, the summaries and a timeline of what happened.
+
+Transcripts are produced by a separate transcription model for your records. They can differ from what Opal understood.
+
+## Prerequisites
+
+- A finished call to a voice agent, or a Realtime API session.
+- For the REST API, an API key. See [Account and API Keys](/intro/account).
+
+## Find a session
+
+Open **Sessions** in the sidebar. Filter the list by type, state, voice agent, API key or date range, or search by phone number or session id.
+
+| Dashboard type | API `type` | Session |
+|---|---|---|
+| Inbound | `ASSISTANT` | Inbound call or dashboard test call |
+| Outbound | `AGENT` | Outbound call from a planned call |
+| Realtime | `REALTIME` | Realtime API session |
+
+In the REST API, [List Sessions](/api-reference/sessions/list) takes the same filters as query parameters.
+
+## Read a session
+
+The session detail page shows the call from top to bottom. Click **ID** in the header to copy the full session id, which support asks for.
+
+<AccordionGroup>
+  <Accordion title="Timeline" icon="chart-gantt">
+    One row per participant and event source, such as **User** for the caller, **Bot** for the voice agent, **Tools** and **SIP**. Hover over a bar to see its details.
+  </Accordion>
+  <Accordion title="Chat history" icon="comments">
+    The transcript of both sides, with each tool call and its result in place.
+  </Accordion>
+  <Accordion title="Details" icon="sliders">
+    Duration, start and end time, the recording, the audio codec and the settings the session ran with.
+  </Accordion>
+  <Accordion title="Logs" icon="list">
+    Log lines from the session's telemetry, with a filter.
+  </Accordion>
+  <Accordion title="Webhooks" icon="paper-plane">
+    Each event hook delivery with its status and your server's response. See [Call Events](/platform/call-events).
+  </Accordion>
+</AccordionGroup>
+
+## Download the recording
+
+In the session header, open **Downloads**. It offers these files:
+
+- the recording as MP3
+- the chat history as a Markdown file
+- the SIP log, for phone calls
+
+The REST API serves a mono MP3 and a stereo MP3 with the caller on the left channel and the voice agent on the right. Both accept HTTP `Range` requests.
+
+```bash
+curl -o call.mp3 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  "{{restApiBaseUrl}}/vendors/YOUR_VENDOR_ID/organizations/YOUR_ORGANIZATION_ID/sessions/YOUR_SESSION_ID/recording/stereo"
+```
+
+If **Record calls** is off on the voice agent, the session has no recording and both recording endpoints return `404`.
+
+## Read sessions through the REST API
+
+Every endpoint takes the session id from the dashboard or from `sessionId` in a call event. Messages come newest first; add `sort=createdAt,asc` to read the transcript in order.
+
+| Need | Endpoint |
+|---|---|
+| Sessions with filters | [List Sessions](/api-reference/sessions/list) |
+| Summaries, model, times | [Get Session](/api-reference/sessions/get) |
+| Transcript | [List Session Messages](/api-reference/sessions/messages) |
+| Mono recording | [Get Session Recording](/api-reference/sessions/recording) |
+| Stereo recording | [Get Stereo Session Recording](/api-reference/sessions/recording-stereo) |
+| Timeline data | [Get Session Telemetry](/api-reference/sessions/telemetry) |
+| SIP signaling | [Get Session SIP Timeline](/api-reference/sessions/sip-timeline) |
+| Live start and end events | [Subscribe to Session Events](/api-reference/sessions/events) |
+| Hide a session | [Delete Session](/api-reference/sessions/delete) |
+
+Deleting a session hides it from the list and the API, which then returns `404` for it. The stored data stays; to have it erased, follow [Deletion](/intro/data-retention#deletion).
+
+## Sessions with zero data retention
+
+Zero data retention applies to Realtime API sessions only, not to phone calls through a voice agent. A session with zero data retention still appears on the **Sessions** page with its times and timeline.
+
+It has no chat history and no recording. Tool calls show on the timeline without the tool name. See [Data Retention](/intro/data-retention).

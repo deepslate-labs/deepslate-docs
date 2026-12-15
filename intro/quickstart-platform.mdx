@@ -1,0 +1,97 @@
+---
+title: "Platform Quickstart"
+description: "Sign up, create your first voice agent and talk to it."
+type: quickstart
+keywords: ["platform", "dashboard", "sign up", "onboarding", "test call", "first voice agent", "starter credit", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot", "Registrierung", "Startguthaben"]
+---
+
+You end up with an inbound voice agent that you talk to in your browser. You need no phone number for this.
+
+## Prerequisites
+
+- A browser with a microphone.
+- An email address, or a Google or Microsoft account.
+
+## Create a voice agent and call it
+
+<Visibility for="humans">
+<Steps>
+  <Step title="Create an account">
+    Open {{dashboardUrl}} and click **Create Account**, or sign up with Google or Microsoft. If you sign up with email, enter the 6-character code from the confirmation email.
+
+    Your account comes with an organization and {{starterCreditEur}} EUR starter credit.
+  </Step>
+  <Step title="Start the setup wizard">
+    The dashboard opens the wizard "I am your first bot! Let's get started." Click **Continue**.
+
+    The wizard shows once per organization. **Skip onboarding** closes it for good.
+  </Step>
+  <Step title="Pick a job">
+    Under "What's my job?", pick a template. The template sets the system prompt and the greeting.
+
+    | Template | Job |
+    |---|---|
+    | **Insurance FAQ** | Insurance questions |
+    | **Sales qualification** | Qualifies solar leads |
+    | **Utility customer service** | Meter readings, move notices |
+  </Step>
+  <Step title="Pick a language">
+    Under "What language should I speak?", pick the language of the voice agent.
+  </Step>
+  <Step title="Pick a voice">
+    Under "Choose my voice", pick a voice and click **Continue**. The dashboard creates the inbound voice agent and its generation strategy (dashboard: **Model**).
+  </Step>
+  <Step title="Talk to the voice agent">
+    When "I am ready!" appears, click **Test your bot** and allow microphone access. The voice agent greets you; speak to it and it answers.
+
+    Click **End test** to hang up. The dashboard then opens the voice agent's settings.
+  </Step>
+  <Step title="Find the call">
+    In the sidebar, click **Sessions** and open the newest session. Its detail page is titled **Web demo call**.
+  </Step>
+</Steps>
+
+If you skipped the wizard, create the voice agent under **Bots** and click **Test** in its row. A voice agent needs a generation strategy, and a generation strategy needs a voice.
+</Visibility>
+
+<Visibility for="agents">
+Sign-up, API keys and the browser test call exist only in the dashboard. A person must create the account and an API key first; the API key has admin access to the organization.
+
+<Steps>
+  <Step title="Get the credentials">
+    Ask the person for the API key, the vendor id and the organization id. The dashboard page **API Keys** shows all three. Send every request with the header `Authorization: Bearer YOUR_API_KEY`.
+  </Step>
+  <Step title="Pick a voice">
+    Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` and keep the id of one voice.
+  </Step>
+  <Step title="Create a generation strategy">
+    Send `POST /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies`. Put the voice id into `parameters.voice.voiceId`. The [reference](/api-reference/llm-generation-strategies/v2/create) lists the required body fields.
+  </Step>
+  <Step title="Create the inbound voice agent">
+    Send `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Put the generation strategy id into `llmAudioContentGenerationStrategyId`; the other required fields are in the [reference](/api-reference/assistants/create).
+  </Step>
+  <Step title="Hand over the test call">
+    Ask the person to open the voice agent under **Bots** and click **Test**. The test call has no REST equivalent.
+  </Step>
+</Steps>
+</Visibility>
+
+## Get the onboarding credit
+
+Add your company details to receive {{onboardingCreditEur}} EUR more credit and to unlock top-ups.
+
+In the sidebar, click **Onboarding**, fill in the form and click **Complete onboarding**. Each organization can do this once, and only in the dashboard.
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="Connect a Phone Number" icon="phone" href="/platform/sip-setup">
+    Let callers reach your voice agent through your SIP provider.
+  </Card>
+  <Card title="Tools" icon="plug" href="/platform/tools">
+    Let the voice agent look up and change data during a call.
+  </Card>
+  <Card title="REST API" icon="code" href="/api-reference/introduction">
+    Create and change voice agents from your own code.
+  </Card>
+</Columns>

@@ -1,0 +1,133 @@
+---
+title: "What's Different in Opal v3"
+description: "What you will notice when you test the preview speech model."
+type: reference
+keywords: ["Opal v3", "opal-v3.0-preview", "opal-v2.1", "preview model", "differences", "PlaybackDuck", "barge-in", "experiments", "close code", "Vorschaumodell", "Unterschiede", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+import AgentSaysNumbersWrong from "/snippets/troubleshooting/agent-says-numbers-wrong.mdx";
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+
+Opal v3 is available as the preview speech model `{{previewSpeechModel}}` for testing; do not use it in production. A client written for `{{defaultSpeechModel}}` connects unchanged, and preview behaviour can change without notice.
+
+## Differences
+
+The list starts with what you hear on a call. Settings that bring back the earlier behaviour go into the `experiments` map of `InitializeSessionRequest`, or the `experiments` option of the SDKs.
+
+<AccordionGroup>
+  <Accordion title="Interruptions are judged" icon="volume-low">
+    When the caller talks over the voice agent, the agent gets quieter and keeps talking until Opal decides whether to stop. On the Realtime API, your client receives `PlaybackDuck` with `ducked: true`, then `PlaybackClearBuffer` only if the agent stops, and always `ducked: false` at the end.
+
+    ```protobuf
+    message PlaybackDuck {
+      bool ducked = 1;
+    }
+    ```
+
+    Lower the playback volume on `ducked: true` and restore it on `ducked: false`. To turn judged interruptions off, send `"barge-in:2": false`.
+  </Accordion>
+  <Accordion title="Numbers are spoken as words" icon="hashtag">
+    With a Deepslate voice or a cloned voice, the service turns numbers into spoken words for German and English. Rules in the system prompt that spell numbers out are no longer needed. ElevenLabs voices still get the digits unchanged. See [Write a system prompt](/platform/system-prompt).
+  </Accordion>
+  <Accordion title="Your VAD values are ignored" icon="sliders">
+    The preview model uses its own voice activity detection (VAD) values instead of yours. On the platform, the **Voice Activity Detection** settings have no effect and no setting changes that. On the Realtime API, `vad_configuration` is still required, and this brings your values back:
+
+    ```json
+    {
+      "experiments": { "firered-vad:1": true }
+    }
+    ```
+
+    See [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model).
+  </Accordion>
+  <Accordion title="More than one response per caller turn" icon="comments">
+    The agent can speak a lead-in, think, and say short keep-alive lines while a tool call is pending or while it thinks. On the Realtime API, each of these is its own response with `ResponseBegin`, `ResponseEnd` and a new turn id, and thinking is announced with `AgentThinking`.
+  </Accordion>
+  <Accordion title="New messages arrive" icon="envelope-open">
+    The preview model sends messages that the published proto does not contain. A client built from it receives them with an empty payload; skip them instead of failing.
+
+    ```text
+    ClientBoundMessage field  message              sent
+    20                        SessionEnded         at idle timeout and session limits
+    22                        ToolCallResult       after every tool call
+    23                        PlaybackDuck         when the caller talks over the agent
+    31                        InterjectionDecided  after the caller talked over the agent
+    32                        AgentThinking        when the speech model thinks
+    ```
+
+    The SDKs and the LiveKit and Pipecat plugins up to version 0.1.28 skip these messages, so they do not lower the volume on `PlaybackDuck`.
+  </Accordion>
+  <Accordion title="PlaybackClearBuffer no longer signals speech" icon="microphone-lines">
+    `PlaybackClearBuffer` arrives only while the agent's audio may still be playing, not on every start of speech. To detect that the caller started speaking, read `VadStateEvent`.
+  </Accordion>
+  <Accordion title="Session end and errors look different" icon="door-closed">
+    An idle timeout ends with `SessionEnded`, not with an error. Errors carry a stable `code`, and their texts differ from `{{defaultSpeechModel}}`.
+
+    ```text
+    event                     Opal v2.1                  Opal v3
+    idle timeout              ERROR_SESSION, close 1001  SessionEnded IDLE_TIMEOUT, close 1000
+    error caused by client    close 1001                 close 1008
+    error caused by service   close 1001                 close 1011
+    ```
+
+    See [Close codes on the preview model](/intro/errors#close-codes-on-the-preview-model).
+  </Accordion>
+  <Accordion title="Temperature is ignored" icon="temperature-half">
+    The preview model accepts `temperature` in `InferenceConfiguration` and ignores it. To make it apply, send `"client-temperature:1": true`.
+  </Accordion>
+  <Accordion title="SessionReady carries a session id" icon="fingerprint">
+    `SessionReady` has a `session_id`. Include it when you report a session to support.
+
+    ```protobuf
+    message SessionReady {
+      string session_id = 1;
+    }
+    ```
+  </Accordion>
+  <Accordion title="Message size limits" icon="weight-hanging">
+    Each client message has a size limit by type, up to {{previewInitializeMessageMaxMib}} MiB for `InitializeSessionRequest`. A larger message ends the session with close code `1009`. See [Preview model limits](/intro/limits#preview-model-limits).
+  </Accordion>
+  <Accordion title="Per-session limits" icon="gauge">
+    A session ends when it uses up a resource such as tool calls or history turns. Your client receives `SessionEnded` with the reason `SESSION_END_REASON_LIMIT`, then close code `1000`. See [Preview model limits](/intro/limits#preview-model-limits).
+  </Accordion>
+  <Accordion title="Retired experiment keys end the session" icon="ban">
+    These keys end the session with a configuration error, as does a wrong value shape for a known key. Unknown keys are ignored.
+
+    ```text
+    end-of-turn:1
+    backchannel:1
+    barge-in:1
+    ```
+  </Accordion>
+  <Accordion title="noise-reduction:1 is ignored" icon="volume-xmark">
+    The preview model ignores `noise-reduction:1` without an error. Its replacement `voice-isolation:1` is off by default.
+  </Accordion>
+</AccordionGroup>
+
+## Try Opal v3
+
+Your organization enables the preview model once, under **Organization**, **General**, **Experiments**. After that, it cannot be switched off for the organization again.
+
+<Warning>
+Sessions on `{{previewSpeechModel}}` are always retained and used for training. A Realtime API handshake that sends a header limiting retention, such as `X-Deepslate-Retain-Zero-Data: true`, fails with `400`.
+</Warning>
+
+| Path | Where to select it |
+|---|---|
+| Platform | **Speech model** in the generation strategy (dashboard: **Model**) |
+| REST API | `parameters.model` of the generation strategy |
+| Realtime API | suffix of the connection URL |
+| LiveKit, Pipecat | `model` option |
+
+On the Realtime API, the connection URL ends with the speech model id:
+
+```text
+{{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/{{previewSpeechModel}}
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <AgentSaysNumbersWrong />
+  <RealtimeHandshakeRefused />
+</AccordionGroup>

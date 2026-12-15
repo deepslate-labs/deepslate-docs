@@ -1,0 +1,118 @@
+---
+title: "Speech Models"
+description: "Opal, Europe's fastest speech-to-speech model, and how to pick a version."
+type: concept
+keywords: ["Opal", "speech model", "speech-to-speech", "opal-v2.1", "opal-v3.0-preview", "preview model", "model id", "context window", "transcription", "Sprachmodell", "Vorschaumodell", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+Opal is a speech-to-speech model. It listens to the caller's audio directly, with no transcription step in between, so it hears tone, hesitation and emphasis as well as words. Opal decides what to say, and the voice you choose speaks it: a Deepslate voice, your own cloned voice, or an ElevenLabs voice.
+
+```mermaid title="Path of a call"
+flowchart TB
+    caller(["Caller speaks"]) -->|audio| opal["Opal<br/>Hears the caller, decides what to say"]
+    opal -->|reply text| voice["Voice<br/>Deepslate, cloned or ElevenLabs"]
+    voice -->|audio| hears(["Caller hears the reply"])
+    caller -.->|audio| stt["Transcription model"]
+    stt -.-> transcript["Transcript for your records"]
+```
+
+## Tone and transcripts
+
+Because Opal hears how something is said, its replies can reflect the caller's tone. Opal does not classify, score or store emotions, and it does not identify people by their voice.
+
+Transcripts are produced by a separate transcription model for your records. They can differ from what Opal understood.
+
+<Columns cols={2}>
+  <Card title="Choose a Voice" icon="waveform-lines" href="/platform/voices">
+    Deepslate, cloned and ElevenLabs voices.
+  </Card>
+  <Card title="Transcripts and Recordings" icon="file-lines" href="/platform/sessions">
+    Read what was said in a call.
+  </Card>
+</Columns>
+
+## Opal versions
+
+Opal is available in two versions, each with its own speech model id.
+
+| Speech model | Status | Use for |
+|---|---|---|
+| `{{defaultSpeechModel}}` | Generally available, default | Production |
+| `{{previewSpeechModel}}` | Preview | Testing, not production |
+
+Each organization enables the preview model itself, under **Organization**, **General**, **Experiments**. Once enabled, it cannot be switched off again.
+
+<Warning>
+Sessions on `{{previewSpeechModel}}` are always retained and used for training, whatever your [data retention](/intro/data-retention) settings say. A Realtime API connection to the preview model fails if it sends a header that limits retention.
+</Warning>
+
+Both speech models share these properties.
+
+<AccordionGroup>
+  <Accordion title="Context window" icon="layer-group">
+    The system prompt and the conversation share a context window of {{contextWindowTokens}} tokens. When the conversation fills it, the speech model drops the oldest turns and keeps the system prompt.
+  </Accordion>
+  <Accordion title="Languages" icon="language">
+    Deepslate voices and cloned voices speak English and German. ElevenLabs voices cover more languages.
+  </Accordion>
+  <Accordion title="Numbers in replies" icon="hashtag">
+    On `{{previewSpeechModel}}` with a Deepslate voice or a cloned voice, the service turns numbers into spoken words for German and English. On `{{defaultSpeechModel}}` and with ElevenLabs voices, write numbers as words in the system prompt, as [System Prompt](/platform/system-prompt) shows.
+  </Accordion>
+</AccordionGroup>
+
+## Select a speech model
+
+Each integration path selects the speech model in its own place. Without a selection, the session uses `{{defaultSpeechModel}}`.
+
+<AccordionGroup>
+  <Accordion title="Platform" icon="browser">
+    The speech model is part of the generation strategy (dashboard: **Model**). Click **Bots**, open the **Models** tab and select the generation strategy. Pick the speech model in **Speech model** and save.
+
+    In the REST API, the field is `parameters.model`. Every voice agent that uses the generation strategy gets the new speech model from its next call.
+  </Accordion>
+  <Accordion title="Realtime API" icon="plug">
+    Append the speech model id to the connection URL:
+
+    ```text
+    {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/{{previewSpeechModel}}
+    ```
+
+    The handshake fails with `403` if your organization has not enabled the speech model.
+  </Accordion>
+  <Accordion title="LiveKit" icon="video">
+    Pass the speech model id as `model`, or set the environment variable `DEEPSLATE_MODEL`. The credentials come from the environment, as on the [LiveKit](/realtime/livekit) page.
+
+    <CodeGroup>
+    ```python Python
+    from deepslate.livekit import RealtimeModel
+
+    llm = RealtimeModel(model="{{previewSpeechModel}}")
+    ```
+    ```ts Node.js
+    import { RealtimeModel } from "@deepslate-labs/livekit";
+
+    const llm = new RealtimeModel({ model: "{{previewSpeechModel}}" });
+    ```
+    </CodeGroup>
+  </Accordion>
+  <Accordion title="Pipecat" icon="diagram-project">
+    Pass the speech model id as `model` in `DeepslateOptions`, or set the environment variable `DEEPSLATE_MODEL`.
+
+    ```python Python
+    from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService
+
+    llm = DeepslateRealtimeLLMService(
+        options=DeepslateOptions.from_env(model="{{previewSpeechModel}}"),
+    )
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Columns cols={2}>
+  <Card title="What's Different in Opal v3" icon="code-compare" href="/intro/opal-v3">
+    What you will notice when testing the preview model.
+  </Card>
+  <Card title="Enable the preview model" icon="flask" href="/intro/account#enable-the-preview-speech-model">
+    Turn it on for your organization.
+  </Card>
+</Columns>

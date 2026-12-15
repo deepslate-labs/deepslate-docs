@@ -1,77 +1,86 @@
 ---
-title: 'Tool Webhooks'
-description: 'Configure outbound webhooks for real-time data lookups and actions during calls'
+title: "Tool Webhooks"
+description: "Fields, request body and result handling of webhook tools."
+type: reference
+keywords: ["tool webhook", "tool_webhook", "tools", "LLM Extensions", "extensions", "function calling", "headers", "serverUrl", "schema", "holdSound", "webhook", "Funktionsaufruf", "Werkzeuge", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
 ---
 
-Tool Webhooks let your AI assistant call external services in real time during a phone call. When the LLM decides to invoke a tool, the platform sends an HTTP request to a server URL you configure. Your server performs the action — querying a database, booking an appointment, looking up a record — and returns a result that the LLM uses to continue the conversation.
+A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint each time the speech model calls it during a call. To add one to a voice agent, follow [Tools](/platform/tools).
 
-## Request reference
+## Configuration fields
 
-When the LLM triggers a tool, the platform sends a request to the configured `serverUrl` using the configured HTTP `method` (`POST` by default).
-
-### Request body fields
-
-Requests are delivered with `Content-Type: application/json` using the configured HTTP method. Any headers you configured are included on every request.
-
-<Note>
-The request body is always sent as JSON, regardless of the configured method, including for `GET` and `DELETE`. It is never sent as query parameters.
-</Note>
+A webhook tool is an item in the `extensions` list of an inbound voice agent (the `assistants` resource) or an outbound voice agent (the `agents` resource). An update replaces the whole list, so a tool you leave out is deleted.
 
 | Field | Type | Description |
-|-------|------|-------------|
-| `type` | `string` | Always `"tool_webhook"` |
-| `name` | `string` | The name of the tool being called |
-| `callId` | `string` | UUID identifying the current call |
-| `sessionId` | `string` | ID of the session this call belongs to |
-| `transport` | `object` | Information about how the call was connected |
-| `parameters` | `object` | The arguments the LLM passed to the tool, matching your schema |
+|---|---|---|
+| `type` | string | `tool_webhook` |
+| `parameters.name` | string | Required; tool name |
+| `parameters.serverUrl` | string | Required; target URL |
+| `parameters.schema` | string | Required; function JSON as a string |
+| `parameters.method` | string | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
+| `parameters.headers` | array | `name` and `value` pairs |
+| `parameters.holdSound` | object | `id` and `loop` of a hold sound |
 
-### Transport object
+This item adds a tool with an authorization header:
 
-| Field | Type | Present when |
-|-------|------|-------------|
-| `type` | `string` | Always — `"sip"` or `"websocket"` |
-| `calledNumber` | `string` | SIP only — the number that was dialled |
-| `callingNumber` | `string` | SIP only — the caller's number, or `"anonymous"` if the caller withheld their number |
+```json
+{
+  "type": "tool_webhook",
+  "parameters": {
+    "name": "book_appointment",
+    "serverUrl": "https://api.example.com/appointments",
+    "method": "POST",
+    "schema": "{\"name\":\"book_appointment\",\"description\":\"Book an appointment once the caller has confirmed date and time.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\"},\"time\":{\"type\":\"string\"}},\"required\":[\"date\",\"time\"]}}",
+    "headers": [{ "name": "Authorization", "value": "Bearer YOUR_TOKEN" }]
+  }
+}
+```
 
 <AccordionGroup>
-  <Accordion title="SIP transport example">
-    ```json
-    {
-      "type": "sip",
-      "calledNumber": "+4930123456789",
-      "callingNumber": "+4915112345678"
-    }
-    ```
+  <Accordion title="schema" icon="file-code">
+    A JSON object in OpenAI function format with `name`, `description` and `parameters`, sent as a string. `parameters` is a JSON Schema object. A `name` in the schema replaces `parameters.name`.
   </Accordion>
-  <Accordion title="SIP transport — anonymous caller">
-    ```json
-    {
-      "type": "sip",
-      "calledNumber": "+4930123456789",
-      "callingNumber": "anonymous"
-    }
-    ```
+  <Accordion title="method" icon="arrow-right-arrow-left">
+    A new tool without `method` uses `POST`.
   </Accordion>
-  <Accordion title="WebSocket transport example">
-    ```json
-    {
-      "type": "websocket"
-    }
+  <Accordion title="headers" icon="key">
+    Send a list of `name` and `value` pairs, as in the example. An object such as `{"Authorization": "..."}` is accepted with status `200` but not stored. An update without `headers` deletes the stored headers, and a repeated name keeps only its last value.
+  </Accordion>
+  <Accordion title="holdSound" icon="music">
+    A sound the caller hears while the tool runs. `loop` defaults to `true`. An update without `holdSound` removes the sound.
+  </Accordion>
+  <Accordion title="serverUrl" icon="link">
+    The platform answers `400` when the host is one of these:
+
+    ```text
+    localhost
+    127.0.0.0/8
+    0.0.0.0
+    ::1
     ```
   </Accordion>
 </AccordionGroup>
 
-<Warning>
-`callingNumber` is always present for SIP calls but may be `"anonymous"` when the caller has withheld their number. If your webhook uses `callingNumber` to look up a customer record, handle the `"anonymous"` case explicitly — otherwise your server may return incorrect results or an error to the LLM.
-</Warning>
+## Request body
 
-### Full request example
+The platform sends this body with `Content-Type: application/json` and your headers.
+
+| Field | Type | Description |
+|---|---|---|
+| `type` | string | Always `tool_webhook` |
+| `name` | string | Name of the called tool |
+| `callId` | string | Id of the call |
+| `sessionId` | string | Session of the call |
+| `transport` | object | `null` without transport information |
+| `parameters` | object | Arguments from the speech model |
+
+`transport` has the same fields as the [transport object of call event hooks](/api-reference/call-event-hooks#transport-object). Phone numbers arrive exactly as your SIP provider sends them.
 
 ```http
-POST https://api.example.com/my-webhook
+POST /appointments HTTP/1.1
+Host: api.example.com
 Content-Type: application/json
-Authorization: Bearer secret-token
+Authorization: Bearer YOUR_TOKEN
 
 {
   "type": "tool_webhook",
@@ -80,235 +89,31 @@ Authorization: Bearer secret-token
   "sessionId": "b2d2cb40-5154-4852-ad2c-62bf0b93978a",
   "transport": {
     "type": "sip",
-    "calledNumber": "+4930123456789",
-    "callingNumber": "+4915112345678"
+    "calledNumber": "004930123456",
+    "callingNumber": "015112345678"
   },
-  "parameters": {
-    "customer_name": "Max Mustermann",
-    "date": "2026-03-05",
-    "time": "14:30",
-    "service": "Beratungsgespräch"
-  }
+  "parameters": { "date": "2026-11-03", "time": "14:30" }
 }
 ```
 
-## Response
+## Response handling
 
-Return the tool result as a plain-text or JSON string in the HTTP response body. The LLM receives this string as the tool result and uses it to continue the conversation.
+The response body becomes the tool result as text, so plain text and JSON both work. The speech model answers the caller from it.
 
-If your server returns an error status code, the LLM receives a generic error string instead of the response body.
+| Your endpoint | Tool result |
+|---|---|
+| Status below 400 | Response body |
+| Status 4xx or 5xx | `Error executing tool <name>` |
+| No connection | `Error executing tool <name>` |
 
-## Configuration
+## Failure behaviour
 
-Each tool webhook has the following fields:
+After an error result the call continues, and the voice agent decides how to go on. These rules apply on the current platform version:
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `name` | Yes | The tool name the LLM sees |
-| `serverUrl` | Yes | The URL to call when the tool is invoked |
-| `schema` | Yes | The tool specification in OpenAI function format |
-| `method` | No | HTTP method used for the request: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`. If not specified when creating a webhook, defaults to `POST` |
-| `headers` | No | Static HTTP headers added to every outgoing request |
+| Rule | Value |
+|---|---|
+| Timeout | None |
+| Retries | None; each call is sent once |
+| Signature | None; check a secret header |
 
-### Schema format
-
-The `schema` field follows the [OpenAI function specification](https://platform.openai.com/docs/guides/function-calling) format. It defines the tool name, description, and the parameters the LLM can pass.
-
-```json
-{
-  "name": "book_appointment",
-  "description": "Books an appointment for the caller at the requested date and time",
-  "parameters": {
-    "type": "object",
-    "properties": {
-      "customer_name": {
-        "type": "string",
-        "description": "Full name of the customer"
-      },
-      "date": {
-        "type": "string",
-        "description": "Appointment date in YYYY-MM-DD format"
-      },
-      "time": {
-        "type": "string",
-        "description": "Appointment time in HH:MM format"
-      },
-      "service": {
-        "type": "string",
-        "description": "Type of service requested"
-      },
-      "notes": {
-        "type": "string",
-        "description": "Additional notes from the caller"
-      }
-    },
-    "required": ["customer_name", "date", "time", "service"]
-  }
-}
-```
-
-Supported parameter types: `string`, `integer`, `number`, `boolean`, `object`, `array`.
-
-### What's configurable
-
-| Part of the request | Configurable | Notes |
-|---------------------|-------------|-------|
-| URL | Yes | Fixed at configuration time |
-| HTTP method | Yes | `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`, fixed at configuration time |
-| HTTP headers | Yes | Static key/value pairs, fixed at configuration time |
-| Body | Partially | Structure is fixed (type, name, callId, sessionId, transport, parameters); the content of parameters is indirectly configurable via the schema |
-
-## Setting up
-
-Tool Webhooks are configured per Assistant or Agent as LLM Extensions.
-
-### Dashboard
-
-1. Open the Assistant or Agent you want to configure.
-2. Navigate to the **LLM Extensions** (**LLM Erweiterungen**) section.
-3. Click **Add** (**Hinzufügen**) and select the extension type **tool_webhook**.
-4. Enter the tool name, server URL, HTTP method, schema (OpenAI function format), and any HTTP headers.
-5. Save. The tool webhook is now active for all future calls on that Assistant or Agent.
-
-To update a tool webhook, edit the fields in place and save. To remove one, delete it from the list and save.
-
-### REST API
-
-Tool webhooks are managed through the Assistant and Agent endpoints using the `extensions` array. The examples below use the Assistant path — the Agent path follows the exact same structure.
-
-```
-/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants
-/api/v1/vendors/{vendorId}/organizations/{organizationId}/agents
-```
-
-<AccordionGroup>
-  <Accordion title="Read extensions — GET /{assistantId}">
-    Retrieve the full Assistant configuration including its extensions.
-
-    ```http
-    GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}
-    ```
-
-    The `extensions` array in the response:
-
-    ```json
-    {
-      "id": "550e8400-e29b-41d4-a716-446655440000",
-      "name": "Support Assistant",
-      "extensions": [
-        {
-          "id": "deadbeef-cafe-babe-feed-faceabadb001",
-          "type": "tool_webhook",
-          "parameters": {
-            "name": "book_appointment",
-            "serverUrl": "https://api.example.com/my-webhook",
-            "schema": "{\"name\":\"book_appointment\",\"description\":\"...\",\"parameters\":{...}}",
-            "method": "POST",
-            "headers": {
-              "Authorization": "Bearer secret-token"
-            }
-          }
-        }
-      ]
-    }
-    ```
-
-    Each extension object:
-
-    | Field | Type | Description |
-    |-------|------|-------------|
-    | `id` | `string` | UUID of the extension instance |
-    | `type` | `string` | `"tool_webhook"` |
-    | `parameters.name` | `string` | The tool name the LLM sees |
-    | `parameters.serverUrl` | `string` | The target URL for outgoing requests |
-    | `parameters.schema` | `string` | The tool specification as a JSON string |
-    | `parameters.method` | `string` | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE` |
-    | `parameters.headers` | `object` | Static HTTP headers as key/value pairs |
-  </Accordion>
-
-  <Accordion title="Create with extensions — POST /assistants">
-    Include `extensions` in the request body when creating an Assistant. Omit the `id` — it is assigned by the platform.
-
-    ```http
-    POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants
-    Content-Type: application/json
-    ```
-
-    ```json
-    {
-      "name": "Support Assistant",
-      "extensions": [
-        {
-          "type": "tool_webhook",
-          "parameters": {
-            "name": "book_appointment",
-            "serverUrl": "https://api.example.com/my-webhook",
-            "schema": "{\"name\":\"book_appointment\",\"description\":\"...\",\"parameters\":{...}}",
-            "method": "POST",
-            "headers": {
-              "Authorization": "Bearer secret-token"
-            }
-          }
-        }
-      ]
-    }
-    ```
-
-    Returns the full Assistant object including the assigned extension `id` values.
-  </Accordion>
-
-  <Accordion title="Update extensions — PUT /{assistantId}">
-    The `PUT` endpoint replaces the entire `extensions` array. The behaviour depends on whether `id` is included for each extension:
-
-    | Scenario | What to do |
-    |----------|-----------|
-    | Update an existing extension's fields | Include the extension's `id` with the updated values |
-    | Add a new extension | Omit the `id` field |
-    | Remove an extension | Leave it out of the array |
-
-    ```http
-    PUT /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}
-    Content-Type: application/json
-    ```
-
-    ```json
-    {
-      "name": "Support Assistant",
-      "extensions": [
-        {
-          "id": "deadbeef-cafe-babe-feed-faceabadb001",
-          "type": "tool_webhook",
-          "parameters": {
-            "name": "book_appointment",
-            "serverUrl": "https://api.example.com/updated-webhook",
-            "schema": "{\"name\":\"book_appointment\",\"description\":\"...\",\"parameters\":{...}}",
-            "headers": {
-              "Authorization": "Bearer new-secret-token"
-            }
-          }
-        },
-        {
-          "type": "tool_webhook",
-          "parameters": {
-            "name": "check_availability",
-            "serverUrl": "https://api.example.com/availability",
-            "schema": "{\"name\":\"check_availability\",\"description\":\"...\",\"parameters\":{...}}",
-            "method": "GET"
-          }
-        }
-      ]
-    }
-    ```
-
-    In this example:
-    - The `book_appointment` webhook with the given `id` is **updated** with the new URL and token.
-    - The `check_availability` entry has no `id`, so a **new** extension is created.
-    - Any previously existing extensions not listed are **removed**.
-
-    Returns `200 OK` with an empty success body.
-  </Accordion>
-</AccordionGroup>
-
-<Note>
-The same operations apply to Agents at `/api/v1/vendors/{vendorId}/organizations/{organizationId}/agents/{agentId}`. The request and response shapes for `extensions` are identical.
-</Note>
+If your endpoint never answers, the voice agent keeps waiting for the result.

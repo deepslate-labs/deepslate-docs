@@ -1,0 +1,20 @@
+<Accordion title="A planned call is never dialed" icon="calendar-xmark">
+The platform dials a planned call only when every condition below is true. If one never becomes true, the call waits forever.
+
+| Condition | Field |
+|---|---|
+| The plan is released for dialing | `state` is `PLANNED` |
+| Now is inside the call window | `allowedMinutesBegin`, `allowedMinutes` |
+| Now is a weekday, if you asked for that | `onlyWeekdays` |
+| Both checked in the plan's time zone | `timezone`, default `Europe/Berlin` |
+| Your balance is above zero | none |
+| Free capacity on the SIP credentials | `maxAgentTasks` |
+| Free capacity in your organization | concurrent session limit |
+| The plan was never dialed | `linkedSessionId` is empty |
+
+1. Set the plan's state to planned. New plans start as unplanned.
+2. Check the call window in the plan's time zone.
+3. If the plan was already dialed, create a new plan. Each plan is dialed once, even if nobody answers.
+
+To check, fetch the plan once dialing starts. It now has a linked session id, and the call appears as an outbound call on the **Sessions** page.
+</Accordion>

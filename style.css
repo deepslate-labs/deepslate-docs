@@ -1,0 +1,188 @@
+/* Landing page (marked by .ds-landing in overview.mdx): full width, no table of contents.
+   Both selector sets are listed because theme versions name the layout parts differently. */
+body:has(.ds-landing) [data-layout-item="side-panel"],
+body:has(.ds-landing) [data-layout-item="toc"],
+body:has(.ds-landing) [data-layout-item="right-rail"],
+body:has(.ds-landing) #table-of-contents-layout {
+  display: none;
+}
+body:has(.ds-landing) [data-layout-item="content"],
+body:has(.ds-landing) #content-area {
+  max-width: none;
+}
+body:has(.ds-landing) [data-layout-item="page-header"] {
+  padding-top: 3rem;
+  padding-bottom: 1.5rem;
+}
+
+/* Borderless link lists on the landing page */
+.ds-link-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.ds-link-grid ul {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 0.5rem;
+}
+.ds-link-grid li {
+  padding-left: 0;
+  margin: 0.25rem 0;
+}
+@media (max-width: 900px) {
+  .ds-link-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ds-link-grid ul,
+.ds-link-grid ul > li {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+.ds-link-grid ul > li::before,
+.ds-link-grid ul > li::marker {
+  content: none !important;
+  display: none !important;
+}
+.ds-link-grid a {
+  font-weight: 400;
+  text-decoration: none;
+  border-bottom: none;
+}
+.ds-link-grid a:hover {
+  text-decoration: underline;
+}
+.ds-link-head {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.ds-link-grid li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+body .ds-link-grid ul,
+body .ds-link-grid ul li {
+  padding-inline-start: 0 !important;
+  margin-inline-start: 0 !important;
+}
+html body #content .ds-link-grid ul > li,
+html body .ds-link-grid ul > li {
+  padding-left: 0 !important;
+}
+.ds-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+.ds-link-head {
+  margin-bottom: 0.6rem;
+}
+
+/* Landing page hero: dithered mark (snippets/hero-dither.jsx). The PNG still is the canvas frame at time 0,
+   shown until the canvas paints and whenever it cannot. */
+:root {
+  --ds-dither-1: #b5dcdb;
+  --ds-dither-2: #3a9f9c;
+  --ds-dither-3: #00696a;
+  --ds-dither-4: #004d4e;
+  --ds-dither-shine: -1;
+}
+html.dark {
+  --ds-dither-1: #164443;
+  --ds-dither-2: #1f8582;
+  --ds-dither-3: #3fc4bf;
+  --ds-dither-4: #d6fbf8;
+  --ds-dither-shine: 1;
+}
+.ds-hero-canvas {
+  display: none;
+}
+@media (min-width: 900px) and (max-width: 1023px), (min-width: 1280px) {
+  body:has(.ds-landing) [data-layout-item="page-header"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 344px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-right: 376px;
+  }
+  body:has(.ds-landing) [data-layout-item="page-header"]::after,
+  body:has(.ds-landing) .ds-hero-canvas {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: calc(50% - 140px);
+    top: round(down, 50% - 140px, 1px);
+    width: 360px;
+    height: 280px;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  body:has(.ds-landing) [data-layout-item="page-header"]::after {
+    content: "";
+    background: url("/images/hero-dither-light.png") 0 0 / 360px 280px no-repeat;
+  }
+  html.dark body:has(.ds-landing) [data-layout-item="page-header"]::after {
+    background-image: url("/images/hero-dither-dark.png");
+  }
+  body:has(.ds-landing) [data-layout-item="page-header"]:has(> .ds-hero-canvas[data-live])::after {
+    background-image: none;
+  }
+  html.dark body:has(.ds-landing) [data-layout-item="page-header"]::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: calc(50% - 140px);
+    width: 360px;
+    height: 280px;
+    background: radial-gradient(closest-side, rgb(63 196 191 / 0.16), rgb(63 196 191 / 0.05) 60%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Landing page: no "Copy page" menu */
+body:has(.ds-landing) #page-context-menu {
+  display: none;
+}
+
+/* Landing page: no section label above the title */
+body:has(.ds-landing) [data-layout-item="page-header"] .eyebrow {
+  display: none;
+}
+
+/* Footer: the plain Deepslate logo instead of the docs logo from docs.json */
+[data-layout-item="footer"] img[src$="/logo/docs-teal-light.svg"] {
+  content: url("/logo/light.svg");
+}
+[data-layout-item="footer"] img[src$="/logo/docs-teal-dark.svg"] {
+  content: url("/logo/dark.svg");
+}
+
+/* Top bar: Discord and GitHub as icons only. The label stays for screen readers. */
+[data-layout-item="topbar"] a[href^="https://discord.gg/"] > span,
+[data-layout-item="topbar"] a[href^="https://github.com/"] > span,
+[data-layout-item="navbar"] a[href^="https://discord.gg/"] > span,
+[data-layout-item="navbar"] a[href^="https://github.com/"] > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-layout-item="topbar"] a[href^="https://discord.gg/"],
+[data-layout-item="topbar"] a[href^="https://github.com/"],
+[data-layout-item="navbar"] a[href^="https://discord.gg/"],
+[data-layout-item="navbar"] a[href^="https://github.com/"] {
+  position: relative;
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+}

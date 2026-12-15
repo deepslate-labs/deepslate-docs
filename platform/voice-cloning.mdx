@@ -1,0 +1,128 @@
+---
+title: "Clone a Voice"
+description: "Give your voice agent your own voice from a short recording."
+type: how-to
+keywords: ["voice cloning", "voice clone", "custom voice", "reference audio", "reference transcript", "ref_text", "HostedVoiceCloneV1", "voice_clone_v1", "Stimme klonen", "Stimmklon", "eigene Stimme", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+---
+
+A cloned voice copies a short reference recording and its exact transcript. Whatever the recording contains, the clone imitates, including noise, echo and filler words.
+
+## Prerequisites
+
+- Written, documented consent from the person whose voice you clone. The dashboard asks you to confirm that you hold the rights before it accepts a recording.
+- A recording of one speaker in a quiet room, in the language your voice agent speaks. Cloned voices speak English and German.
+
+<Warning>
+Clone only a voice you have explicit, documented permission to use. Cloning a voice without consent may be unlawful where you operate.
+</Warning>
+
+## Record the reference
+
+The recording sets the upper limit for the quality of the clone. Re-record instead of editing out a flaw.
+
+<AccordionGroup>
+  <Accordion title="Length" icon="stopwatch">
+    Select {{voiceCloneSpeechMinSeconds}} to {{voiceCloneSpeechMaxSeconds}} seconds of speech for the clone. More than 20 seconds does not improve the quality. The file you upload can be longer; you pick the part to use afterwards.
+  </Accordion>
+  <Accordion title="One speaker, one style" icon="user">
+    Use a single speaker at a steady volume, pace and tone. Speak in the accent and energy callers should hear.
+  </Accordion>
+  <Accordion title="Room" icon="house">
+    Record in a quiet room without echo, away from music, TV and traffic. Room sound and reverb are cloned with the voice.
+  </Accordion>
+  <Accordion title="File format" icon="file-audio">
+    Export a mono WAV file at 24 kHz or higher. Do not apply EQ, compression or noise reduction.
+  </Accordion>
+</AccordionGroup>
+
+## Write the transcript
+
+The transcript is the exact text of the selected speech. A transcript that differs from the audio lowers the quality of the clone.
+
+- Write every word that is spoken, including filler words and false starts. Add none that are not.
+- Write numbers, dates and abbreviations the way the speaker says them.
+- Use the same language as the recording, with punctuation that follows the pauses.
+
+For the spoken sentence "Your total comes to forty-nine euros and ninety cents":
+
+```text
+Good:  Your total comes to forty-nine euros and ninety cents.
+Bad:   Your total comes to €49.90.
+```
+
+## Clone a voice in the dashboard
+
+A voice cloned in the dashboard belongs to your organization. You can use it in any generation strategy (dashboard: **Model**) and on the Realtime API.
+
+<Steps>
+  <Step title="Start a new voice">
+    In the sidebar, click **Voices**. Click **New Voice**.
+  </Step>
+  <Step title="Add the recording">
+    Under **Recording**, upload a WAV or MP3 file or record one in the browser. An upload may have up to {{voiceCloneUploadMaxMib}} MiB and {{voiceCloneUploadMinSeconds}} to {{voiceCloneUploadMaxSeconds}} seconds. A browser recording stops after 60 seconds.
+  </Step>
+  <Step title="Confirm consent and create the voice">
+    Tick the consent statement and enter a name and a locale. Click **Create voice**. The voice stays a **Draft** until you save a clip.
+  </Step>
+  <Step title="Select the clip and enter its transcript">
+    On the waveform, select {{voiceCloneSpeechMinSeconds}} to {{voiceCloneSpeechMaxSeconds}} seconds of speech. Type its exact words into **Transcript**. **Transcribe recording** fills it for you by sending the recording to ElevenLabs; correct the result.
+  </Step>
+  <Step title="Preview and save">
+    Click **Preview voice** to hear the clone speak a test sentence. If it sounds right, click **Save**.
+  </Step>
+</Steps>
+
+To use the voice, pick it in a generation strategy or send its **Voice ID** on the Realtime API, as described in [Choose a Voice](/platform/voices).
+
+## Clone a voice inline on the Realtime API
+
+The Realtime API can also clone a voice for a single session, without storing it. Send the reference in `voice_clone_v1` of the hosted TTS configuration:
+
+```text
+audio_data     raw PCM samples, without a WAV header
+audio_format   sample rate, channel count and sample format of audio_data
+ref_text       the exact transcript
+```
+
+Use {{voiceCloneSpeechMinSeconds}} to {{voiceCloneSpeechMaxSeconds}} seconds of speech for an inline clone, as in the dashboard. On `{{previewSpeechModel}}`, the whole initialize message may be at most {{previewInitializeMessageMaxMib}} MiB.
+
+This Python code reads a 16-bit WAV file with the `deepslate-core` package from the [Realtime API quickstart](/intro/quickstart-realtime-api) and builds the TTS configuration. The SDK sends it as `voice_clone_v1`:
+
+```python clone_voice.py
+import wave
+
+from deepslate.core import HostedVoiceCloneConfig
+
+with wave.open("reference.wav", "rb") as wav:
+    if wav.getsampwidth() != 2:
+        raise SystemExit("Export reference.wav as 16-bit PCM WAV")
+    sample_rate = wav.getframerate()
+    channels = wav.getnchannels()
+    pcm = wav.readframes(wav.getnframes())
+
+TTS_CONFIG = HostedVoiceCloneConfig(
+    audio_data=pcm,
+    audio_sample_rate=sample_rate,
+    audio_channels=channels,
+    ref_text="The exact words spoken in reference.wav.",
+)
+
+seconds = len(pcm) / (2 * channels * sample_rate)
+print(f"Reference audio: {seconds:.1f} s at {sample_rate} Hz")
+```
+
+For a 12-second mono file at 24 kHz, it prints:
+
+```text
+Reference audio: 12.0 s at 24000 Hz
+```
+
+In the quickstart client, pass `tts_config=TTS_CONFIG` to `DeepslateSession.create`. See [HostedVoiceCloneV1](/api-reference/realtime#hostedvoiceclonev1) for the field reference.
+
+## Check the result
+
+<Visibility for="humans">
+In the voices list, the clone no longer shows the **Draft** badge. Place a test call to a voice agent whose generation strategy uses the clone.
+</Visibility>
+
+On the Realtime API, ask a question once the session is ready. The reply arrives as `ModelAudioChunk` messages in the cloned voice.

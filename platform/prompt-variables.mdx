@@ -1,0 +1,97 @@
+---
+title: "Prompt Variables"
+description: "Put dates, times and per-call values into voice agent prompts."
+type: reference
+keywords: ["prompt variables", "placeholders", "{{date}}", "{{time}}", "planned call parameters", "userValueTypes", "STRING_REDACTED", "time zone", "Platzhalter", "Variablen"]
+---
+
+The platform replaces each `{{placeholder}}` when a call starts, before the speech model reads the prompt. This outbound voice agent prompt uses a built-in variable and two planned call parameters:
+
+```text Prompt
+Today is {{date:Europe/Berlin}}. You are calling {{customerName}} about order {{orderId}}.
+```
+
+On 3 November 2026, with the parameters `customerName` set to `Alice Wonderland` and `orderId` set to `4711`, the speech model reads:
+
+```text Result
+Today is 3. November 2026. You are calling Alice Wonderland about order 4711.
+```
+
+The Realtime API does not replace prompt variables.
+
+## Built-in variables
+
+Both use German formatting, UTC and the time the call starts.
+
+| Variable | Example value | Contains |
+|---|---|---|
+| `{{date}}` | `3. November 2026` | Date |
+| `{{time}}` | `13:42:17 Uhr` | Time with seconds |
+
+## Planned call parameters
+
+Outbound voice agents declare parameter keys once; each planned call sets the values.
+
+- Keys: **User Values** on the outbound voice agent, or `userValueTypes` on the `agents` resource.
+- Values: **Parameters for** followed by the agent name on the planned call, or `parameters` on the planned session, a map of strings.
+- Every key in `parameters` is replaced, also a key the outbound voice agent does not declare.
+
+## Fields that replace variables
+
+| Field | Voice agent | Variables |
+|---|---|---|
+| **System Prompt** (`systemPrompt`) | Inbound | Built-in |
+| **Greeting** (`systemPromptGreeting`) | Inbound | None |
+| **System Prompt Template** (`systemPromptTemplate`) | Outbound | Built-in, parameters |
+| **Greeting** (`greetingMessageTemplate`) | Outbound | Built-in, parameters |
+
+Inbound voice agents replace variables on inbound calls and dashboard test calls.
+
+## Rules
+
+<AccordionGroup>
+  <Accordion title="Time zones" icon="globe">
+    Add a colon and a zone to `{{date}}` or `{{time}}`. An IANA name follows daylight saving time; a fixed offset such as `-05:00` does not. The zone can change the date. At 13:42:17 UTC on 3 November 2026:
+
+    ```text
+    {{time:Europe/Berlin}}      14:42:17 Uhr
+    {{time:-05:00}}             08:42:17 Uhr
+    {{date:Pacific/Auckland}}   4. November 2026
+    ```
+
+    An unknown or empty zone, such as `{{time:Mars/Olympus}}` or `{{date:}}`, stays unchanged.
+  </Accordion>
+  <Accordion title="Unknown variables" icon="circle-question">
+    A placeholder without a value stays in the text unchanged. This covers unknown names and declared keys the planned call leaves out. Names are case-sensitive and take no spaces.
+
+    ```text
+    {{foo}}  {{Date}}  {{ date }}   stay as written
+    ```
+  </Accordion>
+  <Accordion title="Escaping" icon="dollar-sign">
+    A dollar sign directly before a placeholder stops the replacement and is removed.
+
+    ```text
+    ${{price}}   becomes   {{price}}
+    ```
+
+    To write an amount, put the currency after the value, for example `{{price}} dollars`.
+  </Accordion>
+  <Accordion title="Placeholders inside values" icon="arrows-rotate">
+    Placeholders inside a parameter value are replaced too. If a placeholder leads to a value that refers back to itself, directly or through another parameter, the planned call fails before it dials.
+
+    ```json
+    { "intro": "Today is {{date}}", "a": "{{b}}", "b": "{{a}}" }
+    ```
+
+    With these parameters, `{{intro}}` becomes `Today is 3. November 2026`, and a prompt that uses `{{a}}` makes the planned call fail.
+  </Accordion>
+  <Accordion title="Parameter named like a built-in" icon="code-merge">
+    A parameter named `date` or `time` replaces `{{date}}` or `{{time}}`. A placeholder with a zone, such as `{{date:Europe/Berlin}}`, still uses the built-in variable.
+  </Accordion>
+  <Accordion title="Value types and String (Redacted)" icon="eye-slash">
+    The type (`STRING`, `STRING_REDACTED`, `INTEGER`, `FLOAT`) only changes the dashboard input. **Integer** accepts digits only and **Float** any number; the API accepts any string for every type.
+
+    `STRING_REDACTED` (**String (Redacted)**) only hides the typed value in the dashboard. It is not a security feature: the platform stores the value unmasked, returns it in API responses and passes it to the speech model as plain text.
+  </Accordion>
+</AccordionGroup>

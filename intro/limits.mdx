@@ -1,0 +1,97 @@
+---
+title: "Limits"
+description: "Concurrency, timeouts and size limits to build your client against."
+type: reference
+keywords: ["limits", "concurrency", "concurrent sessions", "429", "486", "idle timeout", "context window", "ContextTruncated", "message size", "rate limit", "Limits", "gleichzeitige Anrufe", "Parallelität", "Zeitüberschreitung", "Voicebot", "bot"]
+---
+
+## Concurrent sessions
+
+Each organization runs up to {{defaultConcurrencyLimit}} sessions at the same time by default. Inbound calls, outbound calls and Realtime API sessions share this limit. VAD sessions have a separate limit of {{vadConcurrencyLimit}}.
+
+| Path | At the limit |
+|---|---|
+| Inbound call | Busy signal (SIP `486`) |
+| Realtime API, VAD | HTTP `429` at the handshake |
+| Planned call | Waits for a free slot |
+
+Your current limit is in the **Concurrent** column of the pricing card on the billing page. The dashboard shows a notice when sessions were rejected at the limit in the last {{concurrencyNoticeDays}} days. To raise the limit for your organization, email {{supportEmail}}.
+
+## Realtime API sessions
+
+These limits apply on both speech models unless an entry names one.
+
+<AccordionGroup>
+  <Accordion title="Idle timeout" icon="hourglass-end">
+    A session ends after {{idleTimeoutSeconds}} seconds without activity from your client. A ping message every {{pingIntervalSeconds}} seconds keeps it open.
+
+    ```json
+    { "ping": {} }
+    ```
+
+    The fix is in [Realtime API session closes when your client sends nothing](/intro/troubleshooting#realtime-api).
+  </Accordion>
+  <Accordion title="Context window" icon="layer-group">
+    In every session, phone calls included, the conversation the speech model reads holds up to {{contextWindowTokens}} tokens. When it grows past that, the oldest turns are dropped and the system prompt is kept. Nothing is summarized and no error occurs.
+
+    A Realtime API client receives `ContextTruncated` with the ids of the dropped turns.
+  </Accordion>
+  <Accordion title="Audio input rate" icon="gauge-high">
+    Send audio in real time. The server accepts up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice.
+
+    If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error.
+
+    | Speech model | Error |
+    |---|---|
+    | `{{defaultSpeechModel}}` | `ERROR_AUDIO` |
+    | `{{previewSpeechModel}}` | `AUDIO_THROTTLED` |
+  </Accordion>
+</AccordionGroup>
+
+## Preview model limits
+
+On `{{previewSpeechModel}}`, each client message has a size limit by type. A larger message ends the session with the error code `MESSAGE_TOO_LARGE`, then close code 1009.
+
+| Message | Limit |
+|---|---|
+| `InitializeSessionRequest` | {{previewInitializeMessageMaxMib}} MiB |
+| `UserInput` | 4 MiB |
+| `Ping`, `PlaybackPositionReport`, `ExportChatHistoryRequest` | 4 KiB |
+| Every other message | 1 MiB |
+
+If more than {{previewSendBufferMaxMib}} MiB of server messages wait for your client to read them, the session closes with code `1008`. The close reason is `client too slow`.
+
+A preview session also ends when it uses up one of these resources. Your client receives `SessionEnded` with the reason and the resource, then close code 1000.
+
+```text
+reason   SESSION_END_REASON_LIMIT
+limit    one of the resources below
+
+SESSION_LIMIT_RUNS             4,000   model runs that generate text
+SESSION_LIMIT_QUERIES          4,000   readouts of fixed answers
+SESSION_LIMIT_TTS_REQUESTS     4,000   turns sent to speech synthesis
+SESSION_LIMIT_TTS_CHARACTERS 600,000   characters sent to speech synthesis
+SESSION_LIMIT_TOOL_CALLS       2,000   tool calls
+SESSION_LIMIT_HISTORY_TURNS    3,000   turns in the conversation history
+```
+
+## Phone calls and the platform
+
+These limits apply to calls, call events and voice uploads on the platform.
+
+<AccordionGroup>
+  <Accordion title="Ring time" icon="phone-volume">
+    An unanswered call rings for about {{ringTimeMinutes}} minutes, then ends. This applies to planned calls and to inbound calls that no voice agent takes. Each planned call is dialed once, without retries.
+  </Accordion>
+  <Accordion title="Transfer answer timeout" icon="phone-arrow-right">
+    A transfer target must answer within the **Redirect timeout in seconds** set on the transfer tool, from {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds.
+  </Accordion>
+  <Accordion title="Voice clone source audio" icon="microphone">
+    An uploaded source file can be up to {{voiceCloneUploadMaxMib}} MiB and must last between {{voiceCloneUploadMinSeconds}} and {{voiceCloneUploadMaxSeconds}} seconds. The platform refuses other files.
+  </Accordion>
+  <Accordion title="Call event delivery" icon="rotate">
+    The platform waits {{hookResponseTimeoutSeconds}} seconds for your endpoint to answer. A timeout, a connection error or a status from 400 to 599 counts as failed; any other status counts as delivered.
+
+    A failed event is retried up to {{hookMaxRetries}} times over about {{hookRetryWindowDays}} days. The delay starts at {{hookRetryFirstDelayMinutes}} minute and doubles up to {{hookRetryMaxDelayHours}} hours.
+  </Accordion>
+</AccordionGroup>

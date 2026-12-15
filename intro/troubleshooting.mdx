@@ -1,0 +1,84 @@
+---
+title: "Troubleshooting"
+description: "Match what you see to its cause, fix and check."
+type: troubleshooting
+keywords: ["troubleshooting", "Fehlerbehebung", "SIP", "caller ID", "Absendernummer", "Rufnummer", "tool webhook headers", "401", "402", "403", "429", "idle timeout", "session id"]
+---
+
+import InboundCallNotAnswered from "/snippets/troubleshooting/inbound-call-not-answered.mdx";
+import OutboundCallerNumberNotShown from "/snippets/troubleshooting/outbound-caller-number-not-shown.mdx";
+import PlannedCallNeverDialed from "/snippets/troubleshooting/planned-call-never-dialed.mdx";
+import ToolWebhookHeadersMissing from "/snippets/troubleshooting/tool-webhook-headers-missing.mdx";
+import BuiltInToolNeverTriggers from "/snippets/troubleshooting/built-in-tool-never-triggers.mdx";
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeSessionIdleTimeout from "/snippets/troubleshooting/realtime-session-idle-timeout.mdx";
+import AgentInterruptsCaller from "/snippets/troubleshooting/agent-interrupts-caller.mdx";
+import AgentReactsToNoise from "/snippets/troubleshooting/agent-reacts-to-noise.mdx";
+import InviteEmailNotReceived from "/snippets/troubleshooting/invite-email-not-received.mdx";
+import CallConcludedFailsForLongCalls from "/snippets/troubleshooting/call-concluded-fails-for-long-calls.mdx";
+import AgentGreetsCallerTwice from "/snippets/troubleshooting/agent-greets-caller-twice.mdx";
+import AgentSaysNumbersWrong from "/snippets/troubleshooting/agent-says-numbers-wrong.mdx";
+import ElevenlabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
+import PipecatToolCallsFail from "/snippets/troubleshooting/pipecat-tool-calls-fail.mdx";
+
+Open the entry that matches what you see. Each one names the cause, the fix and how to check it.
+
+## Phone calls
+
+<AccordionGroup>
+  <InboundCallNotAnswered />
+  <OutboundCallerNumberNotShown />
+  <PlannedCallNeverDialed />
+</AccordionGroup>
+
+## Turn taking
+
+<AccordionGroup>
+  <AgentInterruptsCaller />
+  <AgentReactsToNoise />
+</AccordionGroup>
+
+## Tools
+
+<AccordionGroup>
+  <ToolWebhookHeadersMissing />
+  <BuiltInToolNeverTriggers />
+</AccordionGroup>
+
+## Realtime API
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+  <RealtimeSessionIdleTimeout />
+  <PipecatToolCallsFail />
+</AccordionGroup>
+
+## Prompts and voices
+
+<AccordionGroup>
+  <AgentGreetsCallerTwice />
+  <AgentSaysNumbersWrong />
+  <ElevenlabsVoiceFailsOnRealtimeApi />
+</AccordionGroup>
+
+## Call events
+
+<AccordionGroup>
+  <CallConcludedFailsForLongCalls />
+</AccordionGroup>
+
+## Account
+
+<AccordionGroup>
+  <InviteEmailNotReceived />
+</AccordionGroup>
+
+## Get help
+
+If no entry matches, email {{supportEmail}} and include:
+
+- the session id
+- the time of the call, with your time zone
+- the agent name, or the speech model for a Realtime API session
+
+To copy the session id, open the session on the **Sessions** page and click its ID in the header. On `{{previewSpeechModel}}`, the Realtime API also sends it in `SessionReady`.

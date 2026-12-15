@@ -1,0 +1,137 @@
+---
+title: "Turn Taking"
+description: "Stop your voice agent from interrupting callers or reacting to noise."
+type: how-to
+keywords: ["VAD", "voice activity detection", "turn taking", "barge-in", "interruption", "stop_duration", "confidence_threshold", "Sprachaktivitätserkennung", "Stille bis Sprachende", "ins Wort fallen", "Hintergrundgeräusche"]
+---
+
+import AgentInterruptsCaller from "/snippets/troubleshooting/agent-interrupts-caller.mdx";
+import AgentReactsToNoise from "/snippets/troubleshooting/agent-reacts-to-noise.mdx";
+
+Voice activity detection (VAD) decides when the caller starts and stops speaking. On `{{defaultSpeechModel}}`, it starts and ends the caller's turn, so it controls when the voice agent answers and how easily it is interrupted.
+
+## Prerequisites
+
+- A generation strategy (dashboard: **Model**) on the platform, or a Realtime API client that sends `InitializeSessionRequest`.
+- The speech model `{{defaultSpeechModel}}`. For `{{previewSpeechModel}}`, see [VAD on the preview model](#vad-on-the-preview-model).
+
+## VAD settings
+
+Change one setting at a time and test after each change. The dashboard and the REST API take seconds; the Realtime API takes a protobuf `Duration`.
+
+<AccordionGroup>
+  <Accordion title="Confidence Threshold" icon="gauge">
+    How sure the detector must be that a sound is speech, from 0.0 to 1.0.
+
+    - Default: 0.4. Start with {{vadConfidenceThresholdStart}}.
+    - REST: `parameters.vad.confidenceThreshold`. Realtime API: `confidence_threshold`.
+    - Raise it if noise counts as speech. Lower it if quiet callers are missed.
+  </Accordion>
+  <Accordion title="Minimum Volume" icon="volume-low">
+    The volume below which sound never counts as speech, from 0.0 to 1.0.
+
+    - Default: 0.0. Start with 0.0.
+    - REST: `parameters.vad.minVolume`. Realtime API: `min_volume`.
+    - Raise it if quiet background sound counts as speech.
+  </Accordion>
+  <Accordion title="Speech Start Duration (s)" icon="hourglass-start">
+    How long speech must last before it counts as speech. On `{{defaultSpeechModel}}`, the agent stops talking as soon as speech counts, so this also sets how easily the agent is interrupted.
+
+    - Default: 0.15 s. Start with {{vadStartDurationStartSeconds}} s.
+    - REST: `parameters.vad.startDuration`. Realtime API: `start_duration`.
+    - Raise it if short sounds start a turn or cut the agent off.
+  </Accordion>
+  <Accordion title="Silence Until Speech End (s)" icon="hourglass-end">
+    How long the caller must be silent before the turn ends and the agent answers.
+
+    - Default: {{vadStopDurationDefaultSeconds}} s. Start with {{vadStopDurationDefaultSeconds}} s.
+    - REST: `parameters.vad.stopDuration`. Realtime API: `stop_duration`.
+    - Raise it if the agent answers while the caller pauses. Lower it if the agent waits too long.
+  </Accordion>
+  <Accordion title="Pre-speech Buffer Duration (s)" icon="backward">
+    How much audio from before the start of speech the agent still hears.
+
+    - Default: 1.0 s. Keep 1.0 s, the value the protocol recommends.
+    - REST: `parameters.vad.backbufferDuration`. Realtime API: `backbuffer_duration`.
+  </Accordion>
+</AccordionGroup>
+
+## Change the settings on the platform
+
+Every voice agent that uses the generation strategy gets the new values from its next call.
+
+<Visibility for="humans">
+<Steps>
+  <Step title="Open the generation strategy">
+    In the sidebar, click **Bots**, open the **Models** tab and select the generation strategy your voice agent uses.
+  </Step>
+  <Step title="Change one setting and save">
+    Expand **Advanced Settings**, change one value in **Voice Activity Detection** and save. If the generation strategy uses `{{previewSpeechModel}}`, the speech model ignores these values.
+  </Step>
+</Steps>
+</Visibility>
+
+<Visibility for="agents">
+<Steps>
+  <Step title="Read the generation strategy">
+    Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`. The VAD values are in `parameters.vad`, in seconds.
+  </Step>
+  <Step title="Write the whole strategy back">
+    Change `parameters.vad` and send `name`, `type` and the complete `parameters` to `PUT` on the same path. A `parameters.vad` field you leave out is reset to its default. If `parameters.model` is `{{previewSpeechModel}}`, the speech model ignores these values.
+  </Step>
+</Steps>
+</Visibility>
+
+## Change the settings on the Realtime API
+
+Send all five fields in `vad_configuration` of `InitializeSessionRequest`. The Realtime API applies no defaults there: a missing field is 0, and a `confidence_threshold` of 0 treats every sound as speech.
+
+```json
+{
+  "vadConfiguration": {
+    "confidenceThreshold": 0.5,
+    "minVolume": 0,
+    "startDuration": { "seconds": 0, "nanos": 300000000 },
+    "stopDuration": { "seconds": 0, "nanos": 400000000 },
+    "backbufferDuration": { "seconds": 1, "nanos": 0 }
+  }
+}
+```
+
+## VAD on the preview model
+
+On `{{previewSpeechModel}}`, the service ignores your VAD values by default and uses its own detector and values. On the platform, no setting changes this. On the Realtime API, this experiment makes the preview model use your `vad_configuration`:
+
+```json
+{
+  "experiments": { "firered-vad:1": true }
+}
+```
+
+Experiments have no stability guarantee and may change or be removed without notice.
+
+## Interruptions on the two speech models
+
+When the caller talks over the agent, the two speech models react differently.
+
+| Speech model | Agent reaction | Realtime API message |
+|---|---|---|
+| `{{defaultSpeechModel}}` | Stops at once | `PlaybackClearBuffer` |
+| `{{previewSpeechModel}}` | Lowers volume, then decides | `PlaybackDuck`, then `PlaybackClearBuffer` if it stops |
+
+A Realtime API client lowers playback volume on `PlaybackDuck` with `ducked: true`, restores it on `ducked: false`, and drops queued audio on `PlaybackClearBuffer`.
+
+## Check the result
+
+<Visibility for="humans">
+Place a call to the agent and open it under **Sessions**. Hover over a bar in the timeline's **User** row to see its **Phase**: **Speech Starting**, **Speaking** or **Speech Ending**. The **Details** tab lists the session's values under **Voice activity detection (VAD)**.
+</Visibility>
+
+On the Realtime API, read `VadStateEvent`, sent on every state change. On `{{defaultSpeechModel}}`, `SPEECH_STARTING` becomes `SPEECH` after `start_duration`, and `SPEECH_ENDING` becomes `SILENCE` after `stop_duration`.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <AgentInterruptsCaller />
+  <AgentReactsToNoise />
+</AccordionGroup>
