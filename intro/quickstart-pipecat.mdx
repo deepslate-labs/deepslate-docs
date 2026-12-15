@@ -1,8 +1,20 @@
 ---
 title: "Pipecat Quickstart"
 description: "Talk to Opal through a Pipecat pipeline on your computer."
-type: quickstart
-keywords: ["pipecat", "deepslate-pipecat", "DeepslateRealtimeLLMService", "HostedTtsConfig", "LocalAudioTransport", "bot.py", "python", "speech-to-speech", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "quickstart"
+keywords:
+  - "pipecat"
+  - "deepslate-pipecat"
+  - "DeepslateRealtimeLLMService"
+  - "HostedTtsConfig"
+  - "LocalAudioTransport"
+  - "bot.py"
+  - "python"
+  - "speech-to-speech"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
@@ -19,7 +31,7 @@ You end up with a voice agent in a Pipecat pipeline that you talk to through you
 - A microphone and headphones. The local audio transport has no echo cancellation, so speakers would feed the reply back into the microphone.
 
 <Warning>
-Keep the API key out of client apps and source control. An API key has admin access to your organization.
+  Keep the API key out of client apps and source control. An API key has admin access to your organization.
 </Warning>
 
 ## Talk to the voice agent
@@ -28,7 +40,7 @@ Keep the API key out of client apps and source control. An API key has admin acc
   <Step title="Install the packages">
     Run this command in an empty directory. The `local` extra installs PyAudio for the microphone and speakers.
 
-    ```bash
+    ```bash inline
     pip install deepslate-pipecat "pipecat-ai[local]>={{pipecatMinVersion}}"
     ```
 
@@ -52,34 +64,34 @@ Keep the API key out of client apps and source control. An API key has admin acc
     ```python bot.py
     import asyncio
     import os
-
+    
     from pipecat.pipeline.pipeline import Pipeline
     from pipecat.pipeline.worker import PipelineWorker
     from pipecat.transports.local.audio import LocalAudioTransport, LocalAudioTransportParams
     from pipecat.workers.runner import WorkerRunner
-
+    
     from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService, HostedTtsConfig
-
-
+    
+    
     async def main():
         transport = LocalAudioTransport(
             LocalAudioTransportParams(audio_in_enabled=True, audio_out_enabled=True)
         )
-
+    
         llm = DeepslateRealtimeLLMService(
             options=DeepslateOptions.from_env(
                 system_prompt="You are a friendly voice agent. Answer in one or two sentences."
             ),
             tts_config=HostedTtsConfig(voice_id=os.environ["DEEPSLATE_VOICE_ID"]),
         )
-
+    
         pipeline = Pipeline([transport.input(), llm, transport.output()])
-
+    
         runner = WorkerRunner()
         await runner.add_workers(PipelineWorker(pipeline))
         await runner.run()
-
-
+    
+    
     if __name__ == "__main__":
         asyncio.run(main())
     ```
@@ -93,7 +105,7 @@ Keep the API key out of client apps and source control. An API key has admin acc
   <Step title="Run the voice agent">
     Start the pipeline:
 
-    ```bash
+    ```bash inline
     python bot.py
     ```
 
@@ -115,9 +127,11 @@ If the platform refuses the connection, the log names the HTTP status, for examp
   <Card title="Pipecat" icon="diagram-project" href="/realtime/pipecat">
     Service options, tools and other transports.
   </Card>
+
   <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
     Deepslate voices, clones and ElevenLabs.
   </Card>
+
   <Card title="Turn Taking" icon="hourglass-end" href="/platform/turn-taking">
     Control when the voice agent answers.
   </Card>

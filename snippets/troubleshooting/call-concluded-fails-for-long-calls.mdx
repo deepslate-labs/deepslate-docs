@@ -1,15 +1,15 @@
 <Accordion title="call_concluded fails for long calls, short calls arrive" icon="weight-hanging">
-The event hook has Include Audio switched on, so every request carries the whole call recording as Base64. Long calls exceed the body size limit of your server or of a proxy in front of it. Hooks created before this setting existed have it switched on.
+  The event hook has Include Audio switched on, so every request carries the whole call recording as Base64. Long calls exceed the body size limit of your server or of a proxy in front of it. Hooks created before this setting existed have it switched on.
 
-1. Open the voice agent and edit its call_concluded event hook.
-2. Switch off **Include Audio** and save.
-3. Download the recording from the URL in `stereoRecordingUrl`, with your API key.
+  1. Open the voice agent and edit its call_concluded event hook.
+  2. Switch off **Include Audio** and save.
+  3. Download the recording from the URL in `stereoRecordingUrl`, with your API key.
 
-In the REST API, set this in the hook parameters:
+  In the REST API, set this in the hook parameters:
 
-```json
-"includeAudio": false
-```
+  ```json inline
+  "includeAudio": false
+  ```
 
-To check, open a long call on the **Sessions** page. Its **Webhooks** tab shows the delivery as delivered.
+  To check, open a long call on the **Sessions** page. Its **Webhooks** tab shows the delivery as delivered.
 </Accordion>

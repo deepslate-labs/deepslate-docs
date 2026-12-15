@@ -1,8 +1,23 @@
 ---
 title: "Call Events"
 description: "Get an HTTP request when a call starts or ends."
-type: how-to
-keywords: ["call event hooks", "event hooks", "webhook", "call_started", "call_concluded", "includeAudio", "callEventHooks", "n8n", "CRM", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot", "Anruf beendet", "Webhook"]
+type: "how-to"
+keywords:
+  - "call event hooks"
+  - "event hooks"
+  - "webhook"
+  - "call_started"
+  - "call_concluded"
+  - "includeAudio"
+  - "callEventHooks"
+  - "n8n"
+  - "CRM"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+  - "Anruf beendet"
+  - "Webhook"
 ---
 
 import CallConcludedFailsForLongCalls from "/snippets/troubleshooting/call-concluded-fails-for-long-calls.mdx";
@@ -20,60 +35,60 @@ An event hook on a voice agent sends an HTTP request to your URL when one of its
 Each hook has one event type, so add two hooks to receive both events.
 
 <Visibility for="humans">
-<Steps>
-  <Step title="Open the voice agent">
-    In the sidebar, click **Bots** and open the voice agent.
-  </Step>
-  <Step title="Add a hook">
-    Go to the **Event Hooks** section. Click **Add Hook**. Pick the event as the **Hook Type**.
-  </Step>
-  <Step title="Enter the target">
-    Enter the **URL**. Keep `POST` as the **HTTP Method** unless your server expects another.
-  </Step>
-  <Step title="Add a secret header and save">
-    Click **Add Header**. Enter a header name and a secret value your server checks, then save.
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Open the voice agent">
+      In the sidebar, click **Bots** and open the voice agent.
+    </Step>
+    <Step title="Add a hook">
+      Go to the **Event Hooks** section. Click **Add Hook**. Pick the event as the **Hook Type**.
+    </Step>
+    <Step title="Enter the target">
+      Enter the **URL**. Keep `POST` as the **HTTP Method** unless your server expects another.
+    </Step>
+    <Step title="Add a secret header and save">
+      Click **Add Header**. Enter a header name and a secret value your server checks, then save.
+    </Step>
+  </Steps>
 </Visibility>
 
 <Visibility for="agents">
-<Steps>
-  <Step title="Read the voice agent">
-    For an inbound voice agent (the `assistants` resource), use [Get Inbound Voice Agent](/api-reference/assistants/get). For an outbound voice agent (the `agents` resource), use [Get Outbound Voice Agent](/api-reference/agents/get).
-  </Step>
-  <Step title="Add entries to callEventHooks">
-    Add one entry per event without an `id`, as below. Keep the `id` of every hook you want to keep.
-  </Step>
-  <Step title="Write the whole voice agent back">
-    Send the complete object with `PUT`. A field you leave out is reset to its default, and a hook you leave out is deleted. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Read the voice agent">
+      For an inbound voice agent (the `assistants` resource), use [Get Inbound Voice Agent](/api-reference/assistants/get). For an outbound voice agent (the `agents` resource), use [Get Outbound Voice Agent](/api-reference/agents/get).
+    </Step>
+    <Step title="Add entries to callEventHooks">
+      Add one entry per event without an `id`, as below. Keep the `id` of every hook you want to keep.
+    </Step>
+    <Step title="Write the whole voice agent back">
+      Send the complete object with `PUT`. A field you leave out is reset to its default, and a hook you leave out is deleted. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
+    </Step>
+  </Steps>
 
-Send `headers` as a list of name and value pairs, as below. Every update replaces the list, so send it again each time.
+  Send `headers` as a list of name and value pairs, as below. Every update replaces the list, so send it again each time.
 
-```json
-{
-  "callEventHooks": [
-    {
-      "type": "call_started",
-      "parameters": {
-        "url": "https://example.com/hooks/call-started",
-        "method": "POST",
-        "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }]
+  ```json
+  {
+    "callEventHooks": [
+      {
+        "type": "call_started",
+        "parameters": {
+          "url": "https://example.com/hooks/call-started",
+          "method": "POST",
+          "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }]
+        }
+      },
+      {
+        "type": "call_concluded",
+        "parameters": {
+          "url": "https://example.com/hooks/call-concluded",
+          "method": "POST",
+          "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }],
+          "includeAudio": false
+        }
       }
-    },
-    {
-      "type": "call_concluded",
-      "parameters": {
-        "url": "https://example.com/hooks/call-concluded",
-        "method": "POST",
-        "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }],
-        "includeAudio": false
-      }
-    }
-  ]
-}
-```
+    ]
+  }
+  ```
 </Visibility>
 
 The platform rejects a hook URL with one of these hosts. To test locally, expose your server through a tunnel with a public URL.
@@ -145,17 +160,21 @@ Your endpoint should answer fast with a 2xx status and do slow work afterwards.
   <Accordion title="Response timeout" icon="stopwatch">
     The platform waits {{hookResponseTimeoutSeconds}} seconds for a response. A slower response counts as failed.
   </Accordion>
+
   <Accordion title="Retries" icon="rotate">
     A 4xx or 5xx status, a timeout or a connection error is retried up to {{hookMaxRetries}} times. The delay grows from {{hookRetryFirstDelayMinutes}} minute up to {{hookRetryMaxDelayHours}} hours between attempts, about {{hookRetryWindowDays}} days in total.
 
     Retries reuse the URL, method and headers of the first attempt, so a hook you edit later does not change them.
   </Accordion>
+
   <Accordion title="Redirects" icon="share">
     Every status that is not 4xx or 5xx counts as delivered, including 3xx. Point the hook at the final URL, not at one that redirects.
   </Accordion>
+
   <Accordion title="Duplicates" icon="clone">
     After a timeout, your endpoint can receive an event it already processed. Skip duplicates by the pair of event type and `callId`.
   </Accordion>
+
   <Accordion title="Authentication" icon="lock">
     Requests are not signed. Add a header with a secret value to the hook and reject requests without it.
   </Accordion>

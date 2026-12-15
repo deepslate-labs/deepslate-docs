@@ -1,8 +1,17 @@
 ---
 title: "Realtime API Quickstart"
 description: "Open your first Realtime API session."
-type: quickstart
-keywords: ["realtime api", "websocket", "node.js", "python", "@deepslate-labs/core", "deepslate-core", "InitializeSessionRequest", "SessionReady", "API key"]
+type: "quickstart"
+keywords:
+  - "realtime api"
+  - "websocket"
+  - "node.js"
+  - "python"
+  - "@deepslate-labs/core"
+  - "deepslate-core"
+  - "InitializeSessionRequest"
+  - "SessionReady"
+  - "API key"
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
@@ -17,7 +26,7 @@ You end up with a script that opens a Realtime API session, asks a question and 
 - Node.js {{sdkMinNodeVersion}} or later, or Python {{sdkMinPythonVersion}} or later.
 
 <Warning>
-Keep the API key on your server. An API key has admin access to your organization.
+  Keep the API key on your server. An API key has admin access to your organization.
 </Warning>
 
 ## Send a message and read the reply
@@ -28,12 +37,12 @@ Keep the API key on your server. An API key has admin access to your organizatio
 
     <Tabs>
       <Tab title="Node.js">
-        ```bash
+        ```bash inline
         npm install @deepslate-labs/core
         ```
       </Tab>
       <Tab title="Python">
-        ```bash
+        ```bash inline
         pip install "deepslate-core>=0.1.28"
         ```
       </Tab>
@@ -59,11 +68,11 @@ Keep the API key on your server. An API key has admin access to your organizatio
 
         ```javascript quickstart.mjs
         import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
-
+        
         const session = DeepslateSession.create(
           optionsFromEnv({ systemPrompt: "You are a helpful assistant. Answer in one sentence." }),
         );
-
+        
         session.on("sessionInitialized", () => console.log("Session ready"));
         session.on("textFragment", (text) => process.stdout.write(text));
         session.on("responseEnd", async () => {
@@ -78,7 +87,7 @@ Keep the API key on your server. An API key has admin access to your organizatio
           console.error(err.message);
           process.exitCode = 1;
         });
-
+        
         session.start();
         await session.sendText("What is the capital of France?");
         ```
@@ -88,33 +97,33 @@ Keep the API key on your server. An API key has admin access to your organizatio
 
         ```python quickstart.py
         import asyncio
-
+        
         from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
-
-
+        
+        
         class PrintReply(DeepslateSessionListener):
             def __init__(self):
                 self.done = asyncio.Event()
-
+        
             async def on_session_initialized(self):
                 print("Session ready")
-
+        
             async def on_text_fragment(self, text, turn_id=None):
                 print(text, end="", flush=True)
-
+        
             async def on_response_end(self, turn_id=0):
                 print()
                 self.done.set()
-
+        
             async def on_error(self, category, message, trace_id):
                 print(f"{category}: {message}")
                 self.done.set()
-
+        
             async def on_fatal_error(self, e):
                 print(e)
                 self.done.set()
-
-
+        
+        
         async def main():
             listener = PrintReply()
             session = DeepslateSession.create(
@@ -127,8 +136,8 @@ Keep the API key on your server. An API key has admin access to your organizatio
             await session.send_text("What is the capital of France?")
             await listener.done.wait()
             await session.close()
-
-
+        
+        
         asyncio.run(main())
         ```
       </Tab>
@@ -145,22 +154,24 @@ Keep the API key on your server. An API key has admin access to your organizatio
 
     <Tabs>
       <Tab title="Node.js">
-        ```bash
+        ```bash inline
         node quickstart.mjs
         ```
 
         ```text Output
         Session ready
+        
         The capital of France is Paris.
         ```
       </Tab>
       <Tab title="Python">
-        ```bash
+        ```bash inline
         python quickstart.py
         ```
 
         ```text Output
         Session ready
+        
         The capital of France is Paris.
         ```
       </Tab>
@@ -197,9 +208,11 @@ If the server refuses the WebSocket handshake, the client prints the HTTP status
   <Card title="Realtime API" icon="plug" href="/realtime/guide">
     Session lifecycle, audio formats and reconnection.
   </Card>
+
   <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
     Pick the voice for spoken replies.
   </Card>
+
   <Card title="Protocol reference" icon="book" href="/api-reference/realtime">
     Every message and field of the Realtime API.
   </Card>

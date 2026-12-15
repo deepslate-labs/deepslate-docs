@@ -20,3 +20,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Install Vale
+        run: |
+          curl -sfL https://github.com/errata-ai/vale/releases/download/v3.28.1/vale_3.28.1_Linux_64-bit.tar.gz | tar xz vale
+          sudo mv vale /usr/local/bin/vale
+      - run: pnpm lint:prose

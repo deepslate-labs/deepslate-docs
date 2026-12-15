@@ -1,92 +1,259 @@
-/* Landing page (marked by .ds-landing in overview.mdx): full width, no table of contents.
-   Both selector sets are listed because theme versions name the layout parts differently. */
-body:has(.ds-landing) [data-layout-item="side-panel"],
-body:has(.ds-landing) [data-layout-item="toc"],
-body:has(.ds-landing) [data-layout-item="right-rail"],
-body:has(.ds-landing) #table-of-contents-layout {
-  display: none;
+/* Version 1 look on theme version 2. Page backgrounds come from docs.json `background.color`.
+   Text colors: version 1 used the primary-tinted gray scale that version 2 still exposes as --gray-*. */
+:root {
+  --text-main-base: rgb(var(--gray-700));
+  --text-main-strong: rgb(var(--gray-900));
+  --text-main-weak: rgb(var(--gray-500));
 }
-body:has(.ds-landing) [data-layout-item="content"],
-body:has(.ds-landing) #content-area {
-  max-width: none;
+html.dark {
+  --text-main-base: rgb(var(--gray-400));
+  --text-main-strong: rgb(var(--gray-200));
+  --text-main-weak: rgb(var(--gray-400));
+  --text-brand-base: rgb(var(--primary-light));
+  --stroke-main-base: rgb(255 255 255 / 0.1);
+}
+
+/* Page header: version 1 sizes and the tight title-to-description spacing. */
+[data-layout-item="page-header"] {
+  gap: 0.5rem;
+}
+[data-layout-item="eyebrow"] {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+[data-layout-item="page-title"] {
+  flex: 1 0 auto;
+  max-width: 100%;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+:has(> [data-layout-item="page-title"]) {
+  flex-wrap: wrap;
+}
+[data-layout-item="page-description"] {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+/* Article body: 16 px text on 28 px lines, 14 px tables. */
+@media (min-width: 1024px) {
+  [data-layout-item="article"] {
+    --container-column: 39.5rem;
+  }
+}
+[data-layout-item="article"] {
+  font-size: 1rem;
+  line-height: 1.75rem;
+}
+[data-layout-item="article"] :is(h2, h3, th, [data-component-item="docs-table-header-cell"]) {
+  color: #101828;
+}
+html.dark [data-layout-item="article"] :is(h2, h3, th, [data-component-item="docs-table-header-cell"]) {
+  color: #ffffff;
+}
+[data-layout-item="article"] h2:not([data-component-item] h2) {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+[data-layout-item="article"] h3:not([data-component-item] h3) {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+[data-layout-item="article"] [data-component-item="docs-table-cell"] {
+  color: var(--text-main-base);
+}
+[data-layout-item="article"] [data-component-item="docs-table"] {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+[data-layout-item="article"] [data-component-item="docs-table-header-cell"] {
+  font-weight: 600;
+}
+[data-layout-item="article"] :is(p, li, td) > code {
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(var(--gray-100) / 0.5);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+html.dark [data-layout-item="article"] :is(p, li, td) > code {
+  background: rgb(255 255 255 / 0.05);
+}
+
+/* Cards, accordions and code blocks: page-colored surfaces, hairline border, 16 px corners. */
+[data-component-item="card"] {
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--stroke-main-base);
+}
+[data-component-item="card"]::after {
+  border-radius: 16px;
+}
+[data-component-item="card-title"] {
+  color: var(--text-main-strong);
+  font-size: 1rem;
+  font-weight: 600;
+}
+[data-component-item="card-description"] {
+  color: var(--text-main-base);
+}
+[data-layout-item="article"] [data-component-item="accordion"] {
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--stroke-main-base);
+  overflow: hidden;
+}
+[data-component-item="accordion-item"] + [data-component-item="accordion-item"] {
+  border-top: 1px solid var(--stroke-main-base);
+}
+[data-layout-item="article"] [data-component-item="code-block"] {
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--stroke-main-base);
+  color: rgb(var(--gray-950));
+}
+html.dark [data-layout-item="article"] [data-component-item="code-block"] {
+  color: rgb(var(--gray-50));
+}
+
+/* Sidebar, search and footer: version 1 sizes and shapes. */
+h2 > [data-layout-item="sidebar-group-trigger"] {
+  color: var(--text-main-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+[data-layout-item="sidebar-item"] {
+  border-radius: 12px;
+}
+[data-layout-item="search-entry"] {
+  border-radius: 9999px;
+  color: var(--text-main-weak);
+  font-weight: 400;
+}
+[data-layout-item="table-of-contents"] {
+  font-size: 0.875rem;
+}
+[data-layout-item="navbar-primary"] {
+  border-radius: 12px;
+  background: rgb(var(--primary-dark));
+  color: #ffffff;
+}
+[data-layout-item="pagination"] {
+  gap: 1rem;
+}
+[data-layout-item="pagination"] > a {
+  flex: 1;
+  padding: 1rem;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--stroke-main-base);
+}
+
+/* Footer as in version 1: Deepslate logo with the social icons beneath it on the left, link columns on
+   the right, "Powered by" under a divider. Version 2 renders no footer logo, so it is a pseudo-element. */
+[data-layout-item="footer"] {
+  margin-top: 3rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--stroke-main-base);
+  color: var(--text-main-weak);
+}
+[data-layout-item="footer"]::before {
+  content: "";
+  width: 142px;
+  height: 26px;
+  background: url("/logo/light.svg") left center / contain no-repeat;
+}
+html.dark [data-layout-item="footer"]::before {
+  background-image: url("/logo/dark.svg");
+}
+[data-layout-item="footer-column"] h2 {
+  color: var(--text-main-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+[data-layout-item="footer-link"] {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+@media (min-width: 1280px) {
+  [data-layout-item="footer"] {
+    --container-column: 57.5rem;
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    padding-top: 5rem;
+  }
+  [data-layout-item="footer"]::before {
+    grid-area: 1 / 1;
+  }
+  [data-layout-item="footer"] > div:first-child {
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-layout-item="footer"] > div:last-child {
+    display: contents;
+  }
+  [data-layout-item="footer-socials"] {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+  [data-layout-item="powered-by"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 3.5rem;
+    padding-top: 3.5rem;
+    border-top: 1px solid var(--stroke-main-base);
+  }
+}
+
+/* Landing page (marked by .ds-landing in intro/overview.mdx): full width, no table of contents,
+   no section label, no page actions. */
+body:has(.ds-landing) [data-layout-item="layout"] {
+  --rail-width: 0px;
+}
+body:has(.ds-landing) :is([data-layout-item="layout"], [data-layout-item="article"]) {
+  --container-column: 100%;
+}
+body:has(.ds-landing) :is([data-layout-item="right-rail"], [data-layout-item="eyebrow"], [data-layout-item="page-actions"]) {
+  display: none;
 }
 body:has(.ds-landing) [data-layout-item="page-header"] {
   padding-top: 3rem;
-  padding-bottom: 1.5rem;
 }
 
-/* Borderless link lists on the landing page */
+/* Borderless link grid at the bottom of the landing page; icons sit on the first text line. */
 .ds-link-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5rem;
-}
-.ds-link-grid ul {
-  list-style: none;
-  padding-left: 0;
-  margin-top: 0.5rem;
-}
-.ds-link-grid li {
-  padding-left: 0;
-  margin: 0.25rem 0;
 }
 @media (max-width: 900px) {
   .ds-link-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.ds-link-grid ul,
-.ds-link-grid ul > li {
-  list-style: none !important;
-  padding-left: 0 !important;
-  margin-left: 0 !important;
+.ds-link-head,
+.ds-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
-.ds-link-grid ul > li::before,
-.ds-link-grid ul > li::marker {
-  content: none !important;
-  display: none !important;
-}
-.ds-link-grid a {
-  font-weight: 400;
-  text-decoration: none;
-  border-bottom: none;
-}
-.ds-link-grid a:hover {
-  text-decoration: underline;
+.ds-link-head > svg,
+.ds-link > svg {
+  flex: none;
+  margin-top: calc((1lh - 16px) / 2);
 }
 .ds-link-head {
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-}
-.ds-link-grid li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-body .ds-link-grid ul,
-body .ds-link-grid ul li {
-  padding-inline-start: 0 !important;
-  margin-inline-start: 0 !important;
-}
-html body #content .ds-link-grid ul > li,
-html body .ds-link-grid ul > li {
-  padding-left: 0 !important;
+  margin: 0 0 0.6rem;
 }
 .ds-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   margin: 0.35rem 0;
-}
-.ds-link-head {
-  margin-bottom: 0.6rem;
 }
 
 /* Landing page hero: dithered mark (snippets/hero-dither.jsx). The PNG still is the canvas frame at time 0,
-   shown until the canvas paints and whenever it cannot. */
+   shown until the canvas paints and whenever it cannot. Shown only where the header has room. */
 :root {
   --ds-dither-1: #b5dcdb;
   --ds-dither-2: #3a9f9c;
@@ -104,16 +271,16 @@ html.dark {
 .ds-hero-canvas {
   display: none;
 }
-@media (min-width: 900px) and (max-width: 1023px), (min-width: 1280px) {
+@media (min-width: 900px) and (max-width: 1023px), (min-width: 1216px) {
   body:has(.ds-landing) [data-layout-item="page-header"] {
-    display: flex;
-    flex-direction: column;
+    position: relative;
     justify-content: center;
     min-height: 344px;
     padding-top: 2rem;
     padding-bottom: 2rem;
     padding-right: 376px;
   }
+  body:has(.ds-landing) [data-layout-item="page-header"]::before,
   body:has(.ds-landing) [data-layout-item="page-header"]::after,
   body:has(.ds-landing) .ds-hero-canvas {
     display: block;
@@ -138,51 +305,16 @@ html.dark {
   }
   html.dark body:has(.ds-landing) [data-layout-item="page-header"]::before {
     content: "";
-    position: absolute;
-    right: 0;
-    top: calc(50% - 140px);
-    width: 360px;
-    height: 280px;
     background: radial-gradient(closest-side, rgb(63 196 191 / 0.16), rgb(63 196 191 / 0.05) 60%, transparent);
-    pointer-events: none;
   }
 }
 
-/* Landing page: no "Copy page" menu */
-body:has(.ds-landing) #page-context-menu {
-  display: none;
-}
-
-/* Landing page: no section label above the title */
-body:has(.ds-landing) [data-layout-item="page-header"] .eyebrow {
-  display: none;
-}
-
-/* Footer: the plain Deepslate logo instead of the docs logo from docs.json */
-[data-layout-item="footer"] img[src$="/logo/docs-teal-light.svg"] {
-  content: url("/logo/light.svg");
-}
-[data-layout-item="footer"] img[src$="/logo/docs-teal-dark.svg"] {
-  content: url("/logo/dark.svg");
-}
-
-/* Top bar: Discord and GitHub as icons only. The label stays for screen readers. */
-[data-layout-item="topbar"] a[href^="https://discord.gg/"] > span,
-[data-layout-item="topbar"] a[href^="https://github.com/"] > span,
-[data-layout-item="navbar"] a[href^="https://discord.gg/"] > span,
-[data-layout-item="navbar"] a[href^="https://github.com/"] > span {
+/* Navbar: Discord and GitHub as icons only. The label stays for screen readers. */
+[data-layout-item="navbar"] :is(a[href^="https://discord.gg/"], a[href^="https://github.com/"]) > [data-component-item="button-label"] {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-[data-layout-item="topbar"] a[href^="https://discord.gg/"],
-[data-layout-item="topbar"] a[href^="https://github.com/"],
-[data-layout-item="navbar"] a[href^="https://discord.gg/"],
-[data-layout-item="navbar"] a[href^="https://github.com/"] {
-  position: relative;
-  padding-left: 0.6rem;
-  padding-right: 0.6rem;
 }

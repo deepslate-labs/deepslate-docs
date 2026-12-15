@@ -1,8 +1,24 @@
 ---
 title: "Limits"
 description: "Concurrency, timeouts and size limits to build your client against."
-type: reference
-keywords: ["limits", "concurrency", "concurrent sessions", "429", "486", "idle timeout", "context window", "ContextTruncated", "message size", "rate limit", "Limits", "gleichzeitige Anrufe", "Parallelität", "Zeitüberschreitung", "Voicebot", "bot"]
+type: "reference"
+keywords:
+  - "limits"
+  - "concurrency"
+  - "concurrent sessions"
+  - "429"
+  - "486"
+  - "idle timeout"
+  - "context window"
+  - "ContextTruncated"
+  - "message size"
+  - "rate limit"
+  - "Limits"
+  - "gleichzeitige Anrufe"
+  - "Parallelität"
+  - "Zeitüberschreitung"
+  - "Voicebot"
+  - "bot"
 ---
 
 ## Concurrent sessions
@@ -10,7 +26,7 @@ keywords: ["limits", "concurrency", "concurrent sessions", "429", "486", "idle t
 Each organization runs up to {{defaultConcurrencyLimit}} sessions at the same time by default. Inbound calls, outbound calls and Realtime API sessions share this limit. VAD sessions have a separate limit of {{vadConcurrencyLimit}}.
 
 | Path | At the limit |
-|---|---|
+| --- | --- |
 | Inbound call | Busy signal (SIP `486`) |
 | Realtime API, VAD | HTTP `429` at the handshake |
 | Planned call | Waits for a free slot |
@@ -25,24 +41,26 @@ These limits apply on both speech models unless an entry names one.
   <Accordion title="Idle timeout" icon="hourglass-end">
     A session ends after {{idleTimeoutSeconds}} seconds without activity from your client. A ping message every {{pingIntervalSeconds}} seconds keeps it open.
 
-    ```json
+    ```json inline
     { "ping": {} }
     ```
 
     The fix is in [Realtime API session closes when your client sends nothing](/intro/troubleshooting#realtime-api).
   </Accordion>
+
   <Accordion title="Context window" icon="layer-group">
     In every session, phone calls included, the conversation the speech model reads holds up to {{contextWindowTokens}} tokens. When it grows past that, the oldest turns are dropped and the system prompt is kept. Nothing is summarized and no error occurs.
 
     A Realtime API client receives `ContextTruncated` with the ids of the dropped turns.
   </Accordion>
+
   <Accordion title="Audio input rate" icon="gauge-high">
     Send audio in real time. The server accepts up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice.
 
     If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error.
 
     | Speech model | Error |
-    |---|---|
+    | --- | --- |
     | `{{defaultSpeechModel}}` | `ERROR_AUDIO` |
     | `{{previewSpeechModel}}` | `AUDIO_THROTTLED` |
   </Accordion>
@@ -53,7 +71,7 @@ These limits apply on both speech models unless an entry names one.
 On `{{previewSpeechModel}}`, each client message has a size limit by type. A larger message ends the session with the error code `MESSAGE_TOO_LARGE`, then close code 1009.
 
 | Message | Limit |
-|---|---|
+| --- | --- |
 | `InitializeSessionRequest` | {{previewInitializeMessageMaxMib}} MiB |
 | `UserInput` | 4 MiB |
 | `Ping`, `PlaybackPositionReport`, `ExportChatHistoryRequest` | 4 KiB |
@@ -83,12 +101,15 @@ These limits apply to calls, call events and voice uploads on the platform.
   <Accordion title="Ring time" icon="phone-volume">
     An unanswered call rings for about {{ringTimeMinutes}} minutes, then ends. This applies to planned calls and to inbound calls that no voice agent takes. Each planned call is dialed once, without retries.
   </Accordion>
+
   <Accordion title="Transfer answer timeout" icon="phone-arrow-right">
     A transfer target must answer within the **Redirect timeout in seconds** set on the transfer tool, from {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds.
   </Accordion>
+
   <Accordion title="Voice clone source audio" icon="microphone">
     An uploaded source file can be up to {{voiceCloneUploadMaxMib}} MiB and must last between {{voiceCloneUploadMinSeconds}} and {{voiceCloneUploadMaxSeconds}} seconds. The platform refuses other files.
   </Accordion>
+
   <Accordion title="Call event delivery" icon="rotate">
     The platform waits {{hookResponseTimeoutSeconds}} seconds for your endpoint to answer. A timeout, a connection error or a status from 400 to 599 counts as failed; any other status counts as delivered.
 

@@ -1,8 +1,17 @@
 ---
 title: "Build with a Coding Agent"
 description: "Let your coding agent set up Deepslate from the live docs."
-type: agent-entry
-keywords: ["coding agent", "AI agent", "Claude Code", "Cursor", "Codex", "MCP", "AGENTS.md", "llms.txt", "setup prompt"]
+type: "agent-entry"
+keywords:
+  - "coding agent"
+  - "AI agent"
+  - "Claude Code"
+  - "Cursor"
+  - "Codex"
+  - "MCP"
+  - "AGENTS.md"
+  - "llms.txt"
+  - "setup prompt"
 ---
 
 ## Setup prompt
@@ -21,7 +30,7 @@ The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and r
   <Tab title="Claude Code">
     Run this command:
 
-    ```bash
+    ```bash inline
     claude mcp add --transport http deepslate-docs {{docsUrl}}/mcp
     ```
 

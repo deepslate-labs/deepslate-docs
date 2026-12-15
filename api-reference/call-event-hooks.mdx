@@ -1,8 +1,25 @@
 ---
 title: "Call Event Hooks"
 description: "Every field of call_started and call_concluded, plus delivery rules."
-type: reference
-keywords: ["call event hooks", "event hooks", "webhook", "call_started", "call_concluded", "includeAudio", "callEventHooks", "payload", "retries", "callRecording", "stereoRecordingUrl", "Webhook", "Anruf beendet", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "reference"
+keywords:
+  - "call event hooks"
+  - "event hooks"
+  - "webhook"
+  - "call_started"
+  - "call_concluded"
+  - "includeAudio"
+  - "callEventHooks"
+  - "payload"
+  - "retries"
+  - "callRecording"
+  - "stereoRecordingUrl"
+  - "Webhook"
+  - "Anruf beendet"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 A call event hook on a voice agent sends an HTTP request when one of its calls starts or ends. To set one up, follow [Call Events](/platform/call-events).
@@ -12,7 +29,7 @@ A call event hook on a voice agent sends an HTTP request when one of its calls s
 Each hook has one type. Hooks fire for phone calls and dashboard test calls, not for Realtime API sessions.
 
 | Type | Fires when |
-|---|---|
+| --- | --- |
 | `call_started` | Inbound call connects; outbound call is answered |
 | `call_concluded` | Answered call ends, also after an error |
 
@@ -23,7 +40,7 @@ An outbound call that nobody answers sends neither event.
 Hooks are the `callEventHooks` list of an inbound voice agent (the `assistants` resource) or an outbound voice agent (the `agents` resource). An update replaces the whole list, so a hook you leave out is deleted.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `id` | string | Hook id; leave out to create |
 | `type` | string | `call_started` or `call_concluded` |
 | `parameters.url` | string | Required target URL |
@@ -49,6 +66,7 @@ This `call_concluded` hook sends a secret header and leaves the audio out:
   <Accordion title="Defaults on create and update" icon="rotate">
     A new hook uses `POST` and `includeAudio: false`. On an update, an omitted `method` or `includeAudio` keeps the stored value, while `headers` is always replaced. Hooks that existed before `includeAudio` was introduced have it set to `true`.
   </Accordion>
+
   <Accordion title="Rejected values" icon="ban">
     The platform answers `400` when the URL host is one of these, or when a header name or value is not valid HTTP.
 
@@ -66,7 +84,7 @@ This `call_concluded` hook sends a secret header and leaves the audio out:
 Every payload starts with these fields. A top-level field without a value is left out of the request.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `type` | string | `call_started` or `call_concluded` |
 | `callId` | string | See [callId values](#callid-values) |
 | `sessionId` | string | Session of the call |
@@ -77,7 +95,7 @@ Every payload starts with these fields. A top-level field without a value is lef
 `callId` depends on the direction of the voice agent. Both events of one call share it.
 
 | Voice agent | `callId` |
-|---|---|
+| --- | --- |
 | Inbound | Session id, equal to `sessionId` |
 | Outbound | Planned call id |
 
@@ -86,7 +104,7 @@ Every payload starts with these fields. A top-level field without a value is lef
 A test call from the dashboard has the type `websocket` and no numbers.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `type` | string | `sip` or `websocket` |
 | `calledNumber` | string | SIP only; number that was dialed |
 | `callingNumber` | string | SIP only; caller's number |
@@ -98,7 +116,7 @@ Both numbers arrive exactly as the SIP provider sends them, without conversion t
 `call_started` adds one field to the shared fields.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `startedAt` | number | Start time, Unix milliseconds |
 
 ```json
@@ -120,7 +138,7 @@ Both numbers arrive exactly as the SIP provider sends them, without conversion t
 `call_concluded` adds the times, two summaries, the recording and the conversation.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `startedAt` | number | Start time, Unix milliseconds |
 | `endedAt` | number | End time, Unix milliseconds |
 | `shortSummary` | string | Short summary of the call |
@@ -156,7 +174,7 @@ Both numbers arrive exactly as the SIP provider sends them, without conversion t
 Every item in `messages` has a `type`, a `role` and a `timestamp` in Unix milliseconds, which can be `null`. The other fields depend on the type.
 
 | Type | Fields | Contains |
-|---|---|---|
+| --- | --- | --- |
 | `text` | `text` | A turn as text |
 | `audio` | `audio` | Base64 audio, only with `includeAudio` |
 | `tool_call` | `callId`, `toolName`, `parameters` | A tool call |
@@ -166,7 +184,7 @@ A `tool_result` has the same `callId` as its `tool_call`. This `callId` belongs 
 
 `role` takes one of these values:
 
-```text
+```text inline
 USER  ASSISTANT  SYSTEM  TOOL_CALL  TOOL_CALL_RESULT  UNKNOWN
 ```
 
@@ -175,7 +193,7 @@ USER  ASSISTANT  SYSTEM  TOOL_CALL  TOOL_CALL_RESULT  UNKNOWN
 The platform sends the payload as a JSON body with `Content-Type: application/json` and your headers. How to check deliveries in the dashboard is in [Call Events](/platform/call-events#check-the-result).
 
 | Rule | Value |
-|---|---|
+| --- | --- |
 | Response timeout | {{hookResponseTimeoutSeconds}} seconds |
 | Delivered | Any status except 4xx and 5xx |
 | Retried | 4xx, 5xx, timeout, connection error |

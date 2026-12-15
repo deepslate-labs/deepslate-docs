@@ -1,8 +1,18 @@
 ---
 title: "Prompt Variables"
 description: "Put dates, times and per-call values into voice agent prompts."
-type: reference
-keywords: ["prompt variables", "placeholders", "{{date}}", "{{time}}", "planned call parameters", "userValueTypes", "STRING_REDACTED", "time zone", "Platzhalter", "Variablen"]
+type: "reference"
+keywords:
+  - "prompt variables"
+  - "placeholders"
+  - "{{date}}"
+  - "{{time}}"
+  - "planned call parameters"
+  - "userValueTypes"
+  - "STRING_REDACTED"
+  - "time zone"
+  - "Platzhalter"
+  - "Variablen"
 ---
 
 The platform replaces each `{{placeholder}}` when a call starts, before the speech model reads the prompt. This outbound voice agent prompt uses a built-in variable and two planned call parameters:
@@ -24,7 +34,7 @@ The Realtime API does not replace prompt variables.
 Both use German formatting, UTC and the time the call starts.
 
 | Variable | Example value | Contains |
-|---|---|---|
+| --- | --- | --- |
 | `{{date}}` | `3. November 2026` | Date |
 | `{{time}}` | `13:42:17 Uhr` | Time with seconds |
 
@@ -39,7 +49,7 @@ Outbound voice agents declare parameter keys once; each planned call sets the va
 ## Fields that replace variables
 
 | Field | Voice agent | Variables |
-|---|---|---|
+| --- | --- | --- |
 | **System Prompt** (`systemPrompt`) | Inbound | Built-in |
 | **Greeting** (`systemPromptGreeting`) | Inbound | None |
 | **System Prompt Template** (`systemPromptTemplate`) | Outbound | Built-in, parameters |
@@ -61,34 +71,39 @@ Inbound voice agents replace variables on inbound calls and dashboard test calls
 
     An unknown or empty zone, such as `{{time:Mars/Olympus}}` or `{{date:}}`, stays unchanged.
   </Accordion>
+
   <Accordion title="Unknown variables" icon="circle-question">
     A placeholder without a value stays in the text unchanged. This covers unknown names and declared keys the planned call leaves out. Names are case-sensitive and take no spaces.
 
-    ```text
+    ```text inline
     {{foo}}  {{Date}}  {{ date }}   stay as written
     ```
   </Accordion>
+
   <Accordion title="Escaping" icon="dollar-sign">
     A dollar sign directly before a placeholder stops the replacement and is removed.
 
-    ```text
+    ```text inline
     ${{price}}   becomes   {{price}}
     ```
 
     To write an amount, put the currency after the value, for example `{{price}} dollars`.
   </Accordion>
+
   <Accordion title="Placeholders inside values" icon="arrows-rotate">
     Placeholders inside a parameter value are replaced too. If a placeholder leads to a value that refers back to itself, directly or through another parameter, the planned call fails before it dials.
 
-    ```json
+    ```json inline
     { "intro": "Today is {{date}}", "a": "{{b}}", "b": "{{a}}" }
     ```
 
     With these parameters, `{{intro}}` becomes `Today is 3. November 2026`, and a prompt that uses `{{a}}` makes the planned call fail.
   </Accordion>
+
   <Accordion title="Parameter named like a built-in" icon="code-merge">
     A parameter named `date` or `time` replaces `{{date}}` or `{{time}}`. A placeholder with a zone, such as `{{date:Europe/Berlin}}`, still uses the built-in variable.
   </Accordion>
+
   <Accordion title="Value types and String (Redacted)" icon="eye-slash">
     The type (`STRING`, `STRING_REDACTED`, `INTEGER`, `FLOAT`) only changes the dashboard input. **Integer** accepts digits only and **Float** any number; the API accepts any string for every type.
 

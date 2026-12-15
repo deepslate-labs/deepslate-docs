@@ -1,8 +1,21 @@
 ---
 title: "System Prompt"
 description: "Prompts and greetings that work in a phone conversation."
-type: how-to
-keywords: ["system prompt", "prompt engineering", "greeting", "numbers", "language", "context window", "Systemprompt", "Begrüßung", "Zahlen ausschreiben", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "system prompt"
+  - "prompt engineering"
+  - "greeting"
+  - "numbers"
+  - "language"
+  - "context window"
+  - "Systemprompt"
+  - "Begrüßung"
+  - "Zahlen ausschreiben"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import AgentGreetsCallerTwice from "/snippets/troubleshooting/agent-greets-caller-twice.mdx";
@@ -17,7 +30,7 @@ The system prompt tells the voice agent who it is, what to do on the call and ho
 - The speech model and voice of the agent's generation strategy (dashboard: **Model**). Some rules below depend on them.
 
 | Voice agent | System prompt | Greeting |
-|---|---|---|
+| --- | --- | --- |
 | Inbound | **System Prompt** | **Greeting** |
 | Outbound | **System Prompt Template** | **Greeting** |
 
@@ -117,16 +130,17 @@ The system prompt and the conversation share a context window of {{contextWindow
 Change one part of the prompt at a time and test after each change.
 
 <Visibility for="humans">
-Open **Bots**. For an inbound voice agent, click **Test** next to it and talk to it in the browser. For an outbound voice agent, create a planned call to your own number. Then open the call under **Sessions**. The **Chat history** tab shows the conversation.
+  Open **Bots**. For an inbound voice agent, click **Test** next to it and talk to it in the browser. For an outbound voice agent, create a planned call to your own number. Then open the call under **Sessions**. The **Chat history** tab shows the conversation.
 </Visibility>
 
 <Visibility for="agents">
-Read the conversation of a finished call with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages`.
+  Read the conversation of a finished call with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages`.
 </Visibility>
 
 ## Troubleshooting
 
 <AccordionGroup>
   <AgentGreetsCallerTwice />
+
   <AgentSaysNumbersWrong />
 </AccordionGroup>

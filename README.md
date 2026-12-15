@@ -29,6 +29,7 @@ Before you open a pull request, run the checks. CI runs the same command.
 
 ```bash
 pnpm check
+pnpm lint:prose   # needs Vale 3.10 or later
 ```
 
 ## Repository layout

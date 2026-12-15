@@ -1,8 +1,29 @@
 ---
 title: "Data Retention"
 description: "Choose what Deepslate keeps from your calls and Realtime API sessions."
-type: how-to
-keywords: ["data retention", "zero data retention", "ZDR", "privacy", "GDPR", "delete session", "recording", "chat history", "X-Deepslate-Retain-Zero-Data", "X-Deepslate-Retain-Audio", "X-Deepslate-Retain-Chat-History", "training", "Datenspeicherung", "Datenschutz", "DSGVO", "Löschung", "Aufzeichnung", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "data retention"
+  - "zero data retention"
+  - "ZDR"
+  - "privacy"
+  - "GDPR"
+  - "delete session"
+  - "recording"
+  - "chat history"
+  - "X-Deepslate-Retain-Zero-Data"
+  - "X-Deepslate-Retain-Audio"
+  - "X-Deepslate-Retain-Chat-History"
+  - "training"
+  - "Datenspeicherung"
+  - "Datenschutz"
+  - "DSGVO"
+  - "Löschung"
+  - "Aufzeichnung"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
@@ -19,7 +40,7 @@ Deepslate keeps every phone call and Realtime API session as a session, so you c
 By default, a session keeps the conversation and a timeline of what happened.
 
 | Data | Phone call | Realtime API session |
-|---|---|---|
+| --- | --- | --- |
 | Chat history | Always | On by default |
 | Recording | If **Record calls** is on | On by default |
 | Timeline | Always | Always |
@@ -51,11 +72,13 @@ The **Data retention** settings apply to every Realtime API session of your orga
     - Keeps: the session with its start and end time, the type and time of each timeline event, and the usage Deepslate bills.
     - While it is on, **Store chat history** and **Store audio recordings** show as off.
   </Accordion>
+
   <Accordion title="Store chat history" icon="comments">
     Keeps the chat history after the session ends. Needs the zero data retention option.
 
     With this switch off, the timeline still keeps the details of its events. Only zero data retention removes them.
   </Accordion>
+
   <Accordion title="Store audio recordings" icon="microphone">
     Keeps the audio recording after the session ends. Every organization can change this switch.
   </Accordion>
@@ -74,7 +97,7 @@ X-Deepslate-Retain-Chat-History: false
 The platform refuses the handshake before the session starts in these cases:
 
 | Status | Cause |
-|---|---|
+| --- | --- |
 | `400` | a header value other than `true` or `false` |
 | `400` | zero data retention with audio or chat history `true` |
 | `403` | zero data or chat history header without the option |
@@ -104,7 +127,7 @@ Abuse screening also applies to sessions with zero data retention.
 ## Preview speech model and training
 
 <Warning>
-Deepslate stores the full data of every session on `{{previewSpeechModel}}` and uses it for evaluation and training. Your **Data retention** settings, including zero data retention, do not apply to these sessions.
+  Deepslate stores the full data of every session on `{{previewSpeechModel}}` and uses it for evaluation and training. Your **Data retention** settings, including zero data retention, do not apply to these sessions.
 </Warning>
 
 Your organization agrees to this when it enables the preview model; see [Enable the preview speech model](/intro/account#enable-the-preview-speech-model). A Realtime API handshake for the preview model fails with `400` if a header limits retention: zero data `true`, audio `false` or chat history `false`.

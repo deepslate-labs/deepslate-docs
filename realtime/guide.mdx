@@ -1,8 +1,27 @@
 ---
 title: "Realtime API"
 description: "Stream audio to the speech model and play its replies."
-type: how-to
-keywords: ["realtime api", "websocket", "protobuf", "InitializeSessionRequest", "SessionReady", "UserInput", "PlaybackClearBuffer", "PlaybackDuck", "SessionEnded", "ping", "experiments", "audio format", "sample rate", "Echtzeit-API", "Audioformat", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "realtime api"
+  - "websocket"
+  - "protobuf"
+  - "InitializeSessionRequest"
+  - "SessionReady"
+  - "UserInput"
+  - "PlaybackClearBuffer"
+  - "PlaybackDuck"
+  - "SessionEnded"
+  - "ping"
+  - "experiments"
+  - "audio format"
+  - "sample rate"
+  - "Echtzeit-API"
+  - "Audioformat"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
@@ -114,7 +133,7 @@ If your client buffers audio before it plays it, report the bytes played with `P
 When the caller speaks over a reply, the service tells your client what to do with playback. The two speech models differ at this step.
 
 | Speech model | Message | Your client |
-|---|---|---|
+| --- | --- | --- |
 | `{{defaultSpeechModel}}` | `PlaybackClearBuffer` | drops queued audio |
 | `{{previewSpeechModel}}` | `PlaybackDuck`, `ducked: true` | lowers the volume |
 | `{{previewSpeechModel}}` | `PlaybackClearBuffer` | drops queued audio |
@@ -138,14 +157,14 @@ Answer every `ToolCallRequest`, also when the tool fails. The service waits for 
 
 A session ends after {{idleTimeoutSeconds}} seconds without activity from your client. Send a ping every {{pingIntervalSeconds}} seconds for the whole session; the server answers each one with a pong.
 
-```json
+```json inline
 { "ping": {} }
 ```
 
 To end a session, close the WebSocket. When the service ends it, the two speech models report it differently:
 
 | Speech model | Session ends with | Close code |
-|---|---|---|
+| --- | --- | --- |
 | `{{defaultSpeechModel}}` | error message | `1001` |
 | `{{previewSpeechModel}}`, idle or limit | `SessionEnded` with a reason | `1000` |
 | `{{previewSpeechModel}}`, error | error message | depends on the error |
@@ -158,7 +177,7 @@ The `experiments` map in the first message turns experimental features on or off
 
 On the preview model, the value `false` switches an experiment off. This message turns off the lowered volume on interruptions:
 
-```json
+```json inline
 { "initializeSessionRequest": { "experiments": { "barge-in:2": false } } }
 ```
 
@@ -187,12 +206,13 @@ The SDKs and the protobuf file save you from writing the protocol layer yourself
 - `deepslate-core` (Python): a session client that handles the protocol, used in [Realtime API Quickstart](/intro/quickstart-realtime-api).
 - `@deepslate-labs/core` (Node.js): a session client that handles the protocol, used in [Realtime API Quickstart](/intro/quickstart-realtime-api).
 - [LiveKit](/realtime/livekit) and [Pipecat](/realtime/pipecat): plugins that use the Realtime API from LiveKit Agents or Pipecat.
-- Protobuf file of the default speech model: https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto
+- Protobuf file of the default speech model: [https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto)
 - `@deepslate-labs/proto` (npm): TypeScript bindings generated from the protocol.
 
 ## Troubleshooting
 
 <AccordionGroup>
   <RealtimeHandshakeRefused />
+
   <RealtimeSessionIdleTimeout />
 </AccordionGroup>

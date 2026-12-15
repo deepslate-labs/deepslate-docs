@@ -1,6 +1,6 @@
 ---
-title: 'Create Planned Call'
-openapi: 'POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned'
+title: "Create Planned Call"
+openapi: "POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned"
 ---
 
 A planned session is one outbound call that an agent places. The dashboard shows planned sessions under **Planned Calls** and agents as **outbound bots**. The platform dials a plan when all of these conditions hold:
@@ -16,7 +16,7 @@ A window can cross midnight. For example, `"allowedMinutesBegin": 1320` and `"al
 The platform dials queued plans oldest first. Once dialing starts, `linkedSessionId` holds the ID of the new session. Use [Get Session](/api-reference/sessions/get) to read its state, summary, and recording flags.
 
 <Note>
-For call event hooks of this call, `callId` is the planned session `id`, and `sessionId` is the `linkedSessionId`. See [Call Event Hooks](/api-reference/call-event-hooks) for which hooks fire on agent calls.
+  For call event hooks of this call, `callId` is the planned session `id`, and `sessionId` is the `linkedSessionId`. See [Call Event Hooks](/api-reference/call-event-hooks) for which hooks fire on agent calls.
 </Note>
 
 ## Example

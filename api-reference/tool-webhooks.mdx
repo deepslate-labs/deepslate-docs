@@ -1,8 +1,25 @@
 ---
 title: "Tool Webhooks"
 description: "Fields, request body and result handling of webhook tools."
-type: reference
-keywords: ["tool webhook", "tool_webhook", "tools", "LLM Extensions", "extensions", "function calling", "headers", "serverUrl", "schema", "holdSound", "webhook", "Funktionsaufruf", "Werkzeuge", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "reference"
+keywords:
+  - "tool webhook"
+  - "tool_webhook"
+  - "tools"
+  - "LLM Extensions"
+  - "extensions"
+  - "function calling"
+  - "headers"
+  - "serverUrl"
+  - "schema"
+  - "holdSound"
+  - "webhook"
+  - "Funktionsaufruf"
+  - "Werkzeuge"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint each time the speech model calls it during a call. To add one to a voice agent, follow [Tools](/platform/tools).
@@ -12,7 +29,7 @@ A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint eac
 A webhook tool is an item in the `extensions` list of an inbound voice agent (the `assistants` resource) or an outbound voice agent (the `agents` resource). An update replaces the whole list, so a tool you leave out is deleted.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `type` | string | `tool_webhook` |
 | `parameters.name` | string | Required; tool name |
 | `parameters.serverUrl` | string | Required; target URL |
@@ -40,15 +57,19 @@ This item adds a tool with an authorization header:
   <Accordion title="schema" icon="file-code">
     A JSON object in OpenAI function format with `name`, `description` and `parameters`, sent as a string. `parameters` is a JSON Schema object. A `name` in the schema replaces `parameters.name`.
   </Accordion>
+
   <Accordion title="method" icon="arrow-right-arrow-left">
     A new tool without `method` uses `POST`.
   </Accordion>
+
   <Accordion title="headers" icon="key">
     Send a list of `name` and `value` pairs, as in the example. An object such as `{"Authorization": "..."}` is accepted with status `200` but not stored. An update without `headers` deletes the stored headers, and a repeated name keeps only its last value.
   </Accordion>
+
   <Accordion title="holdSound" icon="music">
     A sound the caller hears while the tool runs. `loop` defaults to `true`. An update without `holdSound` removes the sound.
   </Accordion>
+
   <Accordion title="serverUrl" icon="link">
     The platform answers `400` when the host is one of these:
 
@@ -66,7 +87,7 @@ This item adds a tool with an authorization header:
 The platform sends this body with `Content-Type: application/json` and your headers.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `type` | string | Always `tool_webhook` |
 | `name` | string | Name of the called tool |
 | `callId` | string | Id of the call |
@@ -101,7 +122,7 @@ Authorization: Bearer YOUR_TOKEN
 The response body becomes the tool result as text, so plain text and JSON both work. The speech model answers the caller from it.
 
 | Your endpoint | Tool result |
-|---|---|
+| --- | --- |
 | Status below 400 | Response body |
 | Status 4xx or 5xx | `Error executing tool <name>` |
 | No connection | `Error executing tool <name>` |
@@ -111,7 +132,7 @@ The response body becomes the tool result as text, so plain text and JSON both w
 After an error result the call continues, and the voice agent decides how to go on. These rules apply on the current platform version:
 
 | Rule | Value |
-|---|---|
+| --- | --- |
 | Timeout | None |
 | Retries | None; each call is sent once |
 | Signature | None; check a secret header |

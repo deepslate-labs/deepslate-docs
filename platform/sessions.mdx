@@ -1,8 +1,23 @@
 ---
 title: "Transcripts and Recordings"
 description: "Find a call, read its transcript and download the recording."
-type: how-to
-keywords: ["sessions", "transcript", "chat history", "recording", "call log", "SIP log", "telemetry", "session id", "Transkript", "Aufnahme", "Gesprächsverlauf", "Anrufprotokoll", "Voicebot", "Telefonbot", "bot"]
+type: "how-to"
+keywords:
+  - "sessions"
+  - "transcript"
+  - "chat history"
+  - "recording"
+  - "call log"
+  - "SIP log"
+  - "telemetry"
+  - "session id"
+  - "Transkript"
+  - "Aufnahme"
+  - "Gesprächsverlauf"
+  - "Anrufprotokoll"
+  - "Voicebot"
+  - "Telefonbot"
+  - "bot"
 ---
 
 Every call and every Realtime API session is a session on the platform. A session holds the transcript, the recording, the summaries and a timeline of what happened.
@@ -19,7 +34,7 @@ Transcripts are produced by a separate transcription model for your records. The
 Open **Sessions** in the sidebar. Filter the list by type, state, voice agent, API key or date range, or search by phone number or session id.
 
 | Dashboard type | API `type` | Session |
-|---|---|---|
+| --- | --- | --- |
 | Inbound | `ASSISTANT` | Inbound call or dashboard test call |
 | Outbound | `AGENT` | Outbound call from a planned call |
 | Realtime | `REALTIME` | Realtime API session |
@@ -34,15 +49,19 @@ The session detail page shows the call from top to bottom. Click **ID** in the h
   <Accordion title="Timeline" icon="chart-gantt">
     One row per participant and event source, such as **User** for the caller, **Bot** for the voice agent, **Tools** and **SIP**. Hover over a bar to see its details.
   </Accordion>
+
   <Accordion title="Chat history" icon="comments">
     The transcript of both sides, with each tool call and its result in place.
   </Accordion>
+
   <Accordion title="Details" icon="sliders">
     Duration, start and end time, the recording, the audio codec and the settings the session ran with.
   </Accordion>
+
   <Accordion title="Logs" icon="list">
     Log lines from the session's telemetry, with a filter.
   </Accordion>
+
   <Accordion title="Webhooks" icon="paper-plane">
     Each event hook delivery with its status and your server's response. See [Call Events](/platform/call-events).
   </Accordion>
@@ -71,7 +90,7 @@ If **Record calls** is off on the voice agent, the session has no recording and 
 Every endpoint takes the session id from the dashboard or from `sessionId` in a call event. Messages come newest first; add `sort=createdAt,asc` to read the transcript in order.
 
 | Need | Endpoint |
-|---|---|
+| --- | --- |
 | Sessions with filters | [List Sessions](/api-reference/sessions/list) |
 | Summaries, model, times | [Get Session](/api-reference/sessions/get) |
 | Transcript | [List Session Messages](/api-reference/sessions/messages) |

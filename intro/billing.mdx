@@ -1,8 +1,23 @@
 ---
 title: "Billing"
 description: "Prepaid balance in euros, charged by session time."
-type: reference
-keywords: ["pricing", "billing", "balance", "top up", "starter credit", "invoice", "402", "Preise", "Abrechnung", "Guthaben", "Startguthaben", "Rechnung", "aufladen", "Voicebot", "bot"]
+type: "reference"
+keywords:
+  - "pricing"
+  - "billing"
+  - "balance"
+  - "top up"
+  - "starter credit"
+  - "invoice"
+  - "402"
+  - "Preise"
+  - "Abrechnung"
+  - "Guthaben"
+  - "Startguthaben"
+  - "Rechnung"
+  - "aufladen"
+  - "Voicebot"
+  - "bot"
 ---
 
 Your organization pays from a prepaid balance in EUR. The price per minute for each speech model is listed at {{pricingUrl}}.
@@ -22,7 +37,7 @@ Your own prices per speech model are in the **Pricing** card on the billing page
 Every new organization gets credit twice. Both entries appear on the **Transactions** tab.
 
 | When | Credit | Transaction |
-|---|---|---|
+| --- | --- | --- |
 | Organization created | {{starterCreditEur}} EUR | **Initial Credits** |
 | Company onboarding completed | {{onboardingCreditEur}} EUR | **Setup Credits** |
 
@@ -34,9 +49,11 @@ New sessions start only while the balance is above zero. What happens at zero or
   <Accordion title="Realtime API and VAD sessions" icon="plug-circle-xmark">
     The WebSocket handshake fails with HTTP `402` and an empty body. See [402 at the handshake](/intro/errors#handshake-402).
   </Accordion>
+
   <Accordion title="Inbound calls" icon="phone-slash">
     No voice agent answers. The call rings for about {{ringTimeMinutes}} minutes, then ends.
   </Accordion>
+
   <Accordion title="Planned calls" icon="calendar-xmark">
     Planned calls stay planned and are not dialed. Dialing resumes once the balance is above zero.
   </Accordion>
@@ -64,7 +81,7 @@ Top-ups need a completed company onboarding (**Onboarding**).
 The **Invoices** tab lists each invoice with its date, amount and status. The **Transactions** tab lists every change to the balance with one of these types:
 
 | Type | Reason |
-|---|---|
+| --- | --- |
 | **Initial Credits** | Starter credit |
 | **Setup Credits** | Onboarding credit |
 | **Manual Top-Up** | **Top Up Balance** |

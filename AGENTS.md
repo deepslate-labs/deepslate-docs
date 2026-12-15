@@ -9,7 +9,7 @@ This repository is the source of https://docs.deepslate.eu (Mintlify). `CLAUDE.m
 - No page for an unreleased feature. No comparison with competitors. No "known limitations" framing; state technical constraints as facts at the step they affect.
 - Do not promise quality ("no transcription errors", "under 300 ms"). No latency figures and no price per minute; link to https://deepslate.eu for pricing.
 - Never commit with `--no-verify`. Ask how to handle uncommitted changes before starting. Work on a branch.
-- Run `pnpm check` before handing off and fix findings instead of suppressing them. Before structural changes to `docs.json`, run `pnpm exec mint instructions configure navigation`.
+- Run `pnpm check` and `pnpm lint:prose` (Vale, rules in `styles/Deepslate/`) before handing off and fix findings instead of suppressing them. Before structural changes to `docs.json`, run `pnpm exec mint instructions configure navigation`.
 
 ## Readers
 

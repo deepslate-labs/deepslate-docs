@@ -1,20 +1,20 @@
 <Accordion title="The person you call does not see your number" icon="id-badge">
-The platform shows your number only on sipgate trunks, and only if the saved number includes the country code.
+  The platform shows your number only on sipgate trunks, and only if the saved number includes the country code.
 
-The number shown is the SIP phone number of the outbound voice agent, for planned calls and transfers alike. You cannot choose a different number per call.
+  The number shown is the SIP phone number of the outbound voice agent, for planned calls and transfers alike. You cannot choose a different number per call.
 
-| Trunk | Number shown |
-|---|---|
-| sipgate, number with `0049`, `+49` or `49` | the agent's number |
-| sipgate, national number such as `030...` | the trunk's default number |
-| other providers | the SIP account's default number |
+  | Trunk | Number shown |
+  | --- | --- |
+  | sipgate, number with `0049`, `+49` or `49` | the agent's number |
+  | sipgate, national number such as `030...` | the trunk's default number |
+  | other providers | the SIP account's default number |
 
-1. On sipgate, save the agent's number with the country code, as below. The same form also matches inbound calls.
-2. With other providers, change the SIP account's default number at the provider.
+  1. On sipgate, save the agent's number with the country code, as below. The same form also matches inbound calls.
+  2. With other providers, change the SIP account's default number at the provider.
 
-```text
-004930123456
-```
+  ```text inline
+  004930123456
+  ```
 
-To check, plan a call to your own phone. It shows the agent's number.
+  To check, plan a call to your own phone. It shows the agent's number.
 </Accordion>

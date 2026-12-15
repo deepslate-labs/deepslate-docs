@@ -1,8 +1,23 @@
 ---
 title: "Clone a Voice"
 description: "Give your voice agent your own voice from a short recording."
-type: how-to
-keywords: ["voice cloning", "voice clone", "custom voice", "reference audio", "reference transcript", "ref_text", "HostedVoiceCloneV1", "voice_clone_v1", "Stimme klonen", "Stimmklon", "eigene Stimme", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "voice cloning"
+  - "voice clone"
+  - "custom voice"
+  - "reference audio"
+  - "reference transcript"
+  - "ref_text"
+  - "HostedVoiceCloneV1"
+  - "voice_clone_v1"
+  - "Stimme klonen"
+  - "Stimmklon"
+  - "eigene Stimme"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 A cloned voice copies a short reference recording and its exact transcript. Whatever the recording contains, the clone imitates, including noise, echo and filler words.
@@ -13,7 +28,7 @@ A cloned voice copies a short reference recording and its exact transcript. What
 - A recording of one speaker in a quiet room, in the language your voice agent speaks. Cloned voices speak English and German.
 
 <Warning>
-Clone only a voice you have explicit, documented permission to use. Cloning a voice without consent may be unlawful where you operate.
+  Clone only a voice you have explicit, documented permission to use. Cloning a voice without consent may be unlawful where you operate.
 </Warning>
 
 ## Record the reference
@@ -24,12 +39,15 @@ The recording sets the upper limit for the quality of the clone. Re-record inste
   <Accordion title="Length" icon="stopwatch">
     Select {{voiceCloneSpeechMinSeconds}} to {{voiceCloneSpeechMaxSeconds}} seconds of speech for the clone. More than 20 seconds does not improve the quality. The file you upload can be longer; you pick the part to use afterwards.
   </Accordion>
+
   <Accordion title="One speaker, one style" icon="user">
     Use a single speaker at a steady volume, pace and tone. Speak in the accent and energy callers should hear.
   </Accordion>
+
   <Accordion title="Room" icon="house">
     Record in a quiet room without echo, away from music, TV and traffic. Room sound and reverb are cloned with the voice.
   </Accordion>
+
   <Accordion title="File format" icon="file-audio">
     Export a mono WAV file at 24 kHz or higher. Do not apply EQ, compression or noise reduction.
   </Accordion>
@@ -113,7 +131,7 @@ print(f"Reference audio: {seconds:.1f} s at {sample_rate} Hz")
 
 For a 12-second mono file at 24 kHz, it prints:
 
-```text
+```text inline
 Reference audio: 12.0 s at 24000 Hz
 ```
 
@@ -122,7 +140,7 @@ In the quickstart client, pass `tts_config=TTS_CONFIG` to `DeepslateSession.crea
 ## Check the result
 
 <Visibility for="humans">
-In the voices list, the clone no longer shows the **Draft** badge. Place a test call to a voice agent whose generation strategy uses the clone.
+  In the voices list, the clone no longer shows the **Draft** badge. Place a test call to a voice agent whose generation strategy uses the clone.
 </Visibility>
 
 On the Realtime API, ask a question once the session is ready. The reply arrives as `ModelAudioChunk` messages in the cloned voice.

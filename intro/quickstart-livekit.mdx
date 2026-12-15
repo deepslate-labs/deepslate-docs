@@ -1,8 +1,21 @@
 ---
 title: "LiveKit Quickstart"
 description: "Run a LiveKit agent that talks to you through Opal."
-type: quickstart
-keywords: ["LiveKit", "LiveKit Agents", "deepslate-livekit", "@deepslate-labs/livekit", "RealtimeModel", "HostedTtsConfig", "python", "node.js", "Agent Console", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "quickstart"
+keywords:
+  - "LiveKit"
+  - "LiveKit Agents"
+  - "deepslate-livekit"
+  - "@deepslate-labs/livekit"
+  - "RealtimeModel"
+  - "HostedTtsConfig"
+  - "python"
+  - "node.js"
+  - "Agent Console"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
@@ -19,7 +32,7 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
 - Node.js {{sdkMinNodeVersion}} or later, or Python {{sdkMinPythonVersion}} or later.
 
 <Warning>
-Keep the Deepslate API key on your server. An API key has admin access to your organization.
+  Keep the Deepslate API key on your server. An API key has admin access to your organization.
 </Warning>
 
 ## Talk to Opal through LiveKit
@@ -30,12 +43,12 @@ Keep the Deepslate API key on your server. An API key has admin access to your o
 
     <Tabs>
       <Tab title="Node.js">
-        ```bash
-        npm install @deepslate-labs/livekit @livekit/agents @livekit/rtc-node
+        ```bash inline
+        npm install @deepslate-labs/livekit @livekit/agents@1.9.0 "@livekit/rtc-node@^0.13.34"
         ```
       </Tab>
       <Tab title="Python">
-        ```bash
+        ```bash inline
         pip install deepslate-livekit
         ```
       </Tab>
@@ -64,30 +77,30 @@ Keep the Deepslate API key on your server. An API key has admin access to your o
         import { fileURLToPath } from "node:url";
         import { ServerOptions, cli, defineAgent, voice } from "@livekit/agents";
         import { RealtimeModel } from "@deepslate-labs/livekit";
-
+        
         const VOICE_ID = "YOUR_VOICE_ID";
-
+        
         export default defineAgent({
           entry: async (ctx) => {
             await ctx.connect();
-
+        
             const session = new voice.AgentSession({
               llm: new RealtimeModel({
                 ttsConfig: { provider: "hosted", voiceId: VOICE_ID },
               }),
             });
-
+        
             await session.start({
               agent: new voice.Agent({
                 instructions: "You are a friendly receptionist. Answer in one or two sentences.",
               }),
               room: ctx.room,
             });
-
+        
             session.generateReply({ instructions: "Greet the user and ask how you can help." });
           },
         });
-
+        
         cli.runApp(new ServerOptions({ agent: fileURLToPath(import.meta.url) }));
         ```
 
@@ -97,30 +110,30 @@ Keep the Deepslate API key on your server. An API key has admin access to your o
         ```python agent.py
         from livekit import agents
         from livekit.agents import Agent, AgentServer, AgentSession
-
+        
         from deepslate.livekit import HostedTtsConfig, RealtimeModel
-
+        
         VOICE_ID = "YOUR_VOICE_ID"
-
+        
         server = AgentServer()
-
-
+        
+        
         @server.rtc_session()
         async def entrypoint(ctx: agents.JobContext):
             session = AgentSession(
                 llm=RealtimeModel(tts_config=HostedTtsConfig(voice_id=VOICE_ID)),
             )
-
+        
             await session.start(
                 room=ctx.room,
                 agent=Agent(
                     instructions="You are a friendly receptionist. Answer in one or two sentences."
                 ),
             )
-
+        
             await session.generate_reply(instructions="Greet the user and ask how you can help.")
-
-
+        
+        
         if __name__ == "__main__":
             agents.cli.run_app(server)
         ```
@@ -136,12 +149,12 @@ Keep the Deepslate API key on your server. An API key has admin access to your o
 
     <Tabs>
       <Tab title="Node.js">
-        ```bash
+        ```bash inline
         node agent.mjs dev
         ```
       </Tab>
       <Tab title="Python">
-        ```bash
+        ```bash inline
         python agent.py dev
         ```
       </Tab>
@@ -170,9 +183,11 @@ If Deepslate refuses the connection, the plugin logs the HTTP status, for exampl
   <Card title="LiveKit" icon="sliders" href="/realtime/livekit">
     Plugin options, tools and browser or mobile apps.
   </Card>
+
   <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
     Deepslate voices, your clone or ElevenLabs.
   </Card>
+
   <Card title="Turn Taking" icon="comments" href="/platform/turn-taking">
     Decide when Opal answers and how easily it is interrupted.
   </Card>

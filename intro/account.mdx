@@ -1,8 +1,32 @@
 ---
 title: "Account and API Keys"
 description: "Manage sign-in, organization settings, team roles and API keys."
-type: how-to
-keywords: ["account", "sign in", "login", "organization", "members", "invite", "roles", "ADMIN", "VIEWER", "API key", "API token", "vendor id", "organization id", "preview model", "experiments", "Konto", "Organisation", "Mitglieder", "Rollen", "API-Schlüssel", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "account"
+  - "sign in"
+  - "login"
+  - "organization"
+  - "members"
+  - "invite"
+  - "roles"
+  - "ADMIN"
+  - "VIEWER"
+  - "API key"
+  - "API token"
+  - "vendor id"
+  - "organization id"
+  - "preview model"
+  - "experiments"
+  - "Konto"
+  - "Organisation"
+  - "Mitglieder"
+  - "Rollen"
+  - "API-Schlüssel"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import InviteEmailNotReceived from "/snippets/troubleshooting/invite-email-not-received.mdx";
@@ -39,15 +63,19 @@ In the sidebar, click **Organization** and open the **General** tab. Each sectio
   <Accordion title="Company Details" icon="building">
     Company name, industry, address, country and the tax id that country requires, such as a VAT ID.
   </Accordion>
+
   <Accordion title="Billing Details" icon="file-invoice">
     Name, email and address for invoices, and the invoice language. Switch on **Billing details same as company** to reuse the company details.
   </Accordion>
+
   <Accordion title="Data Retention" icon="database">
     Whether sessions keep their chat history and audio recording after they end. These settings apply to Realtime API sessions only. Zero data retention is an enterprise feature; see [data retention](/intro/data-retention).
   </Accordion>
+
   <Accordion title="Experiments" icon="flask">
     Turns on the preview speech model `{{previewSpeechModel}}` for the organization. See [Enable the preview speech model](#enable-the-preview-speech-model).
   </Accordion>
+
   <Accordion title="Contact Person" icon="address-card">
     Name, email address and phone number of your organization's contact person.
   </Accordion>
@@ -61,6 +89,7 @@ An organization has two roles. Every member you invite becomes ADMIN; to restric
   <Accordion title="ADMIN" icon="user-shield">
     Full access to the organization: voice agents, generation strategies (dashboard: **Model**), voices, telephony, members, billing, API keys and the Realtime API.
   </Accordion>
+
   <Accordion title="VIEWER" icon="eye">
     Sees voice agents, sessions, generation strategies, voices, telephony settings, members, billing, invoices and the list of API keys. A VIEWER cannot:
 
@@ -87,7 +116,7 @@ An organization has two roles. Every member you invite becomes ADMIN; to restric
 An API key authenticates the REST API and the Realtime API. Every API key has admin access to the organization; API keys have no scopes.
 
 <Warning>
-Keep API keys on your server. Anyone with an API key can change everything in the organization.
+  Keep API keys on your server. Anyone with an API key can change everything in the organization.
 </Warning>
 
 <Steps>
@@ -109,7 +138,7 @@ To revoke a key, open its menu in the list and click **Revoke**. A revoked key s
 The **Experiments** section turns on `{{previewSpeechModel}}` for the whole organization. The section is on the **General** tab, which appears after company onboarding.
 
 <Warning>
-Enabling the preview model allows Deepslate to record, store and use preview session data for evaluation and training. This applies even if your organization has zero data retention.
+  Enabling the preview model allows Deepslate to record, store and use preview session data for evaluation and training. This applies even if your organization has zero data retention.
 </Warning>
 
 <Steps>

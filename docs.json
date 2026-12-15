@@ -1,11 +1,18 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "aspen",
+  "version": 2,
   "name": "Deepslate",
   "colors": {
     "primary": "#006668",
     "light": "#00999A",
     "dark": "#004D4E"
+  },
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#090C0E"
+    }
   },
   "favicon": "/favicon.svg",
   "navigation": {

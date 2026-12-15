@@ -1,8 +1,26 @@
 ---
 title: "Choose a Voice"
 description: "Pick the voice your voice agent speaks with."
-type: how-to
-keywords: ["voice", "voices", "TTS", "text-to-speech", "ElevenLabs", "voice id", "voiceId", "realtimeVoiceId", "voice_ref", "hosted TTS", "Stimme", "Stimmen", "Stimmen-ID", "Sprachausgabe", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "voice"
+  - "voices"
+  - "TTS"
+  - "text-to-speech"
+  - "ElevenLabs"
+  - "voice id"
+  - "voiceId"
+  - "realtimeVoiceId"
+  - "voice_ref"
+  - "hosted TTS"
+  - "Stimme"
+  - "Stimmen"
+  - "Stimmen-ID"
+  - "Sprachausgabe"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
@@ -25,12 +43,14 @@ Every voice has a language, shown as its **Locale** in the dashboard.
     - Platform: no extra setup.
     - Realtime API: no extra key; reference the voice by id.
   </Accordion>
+
   <Accordion title="Your cloned voice" icon="microphone">
     A voice cloned from your own recording, hosted by Deepslate like a Deepslate voice. It speaks English and German.
 
     - Platform: clone it under **Voices**, then pick it like any other voice. See [Clone a Voice](/platform/voice-cloning).
     - Realtime API: reference a clone of your organization by id, or send the recording inline with the session.
   </Accordion>
+
   <Accordion title="ElevenLabs voices" icon="cloud">
     Voices from ElevenLabs, which cover more languages than English and German.
 
@@ -44,18 +64,18 @@ Every voice has a language, shown as its **Locale** in the dashboard.
 The dashboard lists the voices your organization can use under **Voices**, with a preview for each. The list changes over time, so look voice ids up there instead of copying them from examples.
 
 <Visibility for="humans">
-In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
+  In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
 </Visibility>
 
 <Visibility for="agents">
-Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` ([List voices](/api-reference/voices/list)). Each item has two ids:
+  Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` ([List voices](/api-reference/voices/list)). Each item has two ids:
 
-```text
-id                the voice on the platform, used in a generation strategy
-realtimeVoiceId   the voice on the Realtime API
-```
+  ```text
+  id                the voice on the platform, used in a generation strategy
+  realtimeVoiceId   the voice on the Realtime API
+  ```
 
-`search` matches a voice id or part of a name. `ownership=CUSTOM` returns only your organization's clones.
+  `search` matches a voice id or part of a name. `ownership=CUSTOM` returns only your organization's clones.
 </Visibility>
 
 ## Choose a voice on the platform
@@ -63,31 +83,31 @@ realtimeVoiceId   the voice on the Realtime API
 Every voice agent that uses the generation strategy speaks with the new voice from its next call.
 
 <Visibility for="humans">
-<Steps>
-  <Step title="Open the generation strategy">
-    In the sidebar, click **Bots**. Open the **Models** tab and select the generation strategy your voice agent uses.
-  </Step>
-  <Step title="Pick the voice and save">
-    In **Voice**, search for the voice, listen to its preview, select it and save.
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Open the generation strategy">
+      In the sidebar, click **Bots**. Open the **Models** tab and select the generation strategy your voice agent uses.
+    </Step>
+    <Step title="Pick the voice and save">
+      In **Voice**, search for the voice, listen to its preview, select it and save.
+    </Step>
+  </Steps>
 </Visibility>
 
 <Visibility for="agents">
-<Steps>
-  <Step title="Read the generation strategy">
-    Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`.
-  </Step>
-  <Step title="Write the whole strategy back">
-    Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back with `PUT` on the same path.
+  <Steps>
+    <Step title="Read the generation strategy">
+      Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`.
+    </Step>
+    <Step title="Write the whole strategy back">
+      Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back with `PUT` on the same path.
 
-    ```json
-    {
-      "voice": { "voiceId": "YOUR_VOICE_ID" }
-    }
-    ```
-  </Step>
-</Steps>
+      ```json
+      {
+        "voice": { "voiceId": "YOUR_VOICE_ID" }
+      }
+      ```
+    </Step>
+  </Steps>
 </Visibility>
 
 ## Choose a voice on the Realtime API
@@ -110,6 +130,7 @@ Set the voice in `tts_configuration` when you initialize the session. Without `t
 
     To clone a voice for a single session instead, see [Clone a Voice](/platform/voice-cloning#clone-a-voice-inline-on-the-realtime-api).
   </Accordion>
+
   <Accordion title="ElevenLabs voice" icon="cloud">
     Send your ElevenLabs API key and an ElevenLabs voice id. The key's ElevenLabs account must have access to that voice. The EU location of ElevenLabs requires ElevenLabs enterprise access.
 
@@ -135,7 +156,7 @@ Speech audio arrives in the format you set in `output_audio_line`. Deepslate voi
 ## Check the result
 
 <Visibility for="humans">
-Place a test call to the voice agent and open it under **Sessions**. The **Details** tab names the voice the call used.
+  Place a test call to the voice agent and open it under **Sessions**. The **Details** tab names the voice the call used.
 </Visibility>
 
 On the Realtime API, ask a question once the session is ready. The reply arrives as `ModelAudioChunk` messages in the chosen voice.

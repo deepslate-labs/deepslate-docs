@@ -1,8 +1,19 @@
 ---
 title: "Turn Taking"
 description: "Stop your voice agent from interrupting callers or reacting to noise."
-type: how-to
-keywords: ["VAD", "voice activity detection", "turn taking", "barge-in", "interruption", "stop_duration", "confidence_threshold", "Sprachaktivitätserkennung", "Stille bis Sprachende", "ins Wort fallen", "Hintergrundgeräusche"]
+type: "how-to"
+keywords:
+  - "VAD"
+  - "voice activity detection"
+  - "turn taking"
+  - "barge-in"
+  - "interruption"
+  - "stop_duration"
+  - "confidence_threshold"
+  - "Sprachaktivitätserkennung"
+  - "Stille bis Sprachende"
+  - "ins Wort fallen"
+  - "Hintergrundgeräusche"
 ---
 
 import AgentInterruptsCaller from "/snippets/troubleshooting/agent-interrupts-caller.mdx";
@@ -27,6 +38,7 @@ Change one setting at a time and test after each change. The dashboard and the R
     - REST: `parameters.vad.confidenceThreshold`. Realtime API: `confidence_threshold`.
     - Raise it if noise counts as speech. Lower it if quiet callers are missed.
   </Accordion>
+
   <Accordion title="Minimum Volume" icon="volume-low">
     The volume below which sound never counts as speech, from 0.0 to 1.0.
 
@@ -34,6 +46,7 @@ Change one setting at a time and test after each change. The dashboard and the R
     - REST: `parameters.vad.minVolume`. Realtime API: `min_volume`.
     - Raise it if quiet background sound counts as speech.
   </Accordion>
+
   <Accordion title="Speech Start Duration (s)" icon="hourglass-start">
     How long speech must last before it counts as speech. On `{{defaultSpeechModel}}`, the agent stops talking as soon as speech counts, so this also sets how easily the agent is interrupted.
 
@@ -41,6 +54,7 @@ Change one setting at a time and test after each change. The dashboard and the R
     - REST: `parameters.vad.startDuration`. Realtime API: `start_duration`.
     - Raise it if short sounds start a turn or cut the agent off.
   </Accordion>
+
   <Accordion title="Silence Until Speech End (s)" icon="hourglass-end">
     How long the caller must be silent before the turn ends and the agent answers.
 
@@ -48,6 +62,7 @@ Change one setting at a time and test after each change. The dashboard and the R
     - REST: `parameters.vad.stopDuration`. Realtime API: `stop_duration`.
     - Raise it if the agent answers while the caller pauses. Lower it if the agent waits too long.
   </Accordion>
+
   <Accordion title="Pre-speech Buffer Duration (s)" icon="backward">
     How much audio from before the start of speech the agent still hears.
 
@@ -61,25 +76,25 @@ Change one setting at a time and test after each change. The dashboard and the R
 Every voice agent that uses the generation strategy gets the new values from its next call.
 
 <Visibility for="humans">
-<Steps>
-  <Step title="Open the generation strategy">
-    In the sidebar, click **Bots**, open the **Models** tab and select the generation strategy your voice agent uses.
-  </Step>
-  <Step title="Change one setting and save">
-    Expand **Advanced Settings**, change one value in **Voice Activity Detection** and save. If the generation strategy uses `{{previewSpeechModel}}`, the speech model ignores these values.
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Open the generation strategy">
+      In the sidebar, click **Bots**, open the **Models** tab and select the generation strategy your voice agent uses.
+    </Step>
+    <Step title="Change one setting and save">
+      Expand **Advanced Settings**, change one value in **Voice Activity Detection** and save. If the generation strategy uses `{{previewSpeechModel}}`, the speech model ignores these values.
+    </Step>
+  </Steps>
 </Visibility>
 
 <Visibility for="agents">
-<Steps>
-  <Step title="Read the generation strategy">
-    Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`. The VAD values are in `parameters.vad`, in seconds.
-  </Step>
-  <Step title="Write the whole strategy back">
-    Change `parameters.vad` and send `name`, `type` and the complete `parameters` to `PUT` on the same path. A `parameters.vad` field you leave out is reset to its default. If `parameters.model` is `{{previewSpeechModel}}`, the speech model ignores these values.
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Read the generation strategy">
+      Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`. The VAD values are in `parameters.vad`, in seconds.
+    </Step>
+    <Step title="Write the whole strategy back">
+      Change `parameters.vad` and send `name`, `type` and the complete `parameters` to `PUT` on the same path. A `parameters.vad` field you leave out is reset to its default. If `parameters.model` is `{{previewSpeechModel}}`, the speech model ignores these values.
+    </Step>
+  </Steps>
 </Visibility>
 
 ## Change the settings on the Realtime API
@@ -115,7 +130,7 @@ Experiments have no stability guarantee and may change or be removed without not
 When the caller talks over the agent, the two speech models react differently.
 
 | Speech model | Agent reaction | Realtime API message |
-|---|---|---|
+| --- | --- | --- |
 | `{{defaultSpeechModel}}` | Stops at once | `PlaybackClearBuffer` |
 | `{{previewSpeechModel}}` | Lowers volume, then decides | `PlaybackDuck`, then `PlaybackClearBuffer` if it stops |
 
@@ -124,7 +139,7 @@ A Realtime API client lowers playback volume on `PlaybackDuck` with `ducked: tru
 ## Check the result
 
 <Visibility for="humans">
-Place a call to the agent and open it under **Sessions**. Hover over a bar in the timeline's **User** row to see its **Phase**: **Speech Starting**, **Speaking** or **Speech Ending**. The **Details** tab lists the session's values under **Voice activity detection (VAD)**.
+  Place a call to the agent and open it under **Sessions**. Hover over a bar in the timeline's **User** row to see its **Phase**: **Speech Starting**, **Speaking** or **Speech Ending**. The **Details** tab lists the session's values under **Voice activity detection (VAD)**.
 </Visibility>
 
 On the Realtime API, read `VadStateEvent`, sent on every state change. On `{{defaultSpeechModel}}`, `SPEECH_STARTING` becomes `SPEECH` after `start_duration`, and `SPEECH_ENDING` becomes `SILENCE` after `stop_duration`.
@@ -133,5 +148,6 @@ On the Realtime API, read `VadStateEvent`, sent on every state change. On `{{def
 
 <AccordionGroup>
   <AgentInterruptsCaller />
+
   <AgentReactsToNoise />
 </AccordionGroup>

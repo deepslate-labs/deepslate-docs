@@ -1,8 +1,23 @@
 ---
 title: "Tools"
 description: "Let your voice agent look up and change data during a call."
-type: how-to
-keywords: ["tools", "tool webhook", "tool_webhook", "function calling", "MCP", "Model Context Protocol", "LLM Extensions", "webhook", "Funktionsaufruf", "Werkzeuge", "Schnittstelle", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "how-to"
+keywords:
+  - "tools"
+  - "tool webhook"
+  - "tool_webhook"
+  - "function calling"
+  - "MCP"
+  - "Model Context Protocol"
+  - "LLM Extensions"
+  - "webhook"
+  - "Funktionsaufruf"
+  - "Werkzeuge"
+  - "Schnittstelle"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import ToolWebhookHeadersMissing from "/snippets/troubleshooting/tool-webhook-headers-missing.mdx";
@@ -43,31 +58,36 @@ A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint eac
     }
     ```
   </Accordion>
+
   <Accordion title="Tool Name" icon="tag">
     The name the speech model sees if the specification has none.
 
     - REST: `name`. Required.
   </Accordion>
+
   <Accordion title="Target URL" icon="link">
     The URL the platform sends the request to.
 
     - REST: `serverUrl`. Required.
   </Accordion>
+
   <Accordion title="HTTP Method" icon="arrow-right-arrow-left">
     The method of the request, one of these:
 
-    ```text
+    ```text inline
     GET  POST  PUT  PATCH  DELETE
     ```
 
     - REST: `method`. Default: `POST`.
   </Accordion>
+
   <Accordion title="HTTP Headers" icon="key">
-    Fixed headers the platform adds to every request, for example your API token.
+    Fixed headers the platform adds to every request, for example an access token for your endpoint.
 
     - REST: `headers`, a list of `name` and `value` pairs.
     - An object such as `{"Authorization": "..."}` is accepted but not stored.
   </Accordion>
+
   <Accordion title="Sound while this tool runs" icon="music">
     A sound the caller hears while the tool runs. It starts once the voice agent has finished speaking and stops when the tool returns.
 
@@ -81,31 +101,31 @@ A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint eac
 The voice agent uses the tool from its next call.
 
 <Visibility for="humans">
-<Steps>
-  <Step title="Open the voice agent">
-    In the sidebar, click **Bots** and open the voice agent.
-  </Step>
-  <Step title="Add the tool">
-    Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
-  </Step>
-  <Step title="Fill in the fields and save">
-    Enter the fields described above and click **Save**.
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Open the voice agent">
+      In the sidebar, click **Bots** and open the voice agent.
+    </Step>
+    <Step title="Add the tool">
+      Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
+    </Step>
+    <Step title="Fill in the fields and save">
+      Enter the fields described above and click **Save**.
+    </Step>
+  </Steps>
 </Visibility>
 
 <Visibility for="agents">
-<Steps>
-  <Step title="Read the voice agent">
-    Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}`. For an outbound voice agent, use the `agents` resource instead.
-  </Step>
-  <Step title="Add the tool to extensions">
-    Append an item like the one below to `extensions`. Items without `id` are created.
-  </Step>
-  <Step title="Write the voice agent back">
-    Send the whole body to `PUT` on the same path. The list you send replaces the stored tools, so a tool you leave out is deleted.
-  </Step>
-</Steps>
+  <Steps>
+    <Step title="Read the voice agent">
+      Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}`. For an outbound voice agent, use the `agents` resource instead.
+    </Step>
+    <Step title="Add the tool to extensions">
+      Append an item like the one below to `extensions`. Items without `id` are created.
+    </Step>
+    <Step title="Write the voice agent back">
+      Send the whole body to `PUT` on the same path. The list you send replaces the stored tools, so a tool you leave out is deleted.
+    </Step>
+  </Steps>
 </Visibility>
 
 This `extensions` item adds a webhook tool. Send `headers` with every update: an update without them deletes the stored headers.
@@ -153,7 +173,7 @@ The platform does not sign requests. Check a secret header instead, such as the 
 The response body becomes the tool result as text, and the speech model answers from it. Plain text or JSON both work.
 
 | Your endpoint | Tool result |
-|---|---|
+| --- | --- |
 | Status below 400 | Response body |
 | Status 4xx or 5xx | `Error executing tool book_appointment` |
 | No connection | `Error executing tool book_appointment` |
@@ -179,12 +199,15 @@ An MCP tool (type `mcp`) gives the voice agent every tool of your MCP server. Ad
   <Accordion title="Transport and URL" icon="tower-broadcast">
     The platform speaks Streamable HTTP only, over HTTP or HTTPS. If **Target URL** has no path, the platform uses `/mcp`.
   </Accordion>
+
   <Accordion title="Authentication" icon="key">
     Fixed **HTTP Headers** (`headers`) go with every request. OAuth is not supported.
   </Accordion>
+
   <Accordion title="Tool names" icon="list">
     At call start, the platform lists the server's tools once and registers all of them under their own names and descriptions. **Display Name** (`name`) only labels the entry in the dashboard.
   </Accordion>
+
   <Accordion title="Failures" icon="triangle-exclamation">
     If the server cannot be reached at call start, the call runs without its tools. If a tool fails, the speech model receives an error result and the call continues.
   </Accordion>
@@ -209,7 +232,7 @@ ToolCallResponse               client to server: the result for that call
 ## Check the result
 
 <Visibility for="humans">
-Place a call and give the voice agent a reason to use the tool. Open the call under **Sessions**: the **Chat history** tab shows each tool call with its result.
+  Place a call and give the voice agent a reason to use the tool. Open the call under **Sessions**: the **Chat history** tab shows each tool call with its result.
 </Visibility>
 
 Your endpoint receives the request with the `sessionId` of the call.

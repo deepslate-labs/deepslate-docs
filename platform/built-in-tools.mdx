@@ -1,8 +1,26 @@
 ---
 title: "Built-in Tools"
 description: "Built-in tools that end, transfer and inform platform calls."
-type: reference
-keywords: ["hangup_sip", "redirect_sip", "number_availability", "datetime", "stt_query", "think", "hang up", "transfer", "call forwarding", "LLM Extensions", "auflegen", "weiterleiten", "Anrufweiterleitung", "Rufnummer unterdrückt", "Voicebot", "Telefonbot", "KI-Telefonassistent", "bot"]
+type: "reference"
+keywords:
+  - "hangup_sip"
+  - "redirect_sip"
+  - "number_availability"
+  - "datetime"
+  - "stt_query"
+  - "think"
+  - "hang up"
+  - "transfer"
+  - "call forwarding"
+  - "LLM Extensions"
+  - "auflegen"
+  - "weiterleiten"
+  - "Anrufweiterleitung"
+  - "Rufnummer unterdrückt"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
 
 import BuiltInToolNeverTriggers from "/snippets/troubleshooting/built-in-tool-never-triggers.mdx";
@@ -28,17 +46,18 @@ The **Tool Description** (`description`) tells the speech model when to use the 
     Ends the call for the caller once the voice agent has finished speaking.
 
     | Field | Dashboard | Rule |
-    |---|---|---|
+    | --- | --- | --- |
     | `name` | **Tool Name** | Required |
     | `description` | **Tool Description** | Required in practice |
 
     - Without a description, the tool is not loaded and the call runs without it.
   </Accordion>
+
   <Accordion title="redirect_sip: transfer" icon="share">
     Connects the caller to a fixed phone number or SIP address.
 
     | Field | Dashboard | Rule |
-    |---|---|---|
+    | --- | --- | --- |
     | `name` | **Tool Name** | Required |
     | `description` | **Tool Description** | Required in practice |
     | `sipTarget` | **SIP Target Address** | Required |
@@ -55,11 +74,12 @@ The **Tool Description** (`description`) tells the speech model when to use the 
     - While the target rings, the caller hears the voice agent or the hold sound.
     - The tool works only on calls through a SIP number.
   </Accordion>
+
   <Accordion title="number_availability: check the caller number" icon="id-card">
     Tells the voice agent whether the caller's number is visible, for example before it offers a callback.
 
     | Field | Dashboard | Rule |
-    |---|---|---|
+    | --- | --- | --- |
     | `name` | **Tool Name** | Required |
     | `description` | **Tool Description** | Required in practice |
 
@@ -72,11 +92,12 @@ The **Tool Description** (`description`) tells the speech model when to use the 
     anonymous   empty number, only zeros, or anonymous, private, unknown, restricted, blocked in any case
     ```
   </Accordion>
+
   <Accordion title="datetime: current date and time" icon="clock">
     Gives the voice agent the current date and time during the call.
 
     | Field | Dashboard | Rule |
-    |---|---|---|
+    | --- | --- | --- |
     | `name` | **Tool Name** | Required |
     | `description` | **Tool Description** | Optional |
     | `timezone` | **Timezone** | Default `Europe/Berlin` |
@@ -84,29 +105,31 @@ The **Tool Description** (`description`) tells the speech model when to use the 
     - The time zone takes an IANA name such as `America/New_York`.
     - The result is ISO 8601 with the UTC offset. The number of fraction digits varies:
 
-    ```text
+    ```text inline
     2026-11-03T14:42:17.512+01:00
     ```
   </Accordion>
+
   <Accordion title="stt_query: read the last caller message" icon="flask">
     Experimental: may change or be removed without notice.
 
     Lets the voice agent read a speech-to-text transcript of the caller's last message, for example to check a spelled name.
 
     | Field | Rule |
-    |---|---|
+    | --- | --- |
     | `name` | Optional |
     | `description` | Optional |
 
     - An empty field uses the built-in default.
   </Accordion>
+
   <Accordion title="think: reason before answering" icon="brain">
     Experimental: may change or be removed without notice.
 
     Lets the voice agent run a hidden reasoning step before it answers. The caller does not hear it.
 
     | Field | Rule |
-    |---|---|
+    | --- | --- |
     | `name` | Optional |
     | `description` | Optional |
 

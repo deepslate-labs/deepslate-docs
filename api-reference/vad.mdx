@@ -1,8 +1,20 @@
 ---
 title: "VAD API Protocol"
 description: "Stream audio and receive speech start and stop events."
-type: reference
-keywords: ["VAD", "voice activity detection", "speech detection", "VAD API", "vad.proto", "VadStateEvent", "VadAnalysisFrame", "websocket", "protobuf", "Sprachaktivitätserkennung", "Voicebot", "bot"]
+type: "reference"
+keywords:
+  - "VAD"
+  - "voice activity detection"
+  - "speech detection"
+  - "VAD API"
+  - "vad.proto"
+  - "VadStateEvent"
+  - "VadAnalysisFrame"
+  - "websocket"
+  - "protobuf"
+  - "Sprachaktivitätserkennung"
+  - "Voicebot"
+  - "bot"
 ---
 
 The VAD API detects speech in an audio stream and reports when it starts and stops. It runs no speech model, no voice and no transcription, so you can drive your own pipeline from its events.
@@ -34,7 +46,7 @@ sequenceDiagram
 Your client wraps every message in `ServiceBoundMessage`, whose `oneof payload` holds one of these fields. Numbers 4 to 10 are reserved.
 
 | No. | Field | Message |
-|---|---|---|
+| --- | --- | --- |
 | 1 | `initialize_session_request` | [InitializeSessionRequest](#initializesessionrequest) |
 | 2 | `reconfigure_session_request` | [ReconfigureSessionRequest](#reconfiguresessionrequest) |
 | 3 | `user_input` | [UserInput](#userinput) |
@@ -44,7 +56,7 @@ Your client wraps every message in `ServiceBoundMessage`, whose `oneof payload` 
 The first message of every session. Field numbers 4, 5 and 6 are reserved.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `input_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Audio format you send |
 | `output_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Not used by the VAD API |
 | `vad_configuration` | [VadConfiguration](#vadconfiguration) | Detector settings |
@@ -70,7 +82,7 @@ The first message of every session. Field numbers 4, 5 and 6 are reserved.
 Changes the input audio format of a running session. The switch can cause glitches or dropped audio. Field number 2 is reserved.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `input_audio_line` | optional [AudioLineConfiguration](#audiolineconfiguration) | New input format |
 
 ### UserInput
@@ -78,11 +90,11 @@ Changes the input audio format of a running session. The switch can cause glitch
 Carries audio in the `input_audio_line` format. Field numbers 2 and 4 are reserved, so the VAD API takes no text and no trigger mode.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `packet_id` | uint64 | Your id, echoed in events |
 | `audio_data` | [AudioData](#audiodata) | `oneof input`; audio |
 
-```json
+```json inline
 { "userInput": { "packetId": 42, "audioData": { "data": "<pcm-bytes>" } } }
 ```
 
@@ -91,7 +103,7 @@ Carries audio in the `input_audio_line` format. Field numbers 2 and 4 are reserv
 The server wraps every message in `ClientBoundMessage`, whose `oneof payload` holds one of these fields. The other numbers up to 13 are reserved.
 
 | No. | Field | Message |
-|---|---|---|
+| --- | --- | --- |
 | 8 | `error` | [SessionErrorNotification](#sessionerrornotification) |
 | 11 | `session_ready` | [SessionReady](#sessionready) |
 | 12 | `vad_analysis_frame` | [VadAnalysisFrame](#vadanalysisframe) |
@@ -106,13 +118,13 @@ Sent once the session accepts audio. Wait for it before you send `UserInput`. `S
 The detector changed state. Sent on every transition, with or without `enable_vad_frame_telemetry`.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `session_time` | [Duration](#duration) | Time since input started |
 | `from_state` | [VadState](#vadstate) | State before |
 | `to_state` | [VadState](#vadstate) | State after |
 | `packet_id` | uint64 | Packet being processed |
 
-```json
+```json inline
 { "vadStateEvent": { "sessionTime": { "seconds": 2, "nanos": 340000000 }, "fromState": "SILENCE", "toState": "SPEECH_STARTING", "packetId": 42 } }
 ```
 
@@ -121,7 +133,7 @@ The detector changed state. Sent on every transition, with or without `enable_va
 One detector frame, sent only with `enable_vad_frame_telemetry`. A frame covers 32 ms, about 31 frames per second. The message is experimental and can change without notice.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `frame_index` | uint64 | Increasing frame number |
 | `session_time` | [Duration](#duration) | Wall-clock time at frame end |
 | `confidence` | float | Speech confidence, 0.0 to 1.0 |
@@ -134,7 +146,7 @@ One detector frame, sent only with `enable_vad_frame_telemetry`. A frame covers 
 Sent right before the server closes the WebSocket. Error handling is in [Errors](/intro/errors#errors-inside-a-session).
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `category` | [SessionErrorCategory](#sessionerrorcategory) | Broad category |
 | `message` | string | Human-readable text |
 | `trace_id` | optional string | Trace id, when set |
@@ -148,7 +160,7 @@ These messages and enums appear inside the messages above.
 Format of raw PCM audio. All input is resampled to 16 kHz mono before detection.
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `sample_rate` | uint32 | Hz, above 0 |
 | `channel_count` | uint32 | Channels, interleaved |
 | `sample_format` | [SampleFormat](#sampleformat) | Sample format |
@@ -156,7 +168,7 @@ Format of raw PCM audio. All input is resampled to 16 kHz mono before detection.
 ### SampleFormat
 
 | Value | No. | Description |
-|---|---|---|
+| --- | --- | --- |
 | `UNSIGNED_8_BIT` | 0 | 8-bit unsigned integer |
 | `SIGNED_16_BIT` | 1 | 16-bit signed integer |
 | `SIGNED_32_BIT` | 2 | 32-bit signed integer |
@@ -166,13 +178,13 @@ Format of raw PCM audio. All input is resampled to 16 kHz mono before detection.
 ### AudioData
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `data` | bytes | PCM in the line's format |
 
 ### Duration
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `seconds` | uint64 | Whole seconds |
 | `nanos` | uint32 | Nanoseconds on top |
 
@@ -181,7 +193,7 @@ Format of raw PCM audio. All input is resampled to 16 kHz mono before detection.
 Settings of the detector. Starting values are in [Turn Taking](/platform/turn-taking).
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `confidence_threshold` | float | Min speech confidence, 0.0 to 1.0 |
 | `min_volume` | float | Min volume, 0.0 to 1.0 |
 | `start_duration` | [Duration](#duration) | Speech before `SPEECH` |
@@ -204,7 +216,7 @@ stateDiagram-v2
 ```
 
 | Value | No. | Description |
-|---|---|---|
+| --- | --- | --- |
 | `SILENCE` | 0 | No speech |
 | `SPEECH_STARTING` | 1 | Speech, `start_duration` not reached |
 | `SPEECH` | 2 | Speech confirmed |
@@ -215,7 +227,7 @@ stateDiagram-v2
 `ERROR_INFERENCE` and `ERROR_TTS` exist in the enum but do not apply to the VAD API.
 
 | Value | No. | Description |
-|---|---|---|
+| --- | --- | --- |
 | `ERROR_UNKNOWN` | 0 | Unclassified |
 | `ERROR_SESSION` | 1 | Session lifecycle |
 | `ERROR_CONFIGURATION` | 2 | Invalid configuration |

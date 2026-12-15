@@ -1,16 +1,16 @@
 <Accordion title="The agent interrupts the caller" icon="comment-slash">
-On `{{defaultSpeechModel}}`, a short pause mid-sentence ends the caller's turn, so the agent starts to answer.
+  On `{{defaultSpeechModel}}`, a short pause mid-sentence ends the caller's turn, so the agent starts to answer.
 
-1. Raise the silence that ends a turn in small steps, starting from {{vadStopDurationDefaultSeconds}} seconds.
-2. Test after each step. A longer value delays every answer.
+  1. Raise the silence that ends a turn in small steps, starting from {{vadStopDurationDefaultSeconds}} seconds.
+  2. Test after each step. A longer value delays every answer.
 
-| Where | Setting |
-|---|---|
-| Dashboard, generation strategy, **Advanced Settings** | **Silence Until Speech End (s)** |
-| REST API | `parameters.vad.stopDuration` |
-| Realtime API | `VadConfiguration.stop_duration` |
+  | Where | Setting |
+  | --- | --- |
+  | Dashboard, generation strategy, **Advanced Settings** | **Silence Until Speech End (s)** |
+  | REST API | `parameters.vad.stopDuration` |
+  | Realtime API | `VadConfiguration.stop_duration` |
 
-On `{{previewSpeechModel}}` this setting has no effect by default.
+  On `{{previewSpeechModel}}` this setting has no effect by default.
 
-To check, place a test call and pause mid-sentence. The agent waits until you finish, and the session's details tab shows the new value under **Speech ends after**.
+  To check, place a test call and pause mid-sentence. The agent waits until you finish, and the session's details tab shows the new value under **Speech ends after**.
 </Accordion>
