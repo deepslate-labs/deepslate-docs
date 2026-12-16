@@ -83,7 +83,7 @@ keywords: ["terms readers search for, including German terms customers use"]
 - Every H2 section must make sense alone: name the feature in the heading or first sentence. Replace "it", "this", "the above" with the named thing.
 - Keep a constraint in the same paragraph as the thing it constrains. Use the same value for the same fact everywhere.
 - State versions, defaults, limits and units as exact values.
-- Page titles: title case and as short as possible, four words at most ("Place Calls", "Built-in Tools", "LiveKit Quickstart"). No colons and no lists in a title.
+- Page titles: title case and as short as possible, four words at most ("Place Calls", "Built-in Tools", "LiveKit Quickstart"). No colons and no lists in a title. A title never repeats its sidebar group name, which shows as the eyebrow above it ("Custom Tools" in the Tools group, not "Tools").
 - Headings inside a page: sentence case, start at H2, name what the section covers. Not "Overview", "Introduction", "Summary", "What you'll learn".
 - Do not restate the title, announce what the page covers, or close with a summary.
 - No filler ("simply", "just", "in order to", "please note"), no evaluative words ("powerful", "seamless", "easy", "robust"), no hedging.
@@ -117,6 +117,11 @@ The owner approved this design on 2026-12-15. New pages follow it; do not change
 - Cards get a subtitle only when the title does not explain itself. Self-explaining links (SDK packages, reference, trust) are borderless rows with an icon on the left (`ds-link-grid`, `ds-link`).
 - Footer: link columns and social icons from `docs.json`. No duplicate destinations.
 - Dithering is a brand element. Any dithered graphic follows the shared parameters in the dither spec kept with the design sources; ask before adding one.
+- Styling lives in `style.css`, in numbered blocks. Colours come from the `--ds-*` tokens in block 1 (a teal-tinted neutral ladder per mode); never hard-code a grey. Teal marks state only: active nav and TOC item, tab indicator, focus ring, link hover, eyebrow.
+- Look: light page #FAFBFB with white boxes, dark page #090C0E with slightly lighter boxes. Boxes are 1px hairlines with no shadow (#D5DCDC light, white 9 percent dark); radii 4, 6 and 8 px. Small labels (eyebrow, sidebar groups, TOC title, tabs, table headers, API section heads, footer headers, pagination) are uppercase Paper Mono at 11 to 12 px, weight `--ds-label-weight` (600), with 0.08em tracking. Every h2 carries a hairline to the column edge; the TOC numbers top-level entries. Body text is 16 px on 26 px.
+- Grid: article, pagination and footer share one left edge (39.5rem column from 1024 px). From 1324 px, where the TOC appears, the footer runs on to the TOC edge with the logo in its own column; endpoint pages with a code panel keep the footer in the content column. A footer narrower than 768 px shows its link columns 2 by 2. Below 1024 px header and content share a 32 px inset, below 752 px (phones) a 16 px inset. On phones the description sits under the title and "Copy page" below it; the menu shows the four tabs as one framed 2 by 2 switcher.
+- Components: one primary button recipe (light #006668 with white text, dark #3FC4BF with #04201F text; the dark logo uses the same teal). `<Note>` is neutral with a teal icon and title; only Warning and Danger carry colour. Code blocks with a title sit in a sunken tray; untitled code and Mermaid diagrams are a single framed card with the copy or zoom controls floating top right (4 px inset on one-line blocks). Code lines wider than the card fade out at the right edge until scrolled to the end. Inline code chips never break inside short identifiers. API field badges, example values and playground chips share one mono chip with a hairline. Search, playground and drawer share one blurred backdrop.
+- Interaction: one 150 ms colour transition; hovers step the border and surface, never move or lift a box; tabs show a 2 px teal underline at half strength on hover. Keyboard focus is a two-layer teal ring. Motion (press scale, arrow nudges) runs only under `prefers-reduced-motion: no-preference`. Keep text at WCAG AA in both modes.
 
 ## Mintlify
 

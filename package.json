@@ -11,7 +11,7 @@
     "lint:prose": "vale intro platform realtime api-reference snippets"
   },
   "devDependencies": {
-    "mint": "^4.3.166"
+    "mint": "^4.3.171"
   },
   "packageManager": "pnpm@12.9.0"
 }

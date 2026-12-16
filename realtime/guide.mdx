@@ -1,5 +1,5 @@
 ---
-title: "Realtime API"
+title: "Protocol Guide"
 description: "Stream audio to the speech model and play its replies."
 type: "how-to"
 keywords:
@@ -151,7 +151,7 @@ ToolCallRequest                server to client: the speech model calls a tool, 
 ToolCallResponse               client to server: the result, with the same call id
 ```
 
-Answer every `ToolCallRequest`, also when the tool fails. The service waits for your answer without a deadline, and the idle timeout pauses while a call is open. An answer with an unknown call id ends the session. Tools on the platform are covered in [Tools](/platform/tools).
+Answer every `ToolCallRequest`, also when the tool fails. The service waits for your answer without a deadline, and the idle timeout pauses while a call is open. An answer with an unknown call id ends the session. Tools on the platform are covered in [Custom Tools](/platform/tools).
 
 ## Keep the session alive and end it
 

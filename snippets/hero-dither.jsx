@@ -11,6 +11,8 @@ export const HeroDither = () => {
     const ORIGIN_X = COLS / 2 / ROWS;
     const ORIGIN_Y = -0.08;
     const FRAME_MS = 1000 / 30;
+    const PAINT_BUDGET_MS = 10;
+    const BUDGET_SAMPLE_PAINTS = 10;
     const LOGO_SCALE = 0.14;
     const LOGO_CENTER = [428.7, 429.1];
     const PLATE_BASE = 0.72;
@@ -71,50 +73,52 @@ export const HeroDither = () => {
     const reach = new Float32Array(cells);
     const threshold = new Float32Array(cells);
 
-    const coverageOf = (paths) => {
-      const layer = document.createElement("canvas");
-      layer.width = COLS;
-      layer.height = ROWS;
-      const layerContext = layer.getContext("2d");
-      layerContext.setTransform(LOGO_SCALE, 0, 0, LOGO_SCALE, COLS / 2 - LOGO_CENTER[0] * LOGO_SCALE, ROWS / 2 - LOGO_CENTER[1] * LOGO_SCALE);
-      for (const { d, shade } of paths) {
-        layerContext.fillStyle = `rgba(0, 0, 0, ${shade})`;
-        layerContext.fill(new Path2D(d));
-      }
-      return layerContext.getImageData(0, 0, COLS, ROWS).data;
-    };
-    const plateCoverage = coverageOf(PLATES);
+    const prepare = () => {
+      const coverageOf = (paths) => {
+        const layer = document.createElement("canvas");
+        layer.width = COLS;
+        layer.height = ROWS;
+        const layerContext = layer.getContext("2d");
+        layerContext.setTransform(LOGO_SCALE, 0, 0, LOGO_SCALE, COLS / 2 - LOGO_CENTER[0] * LOGO_SCALE, ROWS / 2 - LOGO_CENTER[1] * LOGO_SCALE);
+        for (const { d, shade } of paths) {
+          layerContext.fillStyle = `rgba(0, 0, 0, ${shade})`;
+          layerContext.fill(new Path2D(d));
+        }
+        return layerContext.getImageData(0, 0, COLS, ROWS).data;
+      };
+      const plateCoverage = coverageOf(PLATES);
 
-    for (let y = 0; y < ROWS; y++) {
-      const cellY = ROWS - 1 - y;
-      for (let x = 0; x < COLS; x++) {
-        const i = y * COLS + x;
-        const dx = (x + 0.5) / ROWS - ORIGIN_X;
-        const dy = (cellY + 0.5) / ROWS - ORIGIN_Y;
-        const edge = Math.hypot((x + 0.5 - COLS / 2) / (COLS / 2), (y + 0.5 - ROWS / 2) / (ROWS / 2));
-        plate[i] = plateCoverage[i * 4 + 3] / 255;
-        halo[i] = HALO_GAIN * (1 - smoothstep(0.55, 1, edge));
-        shineAxis[i] = (x - 0.6 * y) / (COLS + 0.6 * ROWS) + 0.6 * ROWS / (COLS + 0.6 * ROWS);
-        angle[i] = Math.atan2(dy, dx);
-        radius[i] = Math.hypot(dx, dy);
-        reach[i] = Math.exp(-radius[i] * radius[i]);
-        threshold[i] = bayer8(x, cellY);
-      }
-    }
-
-    const touchesPlate = (x, y) => {
-      for (let ny = Math.max(0, y - 1); ny <= Math.min(ROWS - 1, y + 1); ny++) {
-        for (let nx = Math.max(0, x - 1); nx <= Math.min(COLS - 1, x + 1); nx++) {
-          if (plate[ny * COLS + nx] > 0) return true;
+      for (let y = 0; y < ROWS; y++) {
+        const cellY = ROWS - 1 - y;
+        for (let x = 0; x < COLS; x++) {
+          const i = y * COLS + x;
+          const dx = (x + 0.5) / ROWS - ORIGIN_X;
+          const dy = (cellY + 0.5) / ROWS - ORIGIN_Y;
+          const edge = Math.hypot((x + 0.5 - COLS / 2) / (COLS / 2), (y + 0.5 - ROWS / 2) / (ROWS / 2));
+          plate[i] = plateCoverage[i * 4 + 3] / 255;
+          halo[i] = HALO_GAIN * (1 - smoothstep(0.55, 1, edge));
+          shineAxis[i] = (x - 0.6 * y) / (COLS + 0.6 * ROWS) + 0.6 * ROWS / (COLS + 0.6 * ROWS);
+          angle[i] = Math.atan2(dy, dx);
+          radius[i] = Math.hypot(dx, dy);
+          reach[i] = Math.exp(-radius[i] * radius[i]);
+          threshold[i] = bayer8(x, cellY);
         }
       }
-      return false;
-    };
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        if (touchesPlate(x, y)) halo[y * COLS + x] = 0;
+
+      const touchesPlate = (x, y) => {
+        for (let ny = Math.max(0, y - 1); ny <= Math.min(ROWS - 1, y + 1); ny++) {
+          for (let nx = Math.max(0, x - 1); nx <= Math.min(COLS - 1, x + 1); nx++) {
+            if (plate[ny * COLS + nx] > 0) return true;
+          }
+        }
+        return false;
+      };
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (touchesPlate(x, y)) halo[y * COLS + x] = 0;
+        }
       }
-    }
+    };
 
     const image = context.createImageData(COLS, ROWS);
     let palette = [];
@@ -174,27 +178,53 @@ export const HeroDither = () => {
     };
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let time = 0, lastFrameAt = 0, lastPaintAt = 0, frame = 0, onScreen = false;
+    const paintDurations = [];
+    let time = 0, lastFrameAt = 0, lastPaintAt = 0, frame = 0;
+    let onScreen = false, prepared = false, overBudget = false;
+
+    const paintAndMeasure = () => {
+      const start = performance.now();
+      paint(time);
+      if (paintDurations.length === BUDGET_SAMPLE_PAINTS) return;
+      paintDurations.push(performance.now() - start);
+      if (paintDurations.length < BUDGET_SAMPLE_PAINTS) return;
+      const median = [...paintDurations].sort((a, b) => a - b)[BUDGET_SAMPLE_PAINTS / 2];
+      overBudget = median > PAINT_BUDGET_MS;
+    };
 
     const tick = (now) => {
-      frame = requestAnimationFrame(tick);
       if (lastFrameAt) time += Math.min(now - lastFrameAt, 80) / 1000;
       lastFrameAt = now;
-      if (now - lastPaintAt < FRAME_MS) return;
-      lastPaintAt = now;
+      if (now - lastPaintAt >= FRAME_MS) {
+        lastPaintAt = now;
+        paintAndMeasure();
+      }
+      frame = overBudget ? 0 : requestAnimationFrame(tick);
+    };
+
+    const showCanvas = () => {
+      prepare();
+      readPalette();
       paint(time);
+      canvas.dataset.live = "";
+      prepared = true;
     };
 
     const sync = () => {
       cancelAnimationFrame(frame);
       frame = 0;
       lastFrameAt = 0;
-      if (motion.matches) time = 0;
-      paint(time);
-      if (!motion.matches && onScreen && !document.hidden) frame = requestAnimationFrame(tick);
+      if (motion.matches && prepared) {
+        time = 0;
+        paint(time);
+      }
+      if (motion.matches || overBudget || !onScreen || document.hidden) return;
+      if (!prepared) showCanvas();
+      frame = requestAnimationFrame(tick);
     };
 
     const onThemeChange = () => {
+      if (!prepared) return;
       readPalette();
       paint(time);
     };
@@ -203,10 +233,7 @@ export const HeroDither = () => {
     canvas.width = COLS;
     canvas.height = ROWS;
     canvas.setAttribute("aria-hidden", "true");
-    readPalette();
-    paint(0);
     header.appendChild(canvas);
-    canvas.dataset.live = "";
 
     const visibility = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
