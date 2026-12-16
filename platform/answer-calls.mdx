@@ -32,37 +32,38 @@ An inbound voice agent answers every call to the phone number assigned to it.
 
 ## Set up the inbound voice agent
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Create the voice agent">
-      In the sidebar, click **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
-    </Step>
-    <Step title="Assign the number">
-      Select your number in **SIP Number (Optional)**. Without a number, the voice agent takes only browser test calls.
-    </Step>
-    <Step title="Write the greeting and the prompt">
-      Enter the **Greeting** and the **System Prompt**, then save. The **System Prompt** can use [prompt variables](/platform/prompt-variables) for the date and time; the **Greeting** cannot.
-    </Step>
-  </Steps>
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Create the voice agent">
+        In the sidebar, click **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
+      </Step>
+      <Step title="Assign the number">
+        Select your number in **SIP Number (Optional)**. Without a number, the voice agent takes only browser test calls.
+      </Step>
+      <Step title="Write the greeting and the prompt">
+        Enter the **Greeting** and the **System Prompt**, then save. The **System Prompt** can use [prompt variables](/platform/prompt-variables) for the date and time; the **Greeting** cannot.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    Create an inbound voice agent (the `assistants` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Leave out `telephoneNumberId` to create it without a number.
 
-<Visibility for="agents">
-  Create an inbound voice agent (the `assistants` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Leave out `telephoneNumberId` to create it without a number.
+    ```json
+    {
+      "name": "Front desk",
+      "llmAudioContentGenerationStrategyId": "YOUR_STRATEGY_ID",
+      "telephoneNumberId": "YOUR_PHONE_NUMBER_ID",
+      "systemPromptGreeting": "Hello, this is the front desk of Example Dental. How can I help?",
+      "systemPrompt": "You answer calls for Example Dental. Keep answers short.",
+      "extensions": [],
+      "callEventHooks": []
+    }
+    ```
 
-  ```json
-  {
-    "name": "Front desk",
-    "llmAudioContentGenerationStrategyId": "YOUR_STRATEGY_ID",
-    "telephoneNumberId": "YOUR_PHONE_NUMBER_ID",
-    "systemPromptGreeting": "Hello, this is the front desk of Example Dental. How can I help?",
-    "systemPrompt": "You answer calls for Example Dental. Keep answers short.",
-    "extensions": [],
-    "callEventHooks": []
-  }
-  ```
-
-  Reference: [Create an inbound voice agent](/api-reference/assistants/create).
-</Visibility>
+    Reference: [Create an inbound voice agent](/api-reference/assistants/create).
+  </Tab>
+</Tabs>
 
 The voice agent speaks the greeting word for word as soon as the call connects. The caller cannot interrupt it: anything said before the greeting ends is not heard.
 

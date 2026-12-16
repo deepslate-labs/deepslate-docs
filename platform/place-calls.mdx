@@ -35,77 +35,86 @@ An outbound voice agent calls one number for each planned call (API: planned ses
 
 ## Create the outbound voice agent
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Create the voice agent">
-      In the sidebar, click **Bots**, click **New Bot** and choose **Outbound**. Select the generation strategy in **Model**.
-    </Step>
-    <Step title="Assign the number">
-      Select your number in **SIP Number**. An outbound voice agent always needs a number.
-    </Step>
-    <Step title="Write the prompt and the greeting">
-      Enter the **System Prompt Template**. Add a key under **User Values** for each value that changes per call, such as `customerName`. To open the call with a fixed sentence, turn on **Greet the callee after they answer** and enter the **Greeting**. Save the voice agent.
-    </Step>
-  </Steps>
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Create the voice agent">
+        In the sidebar, click **Bots**, click **New Bot** and choose **Outbound**. Select the generation strategy in **Model**.
+      </Step>
+      <Step title="Assign the number">
+        Select your number in **SIP Number**. An outbound voice agent always needs a number.
+      </Step>
+      <Step title="Write the prompt and the greeting">
+        Enter the **System Prompt Template**. Add a key under **User Values** for each value that changes per call, such as `customerName`. To open the call with a fixed sentence, turn on **Greet the callee after they answer** and enter the **Greeting**. Save the voice agent.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    Create an outbound voice agent (the `agents` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents`. `telephoneNumberId` is required.
 
-<Visibility for="agents">
-  Create an outbound voice agent (the `agents` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents`. `telephoneNumberId` is required.
+    ```json
+    {
+      "name": "Appointment reminder",
+      "llmAudioContentGenerationStrategyId": "YOUR_STRATEGY_ID",
+      "telephoneNumberId": "YOUR_PHONE_NUMBER_ID",
+      "userValueTypes": { "customerName": "STRING", "appointmentTime": "STRING" },
+      "systemPromptTemplate": "You call {{customerName}} to confirm the appointment at {{appointmentTime}}.",
+      "greetingMessageTemplate": "Hello {{customerName}}, this is Example Dental calling about your appointment.",
+      "extensions": [],
+      "callEventHooks": []
+    }
+    ```
 
-  ```json
-  {
-    "name": "Appointment reminder",
-    "llmAudioContentGenerationStrategyId": "YOUR_STRATEGY_ID",
-    "telephoneNumberId": "YOUR_PHONE_NUMBER_ID",
-    "userValueTypes": { "customerName": "STRING", "appointmentTime": "STRING" },
-    "systemPromptTemplate": "You call {{customerName}} to confirm the appointment at {{appointmentTime}}.",
-    "greetingMessageTemplate": "Hello {{customerName}}, this is Example Dental calling about your appointment.",
-    "extensions": [],
-    "callEventHooks": []
-  }
-  ```
-
-  Reference: [Create an outbound voice agent](/api-reference/agents/create).
-</Visibility>
+    Reference: [Create an outbound voice agent](/api-reference/agents/create).
+  </Tab>
+</Tabs>
 
 The callee sees the voice agent's number only on sipgate trunks, and only if the number is saved with the country code, such as `004930123456`. On other providers, the callee sees the default number of your SIP account. You cannot set a different number per call.
 
 ## Plan a call
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Open the planned calls">
-      In the sidebar, click **Sessions**, open the **Planned Calls** tab and click **New Planned Call**.
-    </Step>
-    <Step title="Choose the voice agent and the number">
-      Select the voice agent in **Outbound Bot** and enter the **Target number**. Fill in the values under **Parameters for** followed by the agent name.
-    </Step>
-    <Step title="Release the plan for dialing">
-      Set the call window, turn on **Plan enabled** and save. Without **Plan enabled**, the planned call stays **Unplanned** and is never dialed.
-    </Step>
-  </Steps>
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the planned calls">
+        In the sidebar, click **Sessions**, open the **Planned Calls** tab and click **New Planned Call**.
+      </Step>
+      <Step title="Choose the voice agent and the number">
+        Select the voice agent in **Outbound Bot** and enter the **Target number**. Fill in the values under **Parameters for** followed by the agent name.
+      </Step>
+      <Step title="Release the plan for dialing">
+        Set the call window, turn on **Plan enabled** and save. Without **Plan enabled**, the planned call stays **Unplanned** and is never dialed.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    Create the planned call with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned`. This plan calls on weekdays from 09:00 to 17:00 Berlin time:
 
-<Visibility for="agents">
-  Create the planned call with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned`. This plan calls on weekdays from 09:00 to 17:00 Berlin time:
+    ```json
+    {
+      "agentId": "YOUR_AGENT_ID",
+      "targetNumber": "004930123456",
+      "timezone": "Europe/Berlin",
+      "allowedMinutesBegin": 540,
+      "allowedMinutes": 480,
+      "onlyWeekdays": true,
+      "parameters": { "customerName": "Alice Wonderland", "appointmentTime": "10:30" },
+      "state": "PLANNED"
+    }
+    ```
 
-  ```json
-  {
-    "agentId": "YOUR_AGENT_ID",
-    "targetNumber": "004930123456",
-    "timezone": "Europe/Berlin",
-    "allowedMinutesBegin": 540,
-    "allowedMinutes": 480,
-    "onlyWeekdays": true,
-    "parameters": { "customerName": "Alice Wonderland", "appointmentTime": "10:30" },
-    "state": "PLANNED"
-  }
-  ```
+    Without `"state": "PLANNED"`, the plan is stored as `UNPLANNED` and never dialed. Reference: [Create a planned session](/api-reference/sessions-planned/create).
+  </Tab>
+</Tabs>
 
-  Without `"state": "PLANNED"`, the plan is stored as `UNPLANNED` and never dialed. Reference: [Create a planned session](/api-reference/sessions-planned/create).
-</Visibility>
+The platform dials the target number character for character and converts nothing, and the API accepts any string. On sipgate trunks, both international forms connect; other providers may accept only one of them:
 
-The platform dials the target number character for character and converts nothing. Use the format your provider accepts for dialing.
+```text
+004930123456
++4930123456
+```
+
+A number the provider rejects still creates the planned call, and its session ends as **Failed** at dial time.
 
 ## Planned call settings
 
@@ -161,9 +170,10 @@ stateDiagram-v2
 
 - The phone rings for about {{ringTimeMinutes}} minutes. After that, the call counts as not answered.
 - Busy, declined and unanswered calls end as **Failed**. The platform never retries; create a new planned call to try again.
+- If the callee says nothing within {{outboundNoSpeechHangupSeconds}} seconds of answering, the platform hangs up and the session ends as **Failed**.
 - There is no voicemail detection. A mailbox that picks up counts as answered, and the voice agent talks to it.
 - If the speech model is not ready within {{speechModelReadyTimeoutSeconds}} seconds, the session fails before dialing.
-- The [call event](/platform/call-events) `call_started` fires after the callee answers.
+- The [call event](/platform/call-events) `call_started` fires after the callee answers. A call that is never answered fires no call event.
 
 ## Limits on simultaneous calls
 
@@ -183,6 +193,8 @@ Once dialing starts, the planned call shows **Executed** and a **Linked Session*
 <Visibility for="agents">
   Read the plan with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}`. Once dialing starts, `linkedSessionId` holds the id of the call's session.
 </Visibility>
+
+If the session ended as **Failed**, the provider's SIP status in the session's SIP timeline tells why, for example busy or declined. Read it with [Get Session SIP Timeline](/api-reference/sessions/sip-timeline).
 
 ## Troubleshooting
 

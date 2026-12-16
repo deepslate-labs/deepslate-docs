@@ -1,0 +1,85 @@
+---
+title: "Browser and Mobile Apps"
+description: "Bring Opal to browsers and apps through your own server."
+type: "how-to"
+keywords:
+  - "browser"
+  - "web app"
+  - "mobile app"
+  - "iOS"
+  - "Android"
+  - "WebRTC"
+  - "ephemeral key"
+  - "short-lived token"
+  - "relay"
+  - "Browser"
+  - "App"
+  - "Voicebot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+A browser or app never connects to the Realtime API directly. The API key has admin access to your organization, so it stays on a server you run, and that server holds the session.
+
+```mermaid
+flowchart TB
+  app["Browser or mobile app"]
+  server["Your server<br/>holds the API key"]
+  opal["Opal on the Realtime API"]
+  app <-->|"audio over WebRTC or WebSocket"| server
+  server <-->|"audio, with the API key"| opal
+```
+
+The Realtime API offers no short-lived keys and no WebRTC endpoint, so the server in the middle is required.
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- A server that your app can reach and that can open outgoing WebSocket connections.
+
+## Choose how audio reaches your server
+
+All three ways keep the API key on your server. Pick the one that matches what you already run.
+
+<AccordionGroup>
+  <Accordion title="LiveKit" icon="video">
+    Your app joins a LiveKit room with a LiveKit client SDK, and your LiveKit agent joins the same room and talks to Opal. LiveKit has client SDKs and starter apps for the web, iOS, Android and other platforms; see [LiveKit agent frontends](https://docs.livekit.io/frontends).
+
+    Set up the agent as in [LiveKit](/realtime/livekit).
+  </Accordion>
+
+  <Accordion title="Pipecat" icon="diagram-project">
+    Your app connects to a Pipecat transport such as Daily or WebRTC, and the Deepslate service in the pipeline talks to Opal.
+
+    Set up the pipeline as in [Pipecat](/realtime/pipecat).
+  </Accordion>
+
+  <Accordion title="Your own relay" icon="server">
+    Your app streams audio to your server over a WebSocket or WebRTC connection of your own. The server opens one Realtime API session per conversation and passes audio both ways.
+
+    Build the server side as in [Stream Audio](/realtime/stream-audio).
+  </Accordion>
+</AccordionGroup>
+
+## Relay audio through your own server
+
+If you build the relay yourself, your server does four jobs per conversation:
+
+<Steps>
+  <Step title="Authenticate the user">
+    Check the user with your own login before you open a session, because every session runs on your organization's usage.
+  </Step>
+  <Step title="Open one session per conversation">
+    Open a Realtime API session with the API key from the server's environment, as in the quickstart.
+  </Step>
+  <Step title="Forward the caller's audio">
+    Send the app's audio as `UserInput`, no faster than real time.
+  </Step>
+  <Step title="Send the replies back">
+    Pass each `ModelAudioChunk` to the app. On `PlaybackClearBuffer`, tell the app to drop the audio it has not played yet.
+  </Step>
+</Steps>
+
+## Check the result
+
+Talk to the agent from the app, then open **Sessions** in the dashboard. The conversation appears as a session of the type **Realtime**.

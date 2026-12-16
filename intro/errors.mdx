@@ -11,7 +11,6 @@ keywords:
   - "ERROR_CONFIGURATION"
   - "1008"
   - "1011"
-  - "1001"
   - "400"
   - "401"
   - "402"
@@ -96,106 +95,75 @@ Inside a session, the server sends `SessionErrorNotification` and then closes th
 }
 ```
 
-Message texts differ between the speech models and can change. Handle errors by category, and on the preview model also by code.
+Message texts differ between the speech models and can change. Handle errors by category, and on the preview model also by code. Pick the speech model your session runs on:
+
+<Tabs>
+<Tab title="{{defaultSpeechModel}}">
 
 ## Default speech model errors
 
-Every error on `{{defaultSpeechModel}}` closes the WebSocket with close code 1001. The notification has no `code` field.
+On `{{defaultSpeechModel}}`, the notification has a category and a message, and no `code` field.
 
 <AccordionGroup>
   <Accordion title="ERROR_SESSION" icon="clock-rotate-left" id="v2-error-session">
-    - A request arrived before `InitializeSessionRequest`, or a second one arrived.
-    - The client sent nothing for {{idleTimeoutSeconds}} seconds.
+    - A request other than a ping arrived before `InitializeSessionRequest`. Close code `1008` follows.
+    - A second `InitializeSessionRequest` arrived. Close code `1008` follows.
+    - The idle timeout of {{idleTimeoutSeconds}} seconds ran out. The message is `session idle timeout`, and close code `1000` follows.
 
-    Retry after fixing the order of requests. To avoid the idle timeout, send a ping every {{pingIntervalSeconds}} seconds.
+    To avoid the idle timeout, send a ping every {{pingIntervalSeconds}} seconds. A ping before `InitializeSessionRequest` gets a pong and no error.
   </Accordion>
 
   <Accordion title="ERROR_CONFIGURATION" icon="sliders" id="v2-error-configuration">
-    `InitializeSessionRequest` is missing a required part or has an invalid value: audio line, VAD, inference settings, voice id, tool schema or experiment.
+    `InitializeSessionRequest` is missing a required part or has an invalid value: audio line, VAD, inference settings, voice id or experiment.
+
+    - A missing field or a value out of range closes the session with `1007`.
+    - A hosted voice id the service does not know closes the session with `1008`.
 
     Retry after fixing the configuration.
   </Accordion>
 
   <Accordion title="ERROR_PROTOCOL" icon="file-code" id="v2-error-protocol">
-    A message was empty or malformed, or a tool response named an unknown call id.
+    - A binary frame did not decode. Close code `1007` follows.
+    - The client sent a text frame. Close code `1003` follows.
+    - A tool response named an unknown call id or arrived while no tool call was open. Close code `1008` follows.
 
     Retry after fixing the client.
   </Accordion>
 
   <Accordion title="ERROR_INFERENCE" icon="brain" id="v2-error-inference">
-    - A tool response arrived while no tool call was pending. Fix the client.
     - The model run failed. Retry in a new session.
+    - The system prompt and the tools alone exceed the context window. Every reply fails, and close code `1011` follows. Shorten them; see [Limits](/intro/limits#realtime-api-sessions).
   </Accordion>
 
   <Accordion title="ERROR_AUDIO" icon="waveform-lines" id="v2-error-audio">
-    - Audio arrived faster than real time for too long. Fix the client; see [Limits](/intro/limits#realtime-api-sessions).
+    - Audio arrived faster than real time for too long. Close code `1008` follows. Fix the client; see [Limits](/intro/limits#realtime-api-sessions).
     - The audio pipeline failed. Retry in a new session.
   </Accordion>
 
   <Accordion title="ERROR_TTS" icon="volume-xmark" id="v2-error-tts">
     - Speech synthesis with a Deepslate voice failed. Retry in a new session.
-    - ElevenLabs refused the request. The message carries the ElevenLabs text; fix the key, voice or account it names.
+    - ElevenLabs refused the session before `SessionReady`. The message names the HTTP status ElevenLabs answered with, such as `403 Forbidden`. Fix the key, voice or account, then open a new session. Close code `1008` follows.
   </Accordion>
 
   <Accordion title="ERROR_INTERNAL" icon="server" id="v2-error-internal">
-    The connection to your client was lost. Retry in a new session.
+    A failure inside the service, such as a worker that keeps failing. Close code `1011` follows. Retry in a new session.
   </Accordion>
 </AccordionGroup>
 
-A close without a notification comes from the connection itself.
+The close code and its reason tell what ended a session on `{{defaultSpeechModel}}`:
 
-| Close code | Meaning |
-| --- | --- |
-| `1001` | After every error |
-| `1002` | Socket error |
-| `1003` | Text frame sent |
-| `1007` | Binary frame not decodable |
-| `1011` | Server failure |
-| `1013` | Server stopped the session |
+| Close code | Reason | Cause |
+| --- | --- | --- |
+| `1000` | `session terminating` | Idle timeout |
+| `1003` | `text messages are not supported` | Text frame |
+| `1007` | `malformed frame` | Bad field or frame |
+| `1008` | `session failed` | Client fault |
+| `1011` | `session failed` | Service fault, context overflow |
 
-<Accordion title="Message texts on the default speech model" icon="message-lines" id="v2-messages">
-  Values in braces stand for values from your request.
+On `{{defaultSpeechModel}}`, a `UserInput` of 5 MiB gets no error. The server cuts it from the context, and the voice agent still replies.
 
-  ```text
-  ERROR_SESSION
-    Session has not been initialized. Send InitializeSessionRequest first.
-    Session has already been initialized.
-    Session closed due to inactivity.
-  ERROR_CONFIGURATION
-    Missing input audio line configuration.
-    Missing output audio line configuration.
-    Missing VAD configuration.
-    Missing inference engine configuration.
-    Unsupported channel count: {n}
-    Invalid sample format: {n}
-    Invalid voice ID: {id}
-    Noise reduction is not available in this deployment.
-    No default noise reduction model is configured in this deployment.
-    Unknown noise reduction model: {id}
-    Missing tool parameters schema.
-    Invalid tool parameters schema.
-    Failed to serialize tool call arguments.
-    Failed to parse experiment '{name}': ...
-  ERROR_PROTOCOL
-    Malformed or invalid message received.
-  ERROR_INFERENCE
-    Session state has diverged from inference state.
-    Inference processing failed.
-  ERROR_AUDIO
-    Audio rate limit exceeded. Audio is being sent faster than realtime.
-    Audio codec error during processing.
-    Audio pipeline terminated unexpectedly.
-    Voice activity detection error.
-    Noise reduction error.
-  ERROR_TTS
-    Text-to-speech synthesis failed.
-    ElevenLabs API error: ...
-    ElevenLabs API error: Policy violation: ...
-    WebSocket error: ...
-  ERROR_INTERNAL
-    Connection lost.
-  ```
-</Accordion>
+</Tab>
+<Tab title="{{previewSpeechModel}}">
 
 ## Preview speech model errors
 
@@ -315,7 +283,7 @@ Retrying in a new session can succeed. The message is a fixed text per code.
 
 <AccordionGroup>
   <Accordion title="INFERENCE_FAILED" icon="brain" id="code-inference-failed">
-    The model run failed.
+    The model run failed. If the system prompt and the tools alone exceed the context window, every reply fails this way.
 
     - Category: `ERROR_INFERENCE`
     - Close code: `1011`
@@ -388,6 +356,9 @@ A normal end follows `SessionEnded` with its reason: the idle timeout, a session
 
   Provider refusals carry the provider's description of your input.
 </Accordion>
+
+</Tab>
+</Tabs>
 
 ## REST API errors
 

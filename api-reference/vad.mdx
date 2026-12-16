@@ -57,8 +57,8 @@ The first message of every session. Field numbers 4, 5 and 6 are reserved.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `input_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Audio format you send |
-| `output_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Not used by the VAD API |
+| `input_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Required; audio format you send |
+| `output_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Required; no audio is sent back |
 | `vad_configuration` | [VadConfiguration](#vadconfiguration) | Detector settings |
 | `enable_vad_frame_telemetry` | bool | Sends `VadAnalysisFrame`; experimental |
 
@@ -66,6 +66,7 @@ The first message of every session. Field numbers 4, 5 and 6 are reserved.
 {
   "initializeSessionRequest": {
     "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
+    "outputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
     "vadConfiguration": {
       "confidenceThreshold": 0.5,
       "minVolume": 0,

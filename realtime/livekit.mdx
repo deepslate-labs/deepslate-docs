@@ -35,14 +35,15 @@ Choose this path in these cases:
 - Your users talk from a browser or a mobile app. See [Browser and mobile apps](#browser-and-mobile-apps).
 - You already build on LiveKit Agents, or want LiveKit Cloud to host your LiveKit agent.
 - Your own code runs the conversation logic and the tools.
+- Your LiveKit agent uses the OpenAI Realtime plugin today. See [From OpenAI Realtime](/realtime/from-openai-realtime#swap-the-livekit-plugin).
 
 For phone calls without audio code, use the [platform](/intro/quickstart-platform). To stream audio from your own code without LiveKit, use the [Realtime API](/intro/quickstart-realtime-api).
 
 ## Prerequisites
 
 - An API key, your vendor id and your organization id, as in [LiveKit Quickstart](/intro/quickstart-livekit).
-- Node.js: version {{sdkMinNodeVersion}} or later, with `@livekit/agents` 1.7.1 to 1.9.0. Later versions need `@livekit/rtc-node` 1.x, which the plugin does not support yet.
-- Python: version {{sdkMinPythonVersion}} or later, with `livekit-agents` 1.7.1 or later.
+- Node.js: version {{sdkMinNodeVersion}} or later, with `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}. Later versions need `@livekit/rtc-node` 1.x, which the plugin does not support yet.
+- Python: version {{sdkMinPythonVersion}} or later, with `livekit-agents` {{livekitAgentsMinVersion}} or later.
 
 ## Install the plugin
 
@@ -51,7 +52,7 @@ Install the plugin package for your language:
 <Tabs>
   <Tab title="Node.js">
     ```bash inline
-    npm install @deepslate-labs/livekit @livekit/agents@1.9.0 "@livekit/rtc-node@^0.13.34"
+    npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
     ```
   </Tab>
   <Tab title="Python">
@@ -204,7 +205,7 @@ On this path, your LiveKit agent sets tools, voice and turn taking in code.
     - Node.js: create each tool with `llm.tool()` and list it in the tools of your LiveKit agent.
     - Python: decorate a method of your LiveKit agent class with `@function_tool()`.
 
-    See [Tools on the Realtime API](/platform/tools#tools-on-the-realtime-api) for the messages underneath.
+    See [Tools on the Realtime API](/realtime/tools) for the messages underneath.
   </Accordion>
 
   <Accordion title="Voice" icon="microphone">
@@ -222,20 +223,7 @@ On this path, your LiveKit agent sets tools, voice and turn taking in code.
 
 ## Browser and mobile apps
 
-The API key never goes into a browser or an app, because it has admin access to your organization. Your app joins a LiveKit room with a LiveKit client SDK. Your LiveKit agent joins the same room from your server or LiveKit Cloud and holds the API key.
-
-```mermaid
-flowchart TB
-  app["Browser or mobile app<br/>LiveKit client SDK"]
-  room["LiveKit room"]
-  worker["Your LiveKit agent<br/>your server or LiveKit Cloud"]
-  opal["Opal on the Deepslate Realtime API"]
-  app <-->|audio| room
-  room <-->|audio| worker
-  worker <-->|"audio, with the API key"| opal
-```
-
-This is the supported way to bring Opal to browsers and mobile apps. LiveKit has client SDKs and starter apps for the web, iOS with Swift, Android and other platforms; see [LiveKit agent frontends](https://docs.livekit.io/frontends).
+Your app joins a LiveKit room with a LiveKit client SDK, and your LiveKit agent holds the API key on your server or LiveKit Cloud. The options and the reasons are in [Browser and Mobile Apps](/realtime/browser-and-mobile).
 
 ## Hosting
 

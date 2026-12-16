@@ -68,52 +68,54 @@ Every voice has a language, shown as its **Locale** in the dashboard. In any oth
 
 The dashboard lists the voices your organization can use under **Voices**, with a preview for each. The list changes over time, so look voice ids up there instead of copying them from examples.
 
-<Visibility for="humans">
-  In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
+  </Tab>
+  <Tab title="REST API">
+    Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` ([List voices](/api-reference/voices/list)). Each item has two ids:
 
-<Visibility for="agents">
-  Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` ([List voices](/api-reference/voices/list)). Each item has two ids:
+    ```text
+    id                the voice on the platform, used in a generation strategy
+    realtimeVoiceId   the voice on the Realtime API
+    ```
 
-  ```text
-  id                the voice on the platform, used in a generation strategy
-  realtimeVoiceId   the voice on the Realtime API
-  ```
-
-  `search` matches a voice id or part of a name. `ownership=CUSTOM` returns only your organization's clones.
-</Visibility>
+    `search` matches a voice id or part of a name. `ownership=CUSTOM` returns only your organization's clones.
+  </Tab>
+</Tabs>
 
 ## Choose a voice on the platform
 
 Every voice agent that uses the generation strategy speaks with the new voice from its next call.
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Open the generation strategy">
-      In the sidebar, click **Bots**. Open the **Models** tab and select the generation strategy your voice agent uses.
-    </Step>
-    <Step title="Pick the voice and save">
-      Under **Audio Settings**, open the voice picker, play the previews, select a voice and save.
-    </Step>
-  </Steps>
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the generation strategy">
+        In the sidebar, click **Bots**. Open the **Models** tab and select the generation strategy your voice agent uses.
+      </Step>
+      <Step title="Pick the voice and save">
+        Under **Audio Settings**, open the voice picker, play the previews, select a voice and save.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the generation strategy">
+        Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`.
+      </Step>
+      <Step title="Write the whole strategy back">
+        Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back with `PUT` on the same path.
 
-<Visibility for="agents">
-  <Steps>
-    <Step title="Read the generation strategy">
-      Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`.
-    </Step>
-    <Step title="Write the whole strategy back">
-      Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back with `PUT` on the same path.
-
-      ```json
-      {
-        "voice": { "voiceId": "YOUR_VOICE_ID" }
-      }
-      ```
-    </Step>
-  </Steps>
-</Visibility>
+        ```json
+        {
+          "voice": { "voiceId": "YOUR_VOICE_ID" }
+        }
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
 
 ## Choose a voice on the Realtime API
 

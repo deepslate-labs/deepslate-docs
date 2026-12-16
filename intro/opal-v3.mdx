@@ -48,15 +48,7 @@ The list starts with what you hear on a call. Settings that bring back the earli
   </Accordion>
 
   <Accordion title="Your VAD values are ignored" icon="sliders">
-    The preview model uses its own voice activity detection (VAD) values instead of yours. On the platform, the **Voice Activity Detection** settings have no effect and no setting changes that. On the Realtime API, `vad_configuration` is still required, and this brings your values back:
-
-    ```json
-    {
-      "experiments": { "firered-vad:1": true }
-    }
-    ```
-
-    See [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model).
+    The preview model uses its own voice activity detection (VAD) values instead of yours. On the platform, the **Voice Activity Detection** settings have no effect and no setting changes that. On the Realtime API, `vad_configuration` is still required, and one experiment brings your values back. See [VAD on the preview model](/realtime/detect-speech#vad-on-the-preview-model).
   </Accordion>
 
   <Accordion title="More than one response per caller turn" icon="comments">
@@ -85,12 +77,11 @@ The list starts with what you hear on a call. Settings that bring back the earli
   <Accordion title="Session end and errors look different" icon="door-closed">
     An idle timeout ends with `SessionEnded`, not with an error. Errors carry a stable `code`, and their texts differ from `{{defaultSpeechModel}}`.
 
-    ```text
-    event                     Opal 2.1                   Opal 3
-    idle timeout              ERROR_SESSION, close 1001  SessionEnded IDLE_TIMEOUT, close 1000
-    error caused by client    close 1001                 close 1008
-    error caused by service   close 1001                 close 1011
-    ```
+    | Event | Opal 2.1 | Opal 3 |
+    | --- | --- | --- |
+    | Idle timeout | {{idleTimeoutSeconds}} s, `ERROR_SESSION` | {{previewIdleTimeoutSeconds}} s, `SessionEnded` |
+    | Close after idle | `1000` | `1000` |
+    | Failed model run | `1011` | `1011` |
 
     See [Close codes on the preview model](/intro/errors#close-codes-on-the-preview-model).
   </Accordion>

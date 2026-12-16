@@ -123,19 +123,20 @@ Prompt variables give the date and time, but no weekday. To answer differently o
 
 ## Stay within the context window
 
-The system prompt and the conversation share a context window of {{contextWindowTokens}} tokens. When the conversation fills it, the speech model drops the oldest turns and keeps the system prompt. Put facts the agent needs for the whole call into the system prompt, and move large reference data behind a tool.
+The system prompt, the tools and the conversation share a context window of {{contextWindowTokens}} tokens on the default speech model and {{previewContextWindowTokens}} tokens on the preview model. When the conversation fills it, the speech model drops the oldest turns and keeps the system prompt. If the system prompt and the tools alone exceed the window, every reply fails. Put facts the agent needs for the whole call into the system prompt, and move large reference data behind a tool.
 
 ## Check the result
 
 Change one part of the prompt at a time and test after each change.
 
-<Visibility for="humans">
-  Open **Bots**. For an inbound voice agent, click **Test** next to it and talk to it in the browser. For an outbound voice agent, create a planned call to your own number. Then open the call under **Sessions**. The **Chat history** tab shows the conversation.
-</Visibility>
-
-<Visibility for="agents">
-  Read the conversation of a finished call with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages`.
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    Open **Bots**. For an inbound voice agent, click **Test** next to it and talk to it in the browser. For an outbound voice agent, create a planned call to your own number. Then open the call under **Sessions**. The **Chat history** tab shows the conversation.
+  </Tab>
+  <Tab title="REST API">
+    Read the conversation of a finished call with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages`.
+  </Tab>
+</Tabs>
 
 ## Troubleshooting
 

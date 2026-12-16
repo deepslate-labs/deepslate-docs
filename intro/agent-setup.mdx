@@ -11,7 +11,7 @@ keywords:
   - "MCP"
 ---
 
-You are a coding agent setting up Deepslate in the user's project. Follow these steps in order. These instructions are published at [docs.deepslate.eu/intro/agent-setup.md](https://docs.deepslate.eu/intro/agent-setup.md), so you can check them again.
+You are a coding agent setting up Deepslate in the user's project. Follow these steps in order. These instructions are published at [docs.deepslate.eu/intro/agent-setup.md](https://docs.deepslate.eu/intro/agent-setup.md).
 
 ## Rules for the whole setup
 
@@ -33,7 +33,7 @@ You are a coding agent setting up Deepslate in the user's project. Follow these 
     Read the [overview](https://docs.deepslate.eu/intro/overview.md). Then ask the user which of the four paths fits: the platform, LiveKit, Pipecat or the Realtime API. If the project already depends on LiveKit or Pipecat, suggest that path, but let the user decide.
   </Step>
   <Step title="Check the credentials">
-    The user creates the API key in the dashboard under **API Keys**. The same page shows the vendor id and the organization id. Ask the user to export these variables, then check that each one is set without printing its value:
+    The dashboard page **API Keys** shows the API key, the vendor id and the organization id. Ask the user to export them, then check that each is set without printing its value:
 
     ```text
     DEEPSLATE_API_KEY
@@ -42,7 +42,7 @@ You are a coding agent setting up Deepslate in the user's project. Follow these 
     ```
   </Step>
   <Step title="Follow the quickstart">
-    Open the quickstart of the chosen path and follow it step by step. Install Python packages into a virtual environment.
+    Follow the quickstart of the chosen path step by step. Install Python packages into a virtual environment. In an existing project, check the framework version against the quickstart's prerequisites and ask before changing it.
 
     | Path | Quickstart |
     | --- | --- |

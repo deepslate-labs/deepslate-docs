@@ -34,62 +34,63 @@ An event hook on a voice agent sends an HTTP request to your URL when one of its
 
 Each hook has one event type, so add two hooks to receive both events.
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Open the voice agent">
-      In the sidebar, click **Bots** and open the voice agent.
-    </Step>
-    <Step title="Add a hook">
-      Go to the **Event Hooks** section. Click **Add Hook**. Pick the event as the **Hook Type**.
-    </Step>
-    <Step title="Enter the target">
-      Enter the **URL**. Keep `POST` as the **HTTP Method** unless your server expects another.
-    </Step>
-    <Step title="Add a secret header and save">
-      Click **Add Header**. Enter a header name and a secret value your server checks. Click **Apply**, then click **Save** on the voice agent.
-    </Step>
-  </Steps>
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the voice agent">
+        In the sidebar, click **Bots** and open the voice agent.
+      </Step>
+      <Step title="Add a hook">
+        Go to the **Event Hooks** section. Click **Add Hook**. Pick the event as the **Hook Type**.
+      </Step>
+      <Step title="Enter the target">
+        Enter the **URL**. Keep `POST` as the **HTTP Method** unless your server expects another.
+      </Step>
+      <Step title="Add a secret header and save">
+        Click **Add Header**. Enter a header name and a secret value your server checks. Click **Apply**, then click **Save** on the voice agent.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the voice agent">
+        For an inbound voice agent (the `assistants` resource), use [Get Inbound Voice Agent](/api-reference/assistants/get). For an outbound voice agent (the `agents` resource), use [Get Outbound Voice Agent](/api-reference/agents/get).
+      </Step>
+      <Step title="Add entries to callEventHooks">
+        Add one entry per event without an `id`, as below. Keep the `id` of every hook you want to keep.
+      </Step>
+      <Step title="Write the whole voice agent back">
+        Send the complete object with `PUT`. A field you leave out is reset to its default, and a hook you leave out is deleted. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
+      </Step>
+    </Steps>
 
-<Visibility for="agents">
-  <Steps>
-    <Step title="Read the voice agent">
-      For an inbound voice agent (the `assistants` resource), use [Get Inbound Voice Agent](/api-reference/assistants/get). For an outbound voice agent (the `agents` resource), use [Get Outbound Voice Agent](/api-reference/agents/get).
-    </Step>
-    <Step title="Add entries to callEventHooks">
-      Add one entry per event without an `id`, as below. Keep the `id` of every hook you want to keep.
-    </Step>
-    <Step title="Write the whole voice agent back">
-      Send the complete object with `PUT`. A field you leave out is reset to its default, and a hook you leave out is deleted. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
-    </Step>
-  </Steps>
+    Send `headers` as a list of name and value pairs, as below. Every update replaces the list, so send it again each time.
 
-  Send `headers` as a list of name and value pairs, as below. Every update replaces the list, so send it again each time.
-
-  ```json
-  {
-    "callEventHooks": [
-      {
-        "type": "call_started",
-        "parameters": {
-          "url": "https://example.com/hooks/call-started",
-          "method": "POST",
-          "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }]
+    ```json
+    {
+      "callEventHooks": [
+        {
+          "type": "call_started",
+          "parameters": {
+            "url": "https://example.com/hooks/call-started",
+            "method": "POST",
+            "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }]
+          }
+        },
+        {
+          "type": "call_concluded",
+          "parameters": {
+            "url": "https://example.com/hooks/call-concluded",
+            "method": "POST",
+            "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }],
+            "includeAudio": false
+          }
         }
-      },
-      {
-        "type": "call_concluded",
-        "parameters": {
-          "url": "https://example.com/hooks/call-concluded",
-          "method": "POST",
-          "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }],
-          "includeAudio": false
-        }
-      }
-    ]
-  }
-  ```
-</Visibility>
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
 
 The platform rejects a hook URL with one of these hosts. To test locally, expose your server through a tunnel with a public URL.
 

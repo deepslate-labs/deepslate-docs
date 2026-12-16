@@ -24,7 +24,7 @@ Your organization pays from a prepaid balance in EUR. The price per minute for e
 
 ## What is billed
 
-Each session costs its duration as the speech model reports it. Speech and silence count the same, so a caller who stays silent on the line is still billed.
+Each session costs its duration as the speech model reports it. Speech and silence count the same, so a caller who stays silent on the line is still billed. If the caller stays silent, the call ends {{idleTimeoutSeconds}} seconds after the voice agent's last response finishes on `{{defaultSpeechModel}}`. On `{{previewSpeechModel}}`, it ends after {{previewIdleTimeoutSeconds}} seconds. After a transfer, billing stops when the target answers.
 
 - Phone calls, inbound and outbound
 - Realtime API sessions

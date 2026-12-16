@@ -35,7 +35,7 @@ The package `deepslate-pipecat` adds Opal to a Pipecat pipeline as a single serv
 
 ## When to choose Pipecat
 
-Choose this path if your voice agent already runs on Pipecat, or if you want a transport that Pipecat provides, such as Daily, WebRTC or a telephony WebSocket. Your code owns the transport, the tools and the hosting; Deepslate runs Opal and the voice.
+Choose this path if your voice agent already runs on Pipecat, or if you want a transport that Pipecat provides, such as Daily, WebRTC or a telephony WebSocket. Your code owns the transport, the tools and the hosting; Deepslate runs Opal and the voice. If your pipeline uses the OpenAI Realtime service today, see [From OpenAI Realtime](/realtime/from-openai-realtime#swap-the-pipecat-service).
 
 <Columns cols={2}>
   <Card title="Platform" icon="phone" href="/intro/quickstart-platform">
@@ -103,7 +103,7 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
     Server-side experiments, set with `experiments` as a dictionary of names and values.
 
     - Default: none.
-    - Names and their stability: [Realtime API experiments](/realtime/guide#experiments).
+    - Names and their stability: [Realtime API experiments](/realtime/experiments).
   </Accordion>
 </AccordionGroup>
 
@@ -236,7 +236,7 @@ llm.register_function("lookup_weather", lookup_weather)
 await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
 ```
 
-The service sends each result to Opal as JSON and sends the definitions again after every reconnect. How tools work on the Realtime API underneath is in [Tools](/platform/tools#tools-on-the-realtime-api).
+The service sends each result to Opal as JSON and sends the definitions again after every reconnect. How tools work on the Realtime API underneath is in [Tools on the Realtime API](/realtime/tools).
 
 ## Troubleshooting
 

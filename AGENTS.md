@@ -7,6 +7,7 @@ This repository is the source of https://docs.deepslate.eu (Mintlify). `CLAUDE.m
 - Never guess. Take every command, endpoint, parameter, default, limit and error string from source code, the OpenAPI spec, the protobuf files or a test. Leave out what cannot be verified and say so in the hand-off.
 - Ask instead of assuming. Push back with a source when an instruction conflicts with the facts.
 - No page for an unreleased feature. No comparison with competitors. No "known limitations" framing; state technical constraints as facts at the step they affect.
+- Owner-approved exception (2026-12-16): the "Europe's fastest" claim and the Opal leaderboard comparison stay. Add no other claim or comparison of that kind.
 - Do not promise quality ("no transcription errors", "under 300 ms"). No latency figures and no price per minute; link to https://deepslate.eu for pricing.
 - Never commit with `--no-verify`. Ask how to handle uncommitted changes before starting. Work on a branch.
 - Run `pnpm check` and `pnpm lint:prose` (Vale, rules in `styles/Deepslate/`) before handing off and fix findings instead of suppressing them. Before structural changes to `docs.json`, run `pnpm exec mint instructions configure navigation`.
@@ -126,11 +127,11 @@ The owner approved this design on 2026-12-15. New pages follow it; do not change
 
 ## Mintlify
 
-- Steps of a procedure stay in the page flow. Tabs only for language, SDK or coding agent variants. Accordions for items the reader picks from (settings, options, symptoms); never for a required step.
+- Steps of a procedure stay in the page flow. Tabs only for language, SDK or coding agent variants, for "Dashboard" and "REST API" variants of a step on platform how-to pages, and for one tab per speech model where the two speech models differ. Accordions for items the reader picks from (settings, options, symptoms); never for a required step.
 - `<Steps>` for procedures. Cards only for links.
 - Mark an experimental option. If it is a whole accordion, add `className="ds-experimental"` to the `<Accordion>` and put `<ExperimentalNote />` (import from `/snippets/experimental-note.mdx`) as the first line of its body. Otherwise put `<Experimental />` (import from `/snippets/experimental.mdx`) as the first line of its section.
 - Callouts sparingly and never back to back: `<Note>` for skippable information, `<Warning>` for data loss, cost or security.
-- `<Visibility for="humans">` for dashboard click paths and `<Visibility for="agents">` for the REST equivalent when both exist.
+- On platform how-to pages, a step with a dashboard click path and a REST equivalent gets a `<Tabs>` pair titled "Dashboard" and "REST API", so both readers see both. Use `<Visibility>` only for content that one audience does not need.
 - Internal links are root-relative (`/platform/sip-setup`). Link text says where the link goes. Generated files (`/llms.txt`, `/llms-full.txt`, `.md` pages) are not pages: write them as full URLs.
 - Every code block has a language tag and one introducing sentence. Samples are complete and runnable: imports, initialization, named placeholders such as `YOUR_API_KEY`, expected output. Use `example.com` for example URLs. Test every sample before publishing.
 - Every image has alt text and a text equivalent with the same facts.

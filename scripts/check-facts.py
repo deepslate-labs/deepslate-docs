@@ -17,6 +17,8 @@ ALLOW_MARKER = "{/* facts-ok */}"
 HAND_TYPED = {
     "idleTimeoutSeconds": [r"\b30 seconds without activity", r"idle timeout of 30\b"],
     "contextWindowTokens": [r"\b81,?920\b"],
+    "previewContextWindowTokens": [r"\b129,?024\b"],
+    "previewIdleTimeoutSeconds": [r"\b120 seconds without\b", r"idle timeout of 120\b"],
     "starterCreditEur": [r"(?<![\d.])5 EUR\b"],
     "onboardingCreditEur": [r"(?<![\d.])10 EUR\b"],
     "hookResponseTimeoutSeconds": [r"waits 30 seconds"],
@@ -61,6 +63,8 @@ HAND_TYPED = {
     "sdkMinNodeVersion": [r"Node\.js:? (version )?18\b"],
     "sdkMinPythonVersion": [r"Python:? (version )?3\.10\b"],
     "pipecatMinPythonVersion": [r"Python:? (version )?3\.11\b"],
+    "livekitAgentsMinVersion": [r"\b1\.7\.1\b"],
+    "livekitAgentsMaxVersion": [r"@livekit/agents@1\.9\.0", r"\bto 1\.9\.0\b"],
     "pipecatMinVersion": [r"Pipecat 1\.13\b", r"pipecat-ai\S*>=1\.13\b"],
 }
 

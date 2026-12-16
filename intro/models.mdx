@@ -30,11 +30,11 @@ To enable the preview and select a speech model, see [Choose a Speech Model](/in
 
 ## Properties
 
-Context window and languages are the same on both speech models; only the handling of numbers in replies differs between them.
+Languages are the same on both speech models. The context window and the handling of numbers in replies differ between them.
 
 <AccordionGroup>
   <Accordion title="Context window" icon="layer-group">
-    The system prompt and the conversation share a context window of {{contextWindowTokens}} tokens. When the conversation fills it, the speech model drops the oldest turns and keeps the system prompt.
+    The system prompt, the tools and the conversation share a context window of {{contextWindowTokens}} tokens on the default speech model and {{previewContextWindowTokens}} tokens on the preview model. When the conversation fills it, the speech model drops the oldest turns. What happens when the system prompt alone is too large is in [Limits](/intro/limits#realtime-api-sessions).
   </Accordion>
 
   <Accordion title="Languages" icon="language">

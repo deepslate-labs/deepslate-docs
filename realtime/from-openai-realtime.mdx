@@ -175,10 +175,10 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
     ```
   </Tab>
   <Tab title="Node.js">
-    Install the Deepslate plugin. It supports `@livekit/agents` 1.7.1 to 1.9.0, so pin that version:
+    Install the Deepslate plugin. It supports `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}, so pin that version:
 
     ```bash inline
-    npm install @deepslate-labs/livekit @livekit/agents@1.9.0 "@livekit/rtc-node@^0.13.34"
+    npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
     ```
 
     Before, with the OpenAI plugin:
@@ -310,8 +310,8 @@ Start a session and say something to the agent. The reply arrives as audio in th
     Open a first session from Node.js or Python.
   </Card>
 
-  <Card title="Realtime API" icon="plug" href="/realtime/guide">
-    Session lifecycle, audio formats and reconnection.
+  <Card title="Stream Audio" icon="plug" href="/realtime/stream-audio">
+    Audio formats, interruptions and keepalive.
   </Card>
 
   <Card title="Choose a Voice" icon="microphone" href="/platform/voices">

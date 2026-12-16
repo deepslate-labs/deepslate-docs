@@ -102,33 +102,34 @@ A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint eac
 
 The voice agent uses the tool from its next call.
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Open the voice agent">
-      In the sidebar, click **Bots** and open the voice agent.
-    </Step>
-    <Step title="Add the tool">
-      Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
-    </Step>
-    <Step title="Fill in the fields and save">
-      Enter the fields described above and click **Apply**. Then click **Save** on the voice agent.
-    </Step>
-  </Steps>
-</Visibility>
-
-<Visibility for="agents">
-  <Steps>
-    <Step title="Read the voice agent">
-      Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}`. For an outbound voice agent, use the `agents` resource instead.
-    </Step>
-    <Step title="Add the tool to extensions">
-      Append an item like the one below to `extensions`. Items without `id` are created.
-    </Step>
-    <Step title="Write the voice agent back">
-      Send the whole body to `PUT` on the same path. The list you send replaces the stored tools, so a tool you leave out is deleted.
-    </Step>
-  </Steps>
-</Visibility>
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the voice agent">
+        In the sidebar, click **Bots** and open the voice agent.
+      </Step>
+      <Step title="Add the tool">
+        Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
+      </Step>
+      <Step title="Fill in the fields and save">
+        Enter the fields described above and click **Apply**. Then click **Save** on the voice agent.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the voice agent">
+        Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}`. For an outbound voice agent, use the `agents` resource instead.
+      </Step>
+      <Step title="Add the tool to extensions">
+        Append an item like the one below to `extensions`. Items without `id` are created.
+      </Step>
+      <Step title="Write the voice agent back">
+        Send the whole body to `PUT` on the same path. The list you send replaces the stored tools, so a tool you leave out is deleted.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
 
 This `extensions` item adds a webhook tool. Send `headers` with every update: an update without them deletes the stored headers.
 
@@ -180,7 +181,7 @@ The response body becomes the tool result as text, and the speech model answers 
 | Status 4xx or 5xx | `Error executing tool book_appointment` |
 | No connection | `Error executing tool book_appointment` |
 
-After an error the call continues and the voice agent decides how to go on. The platform sets no timeout and sends each request once, without retries. If your endpoint never answers, the voice agent keeps waiting for the result.
+After an error the call continues and the voice agent decides how to go on. Until your endpoint answers, the voice agent stays silent and the other tool calls of the call wait. Timeouts and retries are in the [Tool Webhooks reference](/api-reference/tool-webhooks#failure-behaviour).
 
 ## Connect an MCP server
 
@@ -217,17 +218,11 @@ An MCP tool (type `mcp`) gives the voice agent every tool of your MCP server. Ad
 
 ## Tools on the Realtime API
 
-On the Realtime API, your client defines and runs the tools with three messages. The speech model waits for your client's response without a deadline.
-
-| Message | Direction | Carries |
-| --- | --- | --- |
-| `UpdateToolDefinitionsRequest` | To the service | Name, description and JSON Schema per tool |
-| `ToolCallRequest` | To your client | A tool call with a call id |
-| `ToolCallResponse` | To the service | The result for that call |
+On the Realtime API, your client defines and runs the tools itself, without webhooks.
 
 <Columns cols={2}>
-  <Card title="Realtime API reference" icon="plug" href="/api-reference/realtime">
-    Tool messages and their fields.
+  <Card title="Tools on the Realtime API" icon="wrench" href="/realtime/tools">
+    Define tools and answer calls from your client.
   </Card>
 </Columns>
 

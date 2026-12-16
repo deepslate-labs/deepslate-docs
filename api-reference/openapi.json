@@ -4380,8 +4380,8 @@
           },
           "fallback": {
             "type": "boolean",
-            "description": "Flag for fallback phone number",
-            "example": true
+            "description": "Has no effect on the hosted platform. Leave it false.",
+            "example": false
           }
         },
         "required": [
@@ -4404,8 +4404,8 @@
           },
           "fallback": {
             "type": "boolean",
-            "description": "Flag for fallback phone number",
-            "example": true
+            "description": "Has no effect on the hosted platform. Leave it false.",
+            "example": false
           }
         },
         "required": [
@@ -6432,7 +6432,7 @@
           },
           "targetNumber": {
             "type": "string",
-            "description": "Target phone number for the task (e.g., customer callback number, preferably E.164 format).",
+            "description": "Target phone number for the task (e.g., customer callback number). The platform dials it as given and converts nothing.",
             "example": "+491721234567"
           },
           "timezone": {
@@ -6503,7 +6503,7 @@
           },
           "targetNumber": {
             "type": "string",
-            "description": "Target phone number for the task (e.g., customer callback number, preferably E.164 format).",
+            "description": "Target phone number for the task (e.g., customer callback number). The platform dials it as given and converts nothing.",
             "example": "+491721234567"
           },
           "status": {
@@ -7896,7 +7896,7 @@
           },
           "targetNumber": {
             "type": "string",
-            "description": "Target phone number for the task (e.g., customer callback number, preferably E.164 format).",
+            "description": "Target phone number for the task (e.g., customer callback number). The platform dials it as given and converts nothing.",
             "example": "+491721234567"
           }
         },

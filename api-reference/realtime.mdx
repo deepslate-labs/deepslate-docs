@@ -26,11 +26,11 @@ keywords:
   - "bot"
 ---
 
-The Realtime API exchanges protobuf messages over one WebSocket per session. This page lists every message and field of the public proto file; the guide shows how to use them.
+The Realtime API exchanges protobuf messages over one WebSocket per session. This page lists every message and field of the public proto file; the Realtime API tab shows how to use them.
 
 <Columns cols={2}>
-  <Card title="Realtime API Guide" icon="book-open" href="/realtime/guide">
-    Handshake, audio, interruptions, tools, keepalive.
+  <Card title="Stream Audio" icon="book-open" href="/realtime/stream-audio">
+    Handshake, audio, interruptions, keepalive.
   </Card>
 
   <Card title="Realtime API Quickstart" icon="rocket" href="/intro/quickstart-realtime-api">
@@ -89,7 +89,7 @@ The first message of every session. If one of the four required fields is missin
 | `enable_vad_frame_telemetry` | bool | Sends `VadAnalysisFrame`; experimental |
 | `experiments` | `map<string, Value>` | Experiment keys; no stability guarantee |
 
-Experiment keys and their defaults are in [Experiments](/realtime/guide#experiments). A complete first message is in [Configure the session](/realtime/guide#configure-the-session).
+Experiment keys and their defaults are in [Experiments](/realtime/experiments). A complete first message is in [Configure the session](/realtime/stream-audio#configure-the-session).
 
 ```json
 {
@@ -227,7 +227,7 @@ Runs a one-off answer over the conversation without changing it. The server answ
 
 ### Ping
 
-Keeps the session alive; the server answers with [Pong](#pong). `Ping` has no fields and is allowed before `InitializeSessionRequest`. The interval is in [Keep the session alive and end it](/realtime/guide#keep-the-session-alive-and-end-it).
+Keeps the session alive; the server answers with [Pong](#pong). `Ping` has no fields and is allowed before `InitializeSessionRequest`. The interval is in [Keep the session alive and end it](/realtime/stream-audio#keep-the-session-alive-and-end-it).
 
 ```json inline
 { "ping": {} }
@@ -363,7 +363,7 @@ The speech model calls one of your tools. Answer with [ToolCallResponse](#toolca
 
 Drop all audio that has not played yet. `PlaybackClearBuffer` has no fields.
 
-On `{{defaultSpeechModel}}`, it arrives each time the caller starts speaking, also when nothing is playing. The proto file marks it soft deprecated in favour of [VadStateEvent](#vadstateevent). The preview model sends it differently, as in [Stop playback when the caller interrupts](/realtime/guide#stop-playback-when-the-caller-interrupts).
+On `{{defaultSpeechModel}}`, it arrives each time the caller starts speaking, also when nothing is playing. The proto file marks it soft deprecated in favour of [VadStateEvent](#vadstateevent). The preview model sends it differently, as in [Stop playback when the caller interrupts](/realtime/stream-audio#stop-playback-when-the-caller-interrupts).
 
 ### VadStateEvent
 

@@ -131,17 +131,28 @@
         "icon": "wave-square",
         "groups": [
           {
-            "group": "Realtime API",
-            "pages": [
-              "realtime/guide",
-              "realtime/from-openai-realtime"
-            ]
-          },
-          {
             "group": "Frameworks",
             "pages": [
               "realtime/livekit",
               "realtime/pipecat"
+            ]
+          },
+          {
+            "group": "Protocol",
+            "pages": [
+              "realtime/sessions",
+              "realtime/stream-audio",
+              "realtime/control-conversation",
+              "realtime/tools",
+              "realtime/browser-and-mobile",
+              "realtime/experiments",
+              "realtime/from-openai-realtime"
+            ]
+          },
+          {
+            "group": "VAD API",
+            "pages": [
+              "realtime/detect-speech"
             ]
           }
         ]
@@ -203,7 +214,7 @@
               "api-reference/llm-generation-strategies/v2/update",
               "api-reference/llm-generation-strategies/v2/delete",
               {
-                "group": "v1 (deprecated)",
+                "group": "v1",
                 "pages": [
                   "api-reference/llm-generation-strategies/list",
                   "api-reference/llm-generation-strategies/create",
@@ -306,6 +317,11 @@
   },
   "navbar": {
     "links": [
+      {
+        "label": "Support",
+        "icon": "life-ring",
+        "href": "mailto:support@deepslate.eu"
+      },
       {
         "label": "Discord",
         "icon": "discord",
@@ -438,7 +454,11 @@
     "defaultSpeechModel": "opal-v2.1",
     "previewSpeechModel": "opal-v3.0-preview",
     "idleTimeoutSeconds": "30",
+    "previewIdleTimeoutSeconds": "120",
     "contextWindowTokens": "81,920",
+    "previewContextWindowTokens": "129,024",
+    "outboundNoSpeechHangupSeconds": "20",
+    "toolWebhookConnectTimeoutSeconds": "30",
     "starterCreditEur": "5",
     "onboardingCreditEur": "10",
     "hookResponseTimeoutSeconds": "30",
@@ -479,7 +499,9 @@
     "sdkMinPythonVersion": "3.10",
     "pipecatMinPythonVersion": "3.11",
     "pipecatMinVersion": "1.13",
-    "vadConcurrencyLimit": "100"
+    "vadConcurrencyLimit": "100",
+    "livekitAgentsMinVersion": "1.7.1",
+    "livekitAgentsMaxVersion": "1.9.0"
   },
   "description": "Developer documentation for Deepslate: speech-to-speech voice agents on the Opal speech models, through the platform, LiveKit, Pipecat or the Realtime API.",
   "redirects": [
@@ -497,15 +519,15 @@
     },
     {
       "source": "/concepts",
-      "destination": "/realtime/guide"
+      "destination": "/realtime/sessions"
     },
     {
       "source": "/websocket",
-      "destination": "/realtime/guide"
+      "destination": "/realtime/stream-audio"
     },
     {
       "source": "/webrtc",
-      "destination": "/realtime/livekit#browser-and-mobile-apps"
+      "destination": "/realtime/browser-and-mobile"
     },
     {
       "source": "/sdks",
@@ -526,6 +548,10 @@
     {
       "source": "/voice-cloning",
       "destination": "/platform/voice-cloning"
+    },
+    {
+      "source": "/realtime/guide",
+      "destination": "/realtime/stream-audio"
     },
     {
       "source": "/data-retention",
