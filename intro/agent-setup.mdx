@@ -1,0 +1,57 @@
+---
+title: "Agent Setup Instructions"
+description: "The steps a coding agent follows to set up Deepslate."
+type: "agent-entry"
+keywords:
+  - "coding agent"
+  - "setup prompt"
+  - "Claude Code"
+  - "Cursor"
+  - "Codex"
+  - "MCP"
+---
+
+You are a coding agent setting up Deepslate in the user's project. Follow these steps in order. These instructions are published at [docs.deepslate.eu/intro/agent-setup.md](https://docs.deepslate.eu/intro/agent-setup.md), so you can check them again.
+
+## Rules for the whole setup
+
+- Read the API key from the `DEEPSLATE_API_KEY` environment variable. Never ask the user to paste it into the chat, never print it and never commit it.
+- Look up endpoints, fields and speech model ids in these docs. Never invent them.
+- Ask the user before any request that costs money.
+- Never place a real phone call without the user's confirmation.
+- Ask before you edit `AGENTS.md`, `CLAUDE.md` or other agent instruction files.
+
+## Set up Deepslate
+
+<Steps>
+  <Step title="Connect the docs MCP server">
+    If the tool `search_deepslate` is not available, help the user connect the docs MCP server. The command for each coding agent is on [Build with a Coding Agent](https://docs.deepslate.eu/intro/coding-agents.md). The server needs no sign-in.
+
+    Without the server, read the docs as Markdown. The [docs index](https://docs.deepslate.eu/llms.txt) lists every page, and each page URL with `.md` appended returns that page.
+  </Step>
+  <Step title="Ask for the integration path">
+    Read the [overview](https://docs.deepslate.eu/intro/overview.md). Then ask the user which of the four paths fits: the platform, LiveKit, Pipecat or the Realtime API. If the project already depends on LiveKit or Pipecat, suggest that path, but let the user decide.
+  </Step>
+  <Step title="Check the credentials">
+    The user creates the API key in the dashboard under **API Keys**. The same page shows the vendor id and the organization id. Ask the user to export these variables, then check that each one is set without printing its value:
+
+    ```text
+    DEEPSLATE_API_KEY
+    DEEPSLATE_VENDOR_ID
+    DEEPSLATE_ORGANIZATION_ID
+    ```
+  </Step>
+  <Step title="Follow the quickstart">
+    Open the quickstart of the chosen path and follow it step by step. Install Python packages into a virtual environment.
+
+    | Path | Quickstart |
+    | --- | --- |
+    | Platform | [quickstart-platform.md](https://docs.deepslate.eu/intro/quickstart-platform.md) |
+    | LiveKit | [quickstart-livekit.md](https://docs.deepslate.eu/intro/quickstart-livekit.md) |
+    | Pipecat | [quickstart-pipecat.md](https://docs.deepslate.eu/intro/quickstart-pipecat.md) |
+    | Realtime API | [quickstart-realtime-api.md](https://docs.deepslate.eu/intro/quickstart-realtime-api.md) |
+  </Step>
+  <Step title="Verify and report">
+    Run the quickstart's sample and compare the result with its expected output. On the platform path, ask the user to place the browser test call instead. Then print `Deepslate setup complete`, followed by the path, the files you changed and the quickstart's next steps. Finally, offer to add the Deepslate block from [Build with a Coding Agent](https://docs.deepslate.eu/intro/coding-agents.md) to the project's `AGENTS.md`.
+  </Step>
+</Steps>

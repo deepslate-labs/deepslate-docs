@@ -1,8 +1,9 @@
 ---
-title: "What's Different in Opal v3"
-description: "What you will notice when you test the preview speech model."
+title: "Version 3"
+description: "What changes when you test the preview speech model."
 type: "reference"
 keywords:
+  - "Opal 3"
   - "Opal v3"
   - "opal-v3.0-preview"
   - "opal-v2.1"
@@ -23,7 +24,7 @@ keywords:
 import AgentSaysNumbersWrong from "/snippets/troubleshooting/agent-says-numbers-wrong.mdx";
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
 
-Opal v3 is available as the preview speech model `{{previewSpeechModel}}` for testing; do not use it in production. A client written for `{{defaultSpeechModel}}` connects unchanged, and preview behaviour can change without notice.
+Opal 3 is available as the preview speech model `{{previewSpeechModel}}` for testing; do not use it in production. A client written for `{{defaultSpeechModel}}` connects unchanged, and preview behaviour can change without notice. To try it, follow [Choose a Speech Model](/intro/choose-speech-model).
 
 ## Differences
 
@@ -85,7 +86,7 @@ The list starts with what you hear on a call. Settings that bring back the earli
     An idle timeout ends with `SessionEnded`, not with an error. Errors carry a stable `code`, and their texts differ from `{{defaultSpeechModel}}`.
 
     ```text
-    event                     Opal v2.1                  Opal v3
+    event                     Opal 2.1                   Opal 3
     idle timeout              ERROR_SESSION, close 1001  SessionEnded IDLE_TIMEOUT, close 1000
     error caused by client    close 1001                 close 1008
     error caused by service   close 1001                 close 1011
@@ -130,27 +131,6 @@ The list starts with what you hear on a call. Settings that bring back the earli
     The preview model ignores `noise-reduction:1` without an error. Its replacement `voice-isolation:1` is off by default.
   </Accordion>
 </AccordionGroup>
-
-## Try Opal v3
-
-Your organization enables the preview model once, under **Organization**, **General**, **Experiments**. After that, it cannot be switched off for the organization again.
-
-<Warning>
-  Sessions on `{{previewSpeechModel}}` are always retained and used for training. A Realtime API handshake that sends a header limiting retention, such as `X-Deepslate-Retain-Zero-Data: true`, fails with `400`.
-</Warning>
-
-| Path | Where to select it |
-| --- | --- |
-| Platform | **Speech model** in the generation strategy (dashboard: **Model**) |
-| REST API | `parameters.model` of the generation strategy |
-| Realtime API | suffix of the connection URL |
-| LiveKit, Pipecat | `model` option |
-
-On the Realtime API, the connection URL ends with the speech model id:
-
-```text inline
-{{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/{{previewSpeechModel}}
-```
 
 ## Troubleshooting
 

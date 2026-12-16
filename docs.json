@@ -51,7 +51,9 @@
           {
             "group": "Opal",
             "pages": [
+              "intro/opal",
               "intro/models",
+              "intro/choose-speech-model",
               "intro/opal-v3"
             ]
           },
@@ -66,7 +68,6 @@
             "group": "Trust",
             "pages": [
               "intro/data-retention",
-              "intro/hosting-and-subprocessors",
               "intro/compliance"
             ]
           },
@@ -482,8 +483,12 @@
       "destination": "/intro/overview"
     },
     {
+      "source": "/api-reference",
+      "destination": "/api-reference/introduction"
+    },
+    {
       "source": "/opal",
-      "destination": "/intro/models"
+      "destination": "/intro/opal"
     },
     {
       "source": "/concepts",
@@ -520,6 +525,10 @@
     {
       "source": "/data-retention",
       "destination": "/intro/data-retention"
+    },
+    {
+      "source": "/intro/hosting-and-subprocessors",
+      "destination": "/intro/compliance"
     },
     {
       "source": "/prompt-engineering/prompt-variables",

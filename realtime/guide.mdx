@@ -33,19 +33,12 @@ Your client holds one WebSocket per conversation and exchanges protobuf messages
 sequenceDiagram
     participant C as Your client
     participant S as Realtime API
-    C->>S: WebSocket upgrade with API key
-    C->>S: InitializeSessionRequest
+    C->>S: Connect and send InitializeSessionRequest
     S-->>C: SessionReady
-    C->>S: UserInput with audio, in real time
-    S-->>C: VadStateEvent as the caller starts and stops speaking
-    S-->>C: ResponseBegin
-    S-->>C: ModelTextFragment and ModelAudioChunk
-    S-->>C: ResponseEnd
-    Note over C,S: When the speech model calls a tool
+    C->>S: Caller audio as UserInput
+    S-->>C: Reply as text and audio
     S-->>C: ToolCallRequest
     C->>S: ToolCallResponse
-    S-->>C: Reply that uses the result
-    Note over C,S: End of the conversation
     C->>S: Close the WebSocket
 ```
 
@@ -106,12 +99,12 @@ Without `tts_configuration`, replies are text only; [Choose a Voice](/platform/v
 
 Stream the caller's audio as `UserInput` messages in the input format you configured. The service accepts these formats:
 
-```text
-Sample formats  UNSIGNED_8_BIT, SIGNED_16_BIT, SIGNED_32_BIT, FLOAT_32_BIT, FLOAT_64_BIT
-Float samples   -1.0 to 1.0
-Sample rate     any rate above 0 Hz
-Channels        1 or more, interleaved
-```
+| Property | Accepted |
+| --- | --- |
+| Sample formats | `UNSIGNED_8_BIT`, `SIGNED_16_BIT`, `SIGNED_32_BIT`, `FLOAT_32_BIT`, `FLOAT_64_BIT` |
+| Float samples | `-1.0` to `1.0` |
+| Sample rate | Any rate above 0 Hz |
+| Channels | 1 or more, interleaved |
 
 Send audio no faster than real time. The service accepts a burst of up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice. If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error. The service resamples all input to 16 kHz mono before it processes it.
 
@@ -119,12 +112,12 @@ Send audio no faster than real time. The service accepts a burst of up to {{audi
 
 A reply streams as a sequence of messages. Play the audio chunks in the order they arrive.
 
-```text
-ResponseBegin       a reply starts
-ModelTextFragment   text of the reply, as the speech model writes it
-ModelAudioChunk     audio of the reply, only with a voice configured
-ResponseEnd         no more audio for this reply
-```
+| Message | Meaning |
+| --- | --- |
+| `ResponseBegin` | A reply starts |
+| `ModelTextFragment` | Reply text, as the speech model writes it |
+| `ModelAudioChunk` | Reply audio, only with a voice configured |
+| `ResponseEnd` | No more audio for this reply |
 
 If your client buffers audio before it plays it, report the bytes played with `PlaybackPositionReport`. Without reports, the service assumes your client plays the audio in real time as it arrives.
 
@@ -145,11 +138,11 @@ On `{{previewSpeechModel}}`, the clear only follows if the service decides to cu
 
 Your client defines the tools and runs them. Send the definitions after `SessionReady`; each new list replaces the previous one.
 
-```text
-UpdateToolDefinitionsRequest   client to server: name, description and JSON Schema of each tool
-ToolCallRequest                server to client: the speech model calls a tool, with a call id
-ToolCallResponse               client to server: the result, with the same call id
-```
+| Message | Direction | Carries |
+| --- | --- | --- |
+| `UpdateToolDefinitionsRequest` | To the service | Name, description and JSON Schema per tool |
+| `ToolCallRequest` | To your client | A tool call with a call id |
+| `ToolCallResponse` | To the service | The result, with the same call id |
 
 Answer every `ToolCallRequest`, also when the tool fails. The service waits for your answer without a deadline, and the idle timeout pauses while a call is open. An answer with an unknown call id ends the session. Tools on the platform are covered in [Custom Tools](/platform/tools).
 

@@ -8,6 +8,7 @@ keywords:
   - "Claude Code"
   - "Cursor"
   - "Codex"
+  - "VS Code"
   - "MCP"
   - "AGENTS.md"
   - "llms.txt"
@@ -16,11 +17,13 @@ keywords:
 
 ## Setup prompt
 
-Open your coding agent in your project folder and paste this prompt. The agent asks you which integration path fits before it writes code.
+Open your coding agent in your project folder and paste this prompt:
 
 ```text Setup prompt
-Set up Deepslate in this project. Use the Deepslate docs MCP server at {{docsUrl}}/mcp, or help me connect it. Read {{docsUrl}}/intro/overview.md, ask me which integration path fits, then follow that path's quickstart. Read the API key from the DEEPSLATE_API_KEY environment variable; never ask me to paste it into the chat. Ask before any request that costs money. Never place a real phone call without my confirmation.
+Set up Deepslate in this project. Fetch {{docsUrl}}/intro/agent-setup.md and follow it.
 ```
+
+The prompt points your agent to the [agent setup instructions](/intro/agent-setup). The agent asks you which integration path fits before it writes code, and it asks before any request that costs money.
 
 ## Connect the docs MCP server
 
@@ -37,7 +40,11 @@ The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and r
     Check the connection with `claude mcp list`.
   </Tab>
   <Tab title="Cursor">
-    Open the command palette with <kbd>Cmd+Shift+P</kbd> (<kbd>Ctrl+Shift+P</kbd> on Windows), search for `Open MCP settings` and click **Add custom MCP**. Add the server to `mcp.json`:
+    Click the button and confirm the installation in Cursor:
+
+    <a className="ds-connect ds-connect-cursor" href="cursor://anysphere.cursor-deeplink/mcp/install?name=deepslate-docs&config=eyJuYW1lIjoiZGVlcHNsYXRlLWRvY3MiLCJ1cmwiOiJodHRwczovL2RvY3MuZGVlcHNsYXRlLmV1L21jcCJ9">Connect to Cursor</a>
+
+    To add the server by hand, put it into `.cursor/mcp.json` in your project, or into `~/.cursor/mcp.json` for all projects:
 
     ```json mcp.json
     {
@@ -50,6 +57,11 @@ The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and r
     ```
 
     Check the connection by asking in Cursor's chat: "What tools do you have available?"
+  </Tab>
+  <Tab title="VS Code">
+    Click the button and confirm the installation in VS Code:
+
+    <a className="ds-connect ds-connect-vscode" href="vscode:mcp/install?%7B%22name%22%3A%22deepslate-docs%22%2C%22url%22%3A%22https%3A%2F%2Fdocs.deepslate.eu%2Fmcp%22%7D">Connect to VS Code</a>
   </Tab>
   <Tab title="Codex">
     Add the server to `~/.codex/config.toml`:

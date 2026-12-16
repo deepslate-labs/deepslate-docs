@@ -40,6 +40,7 @@ A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint eac
   <Accordion title="Tool Specification" icon="file-code">
     The tool in OpenAI function format, as in the example below. The description tells the speech model when to call the tool.
 
+    - Dashboard: the field opens on the **Builder** tab. To paste JSON, open the **JSON** tab and click **Edit JSON**.
     - REST: `schema`, a string that holds the JSON.
     - The `name` in the specification replaces **Tool Name**.
 
@@ -84,6 +85,7 @@ A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint eac
   <Accordion title="HTTP Headers" icon="key">
     Fixed headers the platform adds to every request, for example an access token for your endpoint.
 
+    - Dashboard: click **Add Header** and fill in name and value.
     - REST: `headers`, a list of `name` and `value` pairs.
     - An object such as `{"Authorization": "..."}` is accepted but not stored.
   </Accordion>
@@ -109,7 +111,7 @@ The voice agent uses the tool from its next call.
       Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
     </Step>
     <Step title="Fill in the fields and save">
-      Enter the fields described above and click **Save**.
+      Enter the fields described above and click **Apply**. Then click **Save** on the voice agent.
     </Step>
   </Steps>
 </Visibility>
@@ -217,11 +219,11 @@ An MCP tool (type `mcp`) gives the voice agent every tool of your MCP server. Ad
 
 On the Realtime API, your client defines and runs the tools with three messages. The speech model waits for your client's response without a deadline.
 
-```text
-UpdateToolDefinitionsRequest   client to server: each ToolDefinition with name, description and JSON Schema
-ToolCallRequest                server to client: the speech model calls a tool
-ToolCallResponse               client to server: the result for that call
-```
+| Message | Direction | Carries |
+| --- | --- | --- |
+| `UpdateToolDefinitionsRequest` | To the service | Name, description and JSON Schema per tool |
+| `ToolCallRequest` | To your client | A tool call with a call id |
+| `ToolCallResponse` | To the service | The result for that call |
 
 <Columns cols={2}>
   <Card title="Realtime API reference" icon="plug" href="/api-reference/realtime">

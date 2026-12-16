@@ -45,7 +45,7 @@ Quote dashboard labels exactly and in bold. Name pages, headings and URLs after 
 
 ## Facts
 
-- Numbers and strings that appear on more than one page are variables in the `variables` object of `docs.json`, used as `{{camelCaseName}}`. Never type such a value by hand. Variables do not work in frontmatter or inside a link target; write a URL variable bare so it becomes an autolink. Keep the variables inline in `docs.json`: `mint validate` does not resolve a `$ref` file.
+- Numbers and strings that appear on more than one page are variables in the `variables` object of `docs.json`, used as `{{camelCaseName}}`. Never type such a value by hand. Variables do not work in frontmatter or inside a link target; type such a URL out inside a labelled link, never as a bare URL. Keep the variables inline in `docs.json`: `mint validate` does not resolve a `$ref` file.
 - Tables of facts (errors, limits) are plain Markdown tables in `snippets/data/`. No JavaScript data imports: they do not reach the Markdown export.
 - A fact marked unverified in the facts area is not published.
 - Troubleshooting entries live once in `snippets/troubleshooting/`, one file per entry, 50 to 150 words. Layout: the file is one `<Accordion title="symptom in the reader's words" icon="...">` with a distinct icon; no frontmatter, no heading. Inside, in this order: one or two plain sentences on the cause without code font (name the speech model or path first if the entry applies only there); the fix as a short numbered list with one action per line; values, field names and payloads below the steps in a small code block or a table of at most 3 columns (for example Where and Setting), never inline; one plain sentence starting "To check, ...". At most one code span and one bold dashboard label per sentence. Pages include entries by import (`import BotInterrupts from "/snippets/troubleshooting/bot-interrupts.mdx";` then `<BotInterrupts />` inside an `<AccordionGroup>`); never restate them. Do not use `<Snippet file=...>`: it does not reach the Markdown export.
@@ -98,12 +98,13 @@ Readers skim. Design every page for scanning first; put detail behind an expand.
 
 - Rhythm: one or two sentences, then an element (code, card, steps, accordion, diagram), then the next heading. No heading followed by several paragraphs.
 - Tables: at most 3 columns. Headers of 1 to 3 words. Cells of a few words, never a sentence. If a cell needs a sentence, the content is not a table: use accordions with icons, cards, or a short list.
-- Never place two tables in a row, and at most two per page outside reference pages. Vary the format: cards, accordions, steps, a short example, a diagram.
+- Never place two tables in a row, and at most two per page outside reference pages. Vary the format: cards, accordions, steps, a short example, a diagram. Two-column tables of labels and values (fields, enum values, accepted formats, mappings) do not count toward that limit.
+- Facts as labels and values go into a two-column table, never into a text block aligned with spaces. Code blocks are for what the reader copies: URLs, headers, commands, payloads.
 - Options, settings and choices with explanations: one `<Accordion>` per item with an `icon`, title of a few words, explanation inside. Group them with `<AccordionGroup>`.
 - Links to other pages that matter: `<Card>` with `icon` and a one-line subtitle, in `<Columns>`.
 - How parts relate: a Mermaid diagram, not prose. Lay it out top to bottom with at most about 8 nodes, and check that it is legible in the preview.
 - Show an example instead of describing a format. Put the example value in a code block, not in a table header.
-- Keep sentences readable: at most one code span and one bold label per sentence. A dashboard click path may name its labels in one sentence ("click **Bots**, then **New Bot**"). When a sentence would need several field names or values, move them into a small code block or a two-column table below it.
+- Keep sentences readable: at most one code span and one bold label per sentence. A dashboard click path may name its labels in one sentence ("click **Bots**, then **New Bot**"). When a sentence would need several field names or values, move them into a two-column table below it, or into a small code block if the reader copies them.
 - Icons are Font Awesome names (`phone`, `wave-square`, `robot`). Use one per card or accordion; pick icons that tell items apart.
 
 ## Site design
@@ -127,6 +128,7 @@ The owner approved this design on 2026-12-15. New pages follow it; do not change
 
 - Steps of a procedure stay in the page flow. Tabs only for language, SDK or coding agent variants. Accordions for items the reader picks from (settings, options, symptoms); never for a required step.
 - `<Steps>` for procedures. Cards only for links.
+- Mark an experimental option. If it is a whole accordion, add `className="ds-experimental"` to the `<Accordion>` and put `<ExperimentalNote />` (import from `/snippets/experimental-note.mdx`) as the first line of its body. Otherwise put `<Experimental />` (import from `/snippets/experimental.mdx`) as the first line of its section.
 - Callouts sparingly and never back to back: `<Note>` for skippable information, `<Warning>` for data loss, cost or security.
 - `<Visibility for="humans">` for dashboard click paths and `<Visibility for="agents">` for the REST equivalent when both exist.
 - Internal links are root-relative (`/platform/sip-setup`). Link text says where the link goes. Generated files (`/llms.txt`, `/llms-full.txt`, `.md` pages) are not pages: write them as full URLs.
@@ -144,7 +146,7 @@ Match the format and length of the exemplar for the page type you are writing.
 | overview | `intro/overview.mdx` |
 | quickstart | `intro/quickstart-realtime-api.mdx` |
 | how-to | `platform/turn-taking.mdx` |
-| concept | `intro/models.mdx` |
+| concept | `intro/opal.mdx` |
 | reference | `platform/prompt-variables.mdx` |
 | troubleshooting | `intro/troubleshooting.mdx` |
 | agent-entry | `intro/coding-agents.mdx` |

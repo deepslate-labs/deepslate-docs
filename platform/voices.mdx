@@ -17,6 +17,10 @@ keywords:
   - "Stimmen"
   - "Stimmen-ID"
   - "Sprachausgabe"
+  - "accent"
+  - "language"
+  - "Akzent"
+  - "Sprache"
   - "Voicebot"
   - "Telefonbot"
   - "KI-Telefonassistent"
@@ -24,6 +28,7 @@ keywords:
 ---
 
 import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
+import AgentSpeaksWithAccent from "/snippets/troubleshooting/agent-speaks-with-accent.mdx";
 
 The speech model decides what a voice agent says, and the voice you choose speaks it. On the platform, the voice is part of the generation strategy (dashboard: **Model**); on the Realtime API, you set it per session.
 
@@ -34,7 +39,7 @@ The speech model decides what a voice agent says, and the voice you choose speak
 
 ## Kinds of voice
 
-Every voice has a language, shown as its **Locale** in the dashboard.
+Every voice has a language, shown as its **Locale** in the dashboard. In any other language, the voice speaks with the accent of its own language, so pick a voice whose **Locale** is the language your voice agent speaks.
 
 <AccordionGroup>
   <Accordion title="Deepslate voices" icon="waveform-lines">
@@ -88,7 +93,7 @@ Every voice agent that uses the generation strategy speaks with the new voice fr
       In the sidebar, click **Bots**. Open the **Models** tab and select the generation strategy your voice agent uses.
     </Step>
     <Step title="Pick the voice and save">
-      In **Voice**, search for the voice, listen to its preview, select it and save.
+      Under **Audio Settings**, open the voice picker, play the previews, select a voice and save.
     </Step>
   </Steps>
 </Visibility>
@@ -156,7 +161,7 @@ Speech audio arrives in the format you set in `output_audio_line`. Deepslate voi
 ## Check the result
 
 <Visibility for="humans">
-  Place a test call to the voice agent and open it under **Sessions**. The **Details** tab names the voice the call used.
+  Place a test call to the voice agent and open it under **Sessions**. The **Details** panel names the voice the call used.
 </Visibility>
 
 On the Realtime API, ask a question once the session is ready. The reply arrives as `ModelAudioChunk` messages in the chosen voice.
@@ -164,5 +169,6 @@ On the Realtime API, ask a question once the session is ready. The reply arrives
 ## Troubleshooting
 
 <AccordionGroup>
+  <AgentSpeaksWithAccent />
   <ElevenLabsVoiceFailsOnRealtimeApi />
 </AccordionGroup>

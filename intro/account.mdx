@@ -16,8 +16,6 @@ keywords:
   - "API token"
   - "vendor id"
   - "organization id"
-  - "preview model"
-  - "experiments"
   - "Konto"
   - "Organisation"
   - "Mitglieder"
@@ -73,7 +71,7 @@ In the sidebar, click **Organization** and open the **General** tab. Each sectio
   </Accordion>
 
   <Accordion title="Experiments" icon="flask">
-    Turns on the preview speech model `{{previewSpeechModel}}` for the organization. See [Enable the preview speech model](#enable-the-preview-speech-model).
+    Turns on the preview speech model `{{previewSpeechModel}}` for the organization. See [Choose a Speech Model](/intro/choose-speech-model#enable-the-preview-speech-model).
   </Accordion>
 
   <Accordion title="Contact Person" icon="address-card">
@@ -107,7 +105,7 @@ An organization has two roles. Every member you invite becomes ADMIN; to restric
     Click **Organization**, open the **Members** tab and click **Invite**. Enter first name, last name and email, then click **Invite**.
   </Step>
   <Step title="Change the role">
-    Click the member's row. Under **Permissions**, select VIEWER and clear ADMIN.
+    In the member's row, click the pencil icon **Edit permissions**. Select VIEWER and clear ADMIN; each change applies at once.
   </Step>
 </Steps>
 
@@ -131,26 +129,7 @@ An API key authenticates the REST API and the Realtime API. Every API key has ad
   </Step>
 </Steps>
 
-To revoke a key, open its menu in the list and click **Revoke**. A revoked key stops working and cannot be reactivated. API keys exist only in the dashboard; the REST API has no endpoint to create or revoke them.
-
-## Enable the preview speech model
-
-The **Experiments** section turns on `{{previewSpeechModel}}` for the whole organization. The section is on the **General** tab, which appears after company onboarding.
-
-<Warning>
-  Enabling the preview model allows Deepslate to record, store and use preview session data for evaluation and training. This applies even if your organization has zero data retention.
-</Warning>
-
-<Steps>
-  <Step title="Start enabling">
-    Click **Organization**, open the **General** tab and click **Enable** in the **Experiments** section.
-  </Step>
-  <Step title="Accept the terms">
-    In the dialog "Enable preview model?", check both boxes and click **Agree and enable**. The section then shows **Enabled**.
-  </Step>
-</Steps>
-
-Your generation strategies and Realtime API sessions can then use `{{previewSpeechModel}}`. Preview models are not recommended for production use. Once enabled, the preview model cannot be switched off again.
+To revoke a key, click **Revoke** in its row and confirm. A revoked key stops working and cannot be reactivated. API keys exist only in the dashboard; the REST API has no endpoint to create or revoke them.
 
 ## Troubleshooting
 

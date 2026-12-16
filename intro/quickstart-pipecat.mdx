@@ -38,13 +38,15 @@ You end up with a voice agent in a Pipecat pipeline that you talk to through you
 
 <Steps>
   <Step title="Install the packages">
-    Run this command in an empty directory. The `local` extra installs PyAudio for the microphone and speakers.
+    Run these commands in an empty directory. The `local` extra installs PyAudio for the microphone and speakers.
 
-    ```bash inline
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
     pip install deepslate-pipecat "pipecat-ai[local]>={{pipecatMinVersion}}"
     ```
 
-    On macOS, PyAudio needs PortAudio. Install it first with `brew install portaudio`.
+    PyAudio needs PortAudio. Install it first: on macOS with `brew install portaudio`, on Debian or Ubuntu with `sudo apt install portaudio19-dev python3-dev`.
   </Step>
   <Step title="Set your credentials">
     Export the four values from the prerequisites:

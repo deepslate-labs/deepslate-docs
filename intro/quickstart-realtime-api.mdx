@@ -33,7 +33,7 @@ You end up with a script that opens a Realtime API session, asks a question and 
 
 <Steps>
   <Step title="Install the package">
-    Run this command in an empty directory:
+    Run these commands in an empty directory:
 
     <Tabs>
       <Tab title="Node.js">
@@ -42,7 +42,9 @@ You end up with a script that opens a Realtime API session, asks a question and 
         ```
       </Tab>
       <Tab title="Python">
-        ```bash inline
+        ```bash
+        python3 -m venv .venv
+        source .venv/bin/activate
         pip install "deepslate-core>=0.1.28"
         ```
       </Tab>

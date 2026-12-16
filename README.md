@@ -1,15 +1,11 @@
 # Deepslate documentation
 
-Source of [docs.deepslate.eu](https://docs.deepslate.eu): guides and API reference for building voice agents on Opal, the Deepslate speech-to-speech model, through the platform, LiveKit, Pipecat or the Realtime API.
-
-- Read the docs: https://docs.deepslate.eu
-- SDK source and SDK issues: [deepslate-labs/deepslate-sdks](https://github.com/deepslate-labs/deepslate-sdks)
-- Index for AI tools: https://docs.deepslate.eu/llms.txt
+Source of the Deepslate documentation available at [docs.deepslate.eu](https://docs.deepslate.eu).
 
 ## Report a problem or suggest a change
 
 - Wrong, outdated or unclear page: [open an issue](https://github.com/deepslate-labs/deepslate-docs/issues/new) or open a pull request against `main`.
-- Product or account question: write to [support@deepslate.eu](mailto:support@deepslate.eu). This repository only tracks documentation.
+- Product or account question: write to [support@deepslate.eu](mailto:support@deepslate.eu).
 - Security report: write to [info@deepslate.eu](mailto:info@deepslate.eu).
 
 ## Run locally

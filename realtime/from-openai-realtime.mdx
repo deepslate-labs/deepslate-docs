@@ -87,11 +87,11 @@ The server sends these in return:
 
 OpenAI's `server_vad` settings move into the VAD configuration of the initialize request. These fields do the same job:
 
-```text
-silence_duration_ms   ->  stop_duration
-prefix_padding_ms     ->  backbuffer_duration
-threshold             ->  confidence_threshold, min_volume
-```
+| OpenAI | Deepslate |
+| --- | --- |
+| `silence_duration_ms` | `stop_duration` |
+| `prefix_padding_ms` | `backbuffer_duration` |
+| `threshold` | `confidence_threshold`, `min_volume` |
 
 Durations are protobuf `Duration` messages, not milliseconds. The Realtime API applies no defaults there, so send all five fields and start from the values in [Turn Taking](/platform/turn-taking).
 
@@ -175,10 +175,10 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
     ```
   </Tab>
   <Tab title="Node.js">
-    Install the Deepslate plugin:
+    Install the Deepslate plugin. It supports `@livekit/agents` 1.7.1 to 1.9.0, so pin that version:
 
     ```bash inline
-    npm install @deepslate-labs/livekit
+    npm install @deepslate-labs/livekit @livekit/agents@1.9.0 "@livekit/rtc-node@^0.13.34"
     ```
 
     Before, with the OpenAI plugin:
@@ -209,11 +209,11 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
 
 Beyond the model line, these settings move:
 
-```text
-OPENAI_API_KEY   ->  the three DEEPSLATE_* variables
-voice            ->  tts_config (Node.js: ttsConfig)
-turn_detection   ->  vad_config in milliseconds (Node.js: vad)
-```
+| OpenAI | Deepslate |
+| --- | --- |
+| `OPENAI_API_KEY` | The three `DEEPSLATE_*` variables |
+| `voice` | `tts_config` (Node.js: `ttsConfig`) |
+| `turn_detection` | `vad_config` in milliseconds (Node.js: `vad`) |
 
 Without a TTS configuration, the model replies with text only.
 
@@ -272,13 +272,13 @@ await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
 
 Beyond the service line, these settings move:
 
-```text
-OPENAI_API_KEY       ->  the three DEEPSLATE_* variables
-model                ->  DEEPSLATE_MODEL, default {{defaultSpeechModel}}
-system_instruction   ->  system_prompt
-voice                ->  tts_config
-turn_detection       ->  vad_config=DeepslateVadConfig(...) in milliseconds
-```
+| OpenAI | Deepslate |
+| --- | --- |
+| `OPENAI_API_KEY` | The three `DEEPSLATE_*` variables |
+| `model` | `DEEPSLATE_MODEL`, default `{{defaultSpeechModel}}` |
+| `system_instruction` | `system_prompt` |
+| `voice` | `tts_config` |
+| `turn_detection` | `vad_config=VadConfig(...)` in milliseconds |
 
 Without `tts_config`, the service replies with text only.
 

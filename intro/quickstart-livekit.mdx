@@ -39,7 +39,7 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
 
 <Steps>
   <Step title="Install the plugin">
-    Run this command in an empty directory:
+    Run these commands in an empty directory:
 
     <Tabs>
       <Tab title="Node.js">
@@ -48,7 +48,9 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
         ```
       </Tab>
       <Tab title="Python">
-        ```bash inline
+        ```bash
+        python3 -m venv .venv
+        source .venv/bin/activate
         pip install deepslate-livekit
         ```
       </Tab>

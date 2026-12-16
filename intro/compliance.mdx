@@ -1,6 +1,6 @@
 ---
 title: "Compliance"
-description: "Certifications, data processing agreement and AI Act answers for your review."
+description: "Answers for your security and data protection review of Deepslate."
 type: "reference"
 keywords:
   - "compliance"
@@ -15,8 +15,20 @@ keywords:
   - "training"
   - "security"
   - "trust center"
+  - "hosting"
+  - "EU hosting"
+  - "data location"
+  - "subprocessors"
+  - "sub-processors"
+  - "ElevenLabs"
+  - "SIP provider"
+  - "Deepslate GmbH"
+  - "Rooms Technology GmbH"
   - "AVV"
   - "Auftragsverarbeitungsvertrag"
+  - "Unterauftragsverarbeiter"
+  - "Serverstandort"
+  - "Hosting in der EU"
   - "DSGVO"
   - "TOM"
   - "Zertifizierung"
@@ -28,13 +40,13 @@ keywords:
   - "bot"
 ---
 
-Deepslate keeps its certificates and compliance documents in the trust center: {{trustUrl}}
+Deepslate keeps its certificates, its subprocessor list and its published compliance documents in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566).
 
 ## Certifications and documents
 
 <AccordionGroup>
   <Accordion title="Is Deepslate ISO 27001 certified?" icon="certificate">
-    Yes. Deepslate is ISO 27001 certified. The trust center has the details.
+    Yes. Deepslate is ISO 27001 certified. The certificate and its scope are in the trust center.
   </Accordion>
 
   <Accordion title="Does Deepslate have a BSI C5 attestation?" icon="file-circle-xmark">
@@ -43,22 +55,32 @@ Deepslate keeps its certificates and compliance documents in the trust center: {
 
   <Accordion title="How do I get a data processing agreement?" icon="file-signature">
     Write to {{contactEmail}} for the data processing agreement (German: AVV). Published documents are in the trust center.
+
+    The agreement commits Deepslate to report a personal data breach without undue delay. It also commits Deepslate to announce a new or replaced subprocessor at least 14 days in advance.
   </Accordion>
 
-  <Accordion title="Which company is the contracting party?" icon="building">
-    Deepslate GmbH. For its former name, see [Company name](/intro/hosting-and-subprocessors#company-name).
+  <Accordion title="Which company signs the contract?" icon="building">
+    Deepslate GmbH signs your contract and the data processing agreement. The company was formerly named Rooms Technology GmbH, so agreements and invoices with that name refer to the same company.
   </Accordion>
 </AccordionGroup>
 
-## Data location and storage
+## Data location and subprocessors
 
 <AccordionGroup>
   <Accordion title="Where is my data processed?" icon="earth-europe">
-    In the EU. See [Hosting and Subprocessors](/intro/hosting-and-subprocessors).
+    In the EU. The platform runs on servers in Germany, and the Opal speech models run on servers in Finland.
   </Accordion>
 
   <Accordion title="Who are the subprocessors?" icon="sitemap">
-    The current list is in the trust center. See [Subprocessors](/intro/hosting-and-subprocessors#subprocessors).
+    The current subprocessor list is in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566). The list can change, so these docs do not copy it.
+  </Accordion>
+
+  <Accordion title="ElevenLabs with your own API key" icon="cloud">
+    On the Realtime API, a session with your own ElevenLabs API key sends the text your voice agent speaks to ElevenLabs under your ElevenLabs account. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api).
+  </Accordion>
+
+  <Accordion title="Your SIP provider" icon="phone">
+    Phone calls reach the platform through the SIP provider you connect, under your contract with that provider. See [Connect a Phone Number](/platform/sip-setup).
   </Accordion>
 
   <Accordion title="Can I stop Deepslate from storing call content?" icon="shield-halved">
@@ -82,7 +104,13 @@ Deepslate keeps its certificates and compliance documents in the trust center: {
 
 <AccordionGroup>
   <Accordion title="How do I report a security issue?" icon="bug">
-    Write to {{contactEmail}}.
+    Write to {{contactEmail}}. Include the following in the report:
+
+    1. The affected host, endpoint or SDK version.
+    2. The steps to reproduce the issue.
+    3. What an attacker could do with it.
+
+    Test only with your own organization and its data.
   </Accordion>
 
   <Accordion title="My use case has legal requirements" icon="scale-balanced">

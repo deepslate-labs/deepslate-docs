@@ -1047,6 +1047,118 @@ section[data-component-part] > div:first-child > h4 {
   text-transform: uppercase;
 }
 
+/* 7j. Connect buttons: secondary buttons that install the docs MCP server; the logo is a mask in the text colour. */
+[data-layout-item="article"] a.ds-connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.5rem;
+  padding: 0 1rem 0 0.875rem;
+  border-radius: var(--ds-r-md);
+  background: var(--ds-box);
+  box-shadow: inset 0 0 0 1px var(--ds-stroke);
+  color: var(--ds-text-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition-property: color, background-color, box-shadow, scale;
+  transition-duration: var(--ds-fast);
+  transition-timing-function: var(--ds-ease);
+}
+[data-layout-item="article"] a.ds-connect [data-component-item="link-label"] {
+  border-bottom-width: 0;
+}
+[data-layout-item="article"] a.ds-connect::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background-color: currentColor;
+  -webkit-mask: var(--ds-connect-logo) center / contain no-repeat;
+  mask: var(--ds-connect-logo) center / contain no-repeat;
+}
+.ds-connect-cursor {
+  --ds-connect-logo: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M14.4734 3.9527L8.31773 0.398522C8.22052 0.342485 8.11029 0.312988 7.99809 0.312988C7.88589 0.312988 7.77566 0.342485 7.67846 0.398522L1.52355 3.9527C1.44182 3.99989 1.37394 4.06773 1.32671 4.14942C1.27948 4.23112 1.25457 4.32379 1.25446 4.41816V11.584C1.25457 11.6783 1.27948 11.771 1.32671 11.8527C1.37394 11.9344 1.44182 12.0022 1.52355 12.0494L7.67918 15.6036C7.77636 15.6597 7.8866 15.6893 7.99882 15.6893C8.11103 15.6893 8.22127 15.6597 8.31846 15.6036L14.4741 12.0502C14.5558 12.003 14.6237 11.9351 14.6709 11.8534C14.7182 11.7717 14.7431 11.6791 14.7432 11.5847V4.41743C14.7431 4.32307 14.7182 4.23039 14.6709 4.14869C14.6237 4.067 14.5558 3.99916 14.4741 3.95198L14.4734 3.9527ZM14.0872 4.70543L8.14464 14.9978C8.10464 15.0669 7.99846 15.0385 7.99846 14.9578V8.21889C7.99841 8.15254 7.98092 8.08738 7.94773 8.02993C7.91454 7.97249 7.86682 7.92478 7.80936 7.89161L1.97373 4.52361C1.90391 4.48289 1.93227 4.3767 2.013 4.3767H13.8966C14.0661 4.3767 14.1715 4.55925 14.0872 4.70543Z' fill='black'%3E%3C/path%3E%3C/svg%3E");
+}
+.ds-connect-vscode {
+  --ds-connect-logo: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' fill='black' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M70.9119 99.3171C72.4869 99.9307 74.2828 99.8914 75.8725 99.1264L96.4608 89.2197C98.6242 88.1787 100 85.9892 100 83.5872V16.4133C100 14.0113 98.6243 11.8218 96.4609 10.7808L75.8725 0.873756C73.7862 -0.130129 71.3446 0.11576 69.5135 1.44695C69.252 1.63711 69.0028 1.84943 68.769 2.08341L29.3551 38.0415L12.1872 25.0096C10.589 23.7965 8.35363 23.8959 6.86933 25.2461L1.36303 30.2549C-0.452552 31.9064 -0.454633 34.7627 1.35853 36.417L16.2471 50.0001L1.35853 63.5832C-0.454633 65.2374 -0.452552 68.0938 1.36303 69.7453L6.86933 74.7541C8.35363 76.1043 10.589 76.2037 12.1872 74.9905L29.3551 61.9587L68.769 97.9167C69.3925 98.5406 70.1246 99.0104 70.9119 99.3171ZM75.0152 27.2989L45.1091 50.0001L75.0152 72.7012V27.2989Z'%3E%3C/path%3E%3C/svg%3E");
+}
+@media (hover: hover) {
+  [data-layout-item="article"] a.ds-connect:hover {
+    background: var(--ds-box-hover);
+    box-shadow: inset 0 0 0 1px var(--ds-stroke-hover);
+    color: var(--ds-text-strong);
+  }
+}
+[data-layout-item="article"] a.ds-connect:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--ds-stroke), 0 0 0 2px var(--ds-page), 0 0 0 4px var(--ds-accent-ui);
+}
+
+/* 7k. Experimental marker. Inline: the <Experimental /> snippet, a badge in a tooltip that becomes one chip carrying the info icon.
+   On an accordion: className="ds-experimental" draws the chip after the title; <ExperimentalNote /> opens the body. */
+[data-component-item="tooltip-trigger-label"]:has(> [data-component-item="badge"]),
+.ds-experimental [data-component-item="accordion-title"]::after {
+  border-radius: var(--ds-r-sm);
+  background: var(--ds-sunken);
+  box-shadow: inset 0 0 0 1px var(--ds-stroke);
+  color: var(--ds-text-strong);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: var(--ds-label-weight);
+  letter-spacing: 0.08em;
+  line-height: 1rem;
+  text-transform: uppercase;
+}
+[data-component-item="tooltip-trigger-label"]:has(> [data-component-item="badge"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block: 0.25rem 0.5rem;
+  padding: 0.25rem 0.375rem 0.25rem 0.5rem;
+}
+[data-component-item="tooltip-trigger-label"] > [data-component-item="badge"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+[data-component-item="tooltip-trigger-label"]:has(> [data-component-item="badge"]) [data-component-item="tooltip-trigger-icon"] {
+  display: inline-flex;
+  background: none;
+  color: var(--ds-text-muted);
+}
+[data-component-item="tooltip-trigger-label"]:has(> [data-component-item="badge"]) [data-component-item="tooltip-trigger-icon"] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+@media (hover: hover) {
+  [data-component-item="tooltip-trigger"]:hover > [data-component-item="tooltip-trigger-label"]:has(> [data-component-item="badge"]) {
+    background: var(--ds-box-hover);
+    box-shadow: inset 0 0 0 1px var(--ds-stroke-hover);
+  }
+}
+.ds-experimental [data-component-item="accordion-title"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.ds-experimental [data-component-item="accordion-title"]::after {
+  content: "Experimental";
+  order: 1;
+  padding: 0.125rem 0.375rem;
+}
+.ds-experimental-note {
+  color: var(--ds-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
 /* 8. Table of contents */
 [data-layout-item="table-of-contents"] {
   counter-reset: ds-toc;
@@ -1387,6 +1499,9 @@ html.dark {
 @media (prefers-reduced-motion: no-preference) {
   [data-component-item="card"]:has([data-component-item="card-link"]):active {
     scale: 0.99;
+  }
+  [data-layout-item="article"] a.ds-connect:active {
+    scale: 0.98;
   }
   @media (hover: hover) {
     body:has(.ds-landing) [data-component-item="card"][data-orientation="horizontal"]:hover::before {

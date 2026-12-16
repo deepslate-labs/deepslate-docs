@@ -139,7 +139,7 @@ A Realtime API client lowers playback volume on `PlaybackDuck` with `ducked: tru
 ## Check the result
 
 <Visibility for="humans">
-  Place a call to the agent and open it under **Sessions**. Hover over a bar in the timeline's **User** row to see its **Phase**: **Speech Starting**, **Speaking** or **Speech Ending**. The **Details** tab lists the session's values under **Voice activity detection (VAD)**.
+  Place a call to the agent and open it under **Sessions**. Hover over a bar in the timeline's **User** row to see its **Phase**: **Speech Starting**, **Speaking** or **Speech Ending**. The **Details** panel lists the session's values under **Voice activity detection (VAD)**.
 </Visibility>
 
 On the Realtime API, read `VadStateEvent`, sent on every state change. On `{{defaultSpeechModel}}`, `SPEECH_STARTING` becomes `SPEECH` after `start_duration`, and `SPEECH_ENDING` becomes `SILENCE` after `stop_duration`.

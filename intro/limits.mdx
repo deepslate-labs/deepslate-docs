@@ -81,17 +81,18 @@ If more than {{previewSendBufferMaxMib}} MiB of server messages wait for your cl
 
 A preview session also ends when it uses up one of these resources. Your client receives `SessionEnded` with the reason and the resource, then close code 1000.
 
-```text
-reason   SESSION_END_REASON_LIMIT
-limit    one of the resources below
-
-SESSION_LIMIT_RUNS             4,000   model runs that generate text
-SESSION_LIMIT_QUERIES          4,000   readouts of fixed answers
-SESSION_LIMIT_TTS_REQUESTS     4,000   turns sent to speech synthesis
-SESSION_LIMIT_TTS_CHARACTERS 600,000   characters sent to speech synthesis
-SESSION_LIMIT_TOOL_CALLS       2,000   tool calls
-SESSION_LIMIT_HISTORY_TURNS    3,000   turns in the conversation history
+```json
+{ "reason": "SESSION_END_REASON_LIMIT", "limit": "SESSION_LIMIT_TOOL_CALLS" }
 ```
+
+| Resource | Per session | Counts |
+| --- | --- | --- |
+| `SESSION_LIMIT_RUNS` | 4,000 | Model runs that generate text |
+| `SESSION_LIMIT_QUERIES` | 4,000 | Readouts of fixed answers |
+| `SESSION_LIMIT_TTS_REQUESTS` | 4,000 | Turns sent to speech synthesis |
+| `SESSION_LIMIT_TTS_CHARACTERS` | 600,000 | Characters sent to speech synthesis |
+| `SESSION_LIMIT_TOOL_CALLS` | 2,000 | Tool calls |
+| `SESSION_LIMIT_HISTORY_TURNS` | 3,000 | Turns in the conversation history |
 
 ## Phone calls and the platform
 

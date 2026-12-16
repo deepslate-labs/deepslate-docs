@@ -28,7 +28,7 @@ keywords:
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
 
-Deepslate keeps every phone call and Realtime API session as a session, so you can review it under **Sessions**. Realtime API sessions follow your organization's **Data retention** settings; phone calls through a voice agent follow the voice agent's **Record calls** setting.
+Phone calls and Realtime API sessions both appear under **Sessions**. Phone calls follow the voice agent's **Record calls** setting; Realtime API sessions follow the organization's **Data retention** settings.
 
 ## Prerequisites
 
@@ -106,7 +106,7 @@ Zero data retention can come from the header or from the organization setting. T
 
 ## Sessions with zero data retention
 
-With zero data retention, audio, transcripts, chat history, system prompts and tool call content are processed exclusively in volatile memory, only for as long as needed to run the session in real time, and are never persisted by Deepslate. The one exception is a system prompt that is flagged by abuse screening.
+With zero data retention, audio, transcripts, chat history, system prompts and tool call content are processed exclusively in volatile memory, only for as long as needed to run the session in real time, and are never persisted by Deepslate.
 
 A session with zero data retention still appears under **Sessions**, with its times and timeline. It has no chat history and no recording, and tool calls show without their name.
 
@@ -118,11 +118,7 @@ The **Data retention** settings and zero data retention do not apply to phone ca
 
 To stop recording, open the voice agent under **Bots**, clear **Record calls** and click **Save**. On the REST API, set `recordCalls` to `false` on the `assistants` resource (inbound) or the `agents` resource (outbound).
 
-## Abuse screening
-
-Deepslate automatically screens your system prompts for violations of its usage policies. A flagged prompt is kept until it has been reviewed. If the flag turns out to be wrong, the prompt is deleted. If a violation is confirmed, the prompt is retained.
-
-Abuse screening also applies to sessions with zero data retention.
+For phone calls under zero data retention, run the voice agent in your own code on the Realtime API and connect the phone line there. With [Pipecat](/realtime/pipecat), for example, use a telephony transport.
 
 ## Preview speech model and training
 
@@ -130,13 +126,13 @@ Abuse screening also applies to sessions with zero data retention.
   Deepslate stores the full data of every session on `{{previewSpeechModel}}` and uses it for evaluation and training. Your **Data retention** settings, including zero data retention, do not apply to these sessions.
 </Warning>
 
-Your organization agrees to this when it enables the preview model; see [Enable the preview speech model](/intro/account#enable-the-preview-speech-model). A Realtime API handshake for the preview model fails with `400` if a header limits retention: zero data `true`, audio `false` or chat history `false`.
+Your organization agrees to this when it enables the preview model; see [Enable the preview speech model](/intro/choose-speech-model#enable-the-preview-speech-model). A Realtime API handshake for the preview model fails with `400` if a header limits retention: zero data `true`, audio `false` or chat history `false`.
 
 ## Deletion
 
 As an ADMIN, click **Sessions**, click the delete icon in the session's row and confirm with **Delete**. On the REST API, use [Delete Session](/api-reference/sessions/delete).
 
-A deleted session disappears from the dashboard and the API, which then returns `404` for it.
+Deleting a session hides it from the dashboard and the API, which then returns `404` for it.
 
 ## Troubleshooting
 

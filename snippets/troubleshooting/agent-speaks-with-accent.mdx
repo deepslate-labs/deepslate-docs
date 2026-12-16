@@ -1,0 +1,14 @@
+<Accordion title="The agent speaks another language with an accent" icon="language">
+  The speech model can reply in the language the caller speaks, but the voice stays the same. Each voice is made for the language of its **Locale**, so in any other language it keeps that accent.
+
+  1. Decide which language the voice agent speaks.
+  2. Under **Voices**, pick a voice in that language. For languages other than English and German, pick an ElevenLabs voice.
+  3. Set the voice in the generation strategy, as [Choose a Voice](/platform/voices#choose-a-voice-on-the-platform) shows.
+  4. To keep the agent in that language, add a line like this to the system prompt.
+
+  ```text
+  Always answer in German, even if the caller speaks another language.
+  ```
+
+  To check, place a test call and talk to the agent in another language.
+</Accordion>

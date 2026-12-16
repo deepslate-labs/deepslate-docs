@@ -96,11 +96,11 @@ To use the voice, pick it in a generation strategy or send its **Voice ID** on t
 
 The Realtime API can also clone a voice for a single session, without storing it. Send the reference in `voice_clone_v1` of the hosted TTS configuration:
 
-```text
-audio_data     raw PCM samples, without a WAV header
-audio_format   sample rate, channel count and sample format of audio_data
-ref_text       the exact transcript
-```
+| Field | Contains |
+| --- | --- |
+| `audio_data` | Raw PCM samples, without a WAV header |
+| `audio_format` | Sample rate, channel count and sample format |
+| `ref_text` | The exact transcript |
 
 Use {{voiceCloneSpeechMinSeconds}} to {{voiceCloneSpeechMaxSeconds}} seconds of speech for an inline clone, as in the dashboard. On `{{previewSpeechModel}}`, the whole initialize message may be at most {{previewInitializeMessageMaxMib}} MiB.
 
