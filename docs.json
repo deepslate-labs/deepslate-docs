@@ -382,6 +382,10 @@
           {
             "label": "Community Support",
             "href": "https://discord.gg/suNHQAhBhQ"
+          },
+          {
+            "label": "Status",
+            "href": "https://status.deepslate.eu"
           }
         ]
       },
@@ -428,6 +432,7 @@
   "variables": {
     "pricingUrl": "https://deepslate.eu",
     "dashboardUrl": "https://app.deepslate.eu",
+    "statusUrl": "https://status.deepslate.eu",
     "supportEmail": "support@deepslate.eu",
     "trustUrl": "https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566",
     "defaultSpeechModel": "opal-v2.1",
