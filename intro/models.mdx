@@ -1,5 +1,5 @@
 ---
-title: "Versions"
+title: "Speech Models"
 description: "Opal speech model ids, their status and what they share."
 type: "reference"
 keywords:
@@ -26,7 +26,7 @@ Each Opal version has its own speech model id. A session without a selection use
 | `{{defaultSpeechModel}}` | Generally available, default | Production |
 | `{{previewSpeechModel}}` | Preview, enabled per organization | Testing, not production |
 
-To enable the preview and select a speech model, see [Choose a Speech Model](/intro/choose-speech-model). What changes on the preview is listed in [Opal 3](/intro/opal-v3).
+To enable the preview and select a speech model, see [Choose a Speech Model](/intro/choose-speech-model). What changes on the preview is listed in [Preview Model Changes](/intro/opal-v3).
 
 ## Properties
 
@@ -38,7 +38,9 @@ Languages are the same on both speech models. The context window and the handlin
   </Accordion>
 
   <Accordion title="Languages" icon="language">
-    Opal understands and replies in many languages. The voice decides how the reply sounds: Deepslate voices and cloned voices speak English and German.
+    Neither speech model has a language setting. The system prompt sets the language: write it in the language the voice agent speaks and name that language in it, as the example in [System Prompt](/platform/system-prompt#structure-the-system-prompt) does.
+
+    The voice decides how the reply sounds. Deepslate voices and cloned voices speak English and German.
 
     For any other language, pick an ElevenLabs voice in that language, so the voice agent speaks without an accent. See [Choose a Voice](/platform/voices).
   </Accordion>

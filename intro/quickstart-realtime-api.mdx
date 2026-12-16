@@ -15,6 +15,7 @@ keywords:
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
 
 You end up with a script that opens a Realtime API session, asks a question and prints the speech model's reply.
 
@@ -179,7 +180,7 @@ You end up with a script that opens a Realtime API session, asks a question and 
       </Tab>
     </Tabs>
 
-    The server closes a session that receives nothing but audio for its idle timeout. The values per speech model are in [Limits](/intro/limits#realtime-api-sessions).
+    The server closes a session that receives nothing but audio for its idle timeout. The SDKs have no method to send a ping message yet, so a session stays open only while the caller speaks or your client sends requests. The values per speech model are in [Limits](/intro/limits#realtime-api-sessions).
   </Step>
 </Steps>
 
@@ -351,20 +352,25 @@ If the server refuses the WebSocket handshake, the client prints the HTTP status
 
 <AccordionGroup>
   <RealtimeHandshakeRefused />
+  <RealtimeHandshakeBadRequest />
 </AccordionGroup>
 
 ## Next steps
 
-<Columns cols={3}>
+<Columns cols={2}>
   <Card title="Stream Audio" icon="plug" href="/realtime/stream-audio">
     Audio formats, interruptions and keepalive.
   </Card>
 
-  <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
-    Pick the voice for spoken replies.
+  <Card title="Tools" icon="wrench" href="/realtime/tools">
+    Let the speech model call your code.
   </Card>
 
-  <Card title="Protocol reference" icon="book" href="/api-reference/realtime">
-    Every message and field of the Realtime API.
+  <Card title="Control the Conversation" icon="comments" href="/realtime/control-conversation">
+    Greeting, text input, exact speech.
+  </Card>
+
+  <Card title="From OpenAI Realtime" icon="right-left" href="/realtime/from-openai-realtime">
+    Move an OpenAI Realtime client over.
   </Card>
 </Columns>

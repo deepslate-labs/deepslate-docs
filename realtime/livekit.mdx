@@ -56,7 +56,9 @@ Install the plugin package for your language:
     ```
   </Tab>
   <Tab title="Python">
-    ```bash inline
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
     pip install deepslate-livekit
     ```
   </Tab>
@@ -130,6 +132,18 @@ Pass these options to `RealtimeModel` when you create it.
         - Option: `generateReplyTimeout`, in seconds.
         - Default: 30. Set 0 to wait without a limit.
       </Accordion>
+
+      <Accordion title="Reconnection" icon="rotate">
+        - Option: `maxRetries`, the reconnect attempts after the connection drops.
+        - Default: 3. The waits between attempts double from 2 seconds, up to 30 seconds.
+        - A reconnect opens a new session that starts with an empty conversation.
+      </Accordion>
+
+      <Accordion title="Experiments" icon="flask">
+        - Option: `experiments`, an object of names and values.
+        - Default: none.
+        - Names: [Realtime API experiments](/realtime/experiments).
+      </Accordion>
     </AccordionGroup>
   </Tab>
   <Tab title="Python">
@@ -190,6 +204,18 @@ Pass these options to `RealtimeModel` when you create it.
         - Option: `generate_reply_timeout`, in seconds.
         - Default: 30.0. Set 0 to wait without a limit.
       </Accordion>
+
+      <Accordion title="Reconnection" icon="rotate">
+        - Option: `max_retries`, the reconnect attempts after the connection drops.
+        - Default: 3. The waits between attempts double from 2 seconds, up to 30 seconds.
+        - A reconnect opens a new session that starts with an empty conversation.
+      </Accordion>
+
+      <Accordion title="Experiments" icon="flask">
+        - Option: `experiments`, a dictionary of names and values.
+        - Default: none.
+        - Names: [Realtime API experiments](/realtime/experiments).
+      </Accordion>
     </AccordionGroup>
   </Tab>
 </Tabs>
@@ -219,15 +245,23 @@ On this path, your LiveKit agent sets tools, voice and turn taking in code.
 
     See [VAD settings](/platform/turn-taking#vad-settings) for what each value changes.
   </Accordion>
+
+  <Accordion title="Idle timeout" icon="hourglass-end">
+    The plugin has no option or method to send a ping message. If the user stays silent for the idle timeout, the session ends.
+
+    - `{{defaultSpeechModel}}`: {{idleTimeoutSeconds}} seconds.
+    - `{{previewSpeechModel}}`: {{previewIdleTimeoutSeconds}} seconds.
+    - Details: [Keep the session alive](/realtime/stream-audio#keep-the-session-alive-and-end-it).
+  </Accordion>
 </AccordionGroup>
 
 ## Browser and mobile apps
 
 Your app joins a LiveKit room with a LiveKit client SDK, and your LiveKit agent holds the API key on your server or LiveKit Cloud. The options and the reasons are in [Browser and Mobile Apps](/realtime/browser-and-mobile).
 
-## Hosting
+## Check the result
 
-Run your LiveKit agent on your own server or deploy it to LiveKit Cloud. Both connect to Deepslate the same way.
+Talk to your LiveKit agent, then open **Sessions** in the dashboard. The conversation appears as a session of the type **Realtime**. Its **Details** panel names the speech model it ran on.
 
 ## Full plugin reference
 

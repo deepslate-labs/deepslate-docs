@@ -90,12 +90,14 @@ The platform sends this body with `Content-Type: application/json` and your head
 | --- | --- | --- |
 | `type` | string | Always `tool_webhook` |
 | `name` | string | Name of the called tool |
-| `callId` | string | Id of the call |
+| `callId` | string | Random id per call; matches no other payload |
 | `sessionId` | string | Session of the call |
 | `transport` | object | `null` without transport information |
 | `parameters` | object | Arguments from the speech model |
 
 `transport` has the same fields as the [transport object of call event hooks](/api-reference/call-event-hooks#transport-object). Phone numbers arrive exactly as your SIP provider sends them.
+
+To match a tool request with the call events of the same call, use `sessionId`. It holds the same id as in [call event hooks](/api-reference/call-event-hooks#shared-fields). The two `callId` fields hold different ids.
 
 ```http
 POST /appointments HTTP/1.1

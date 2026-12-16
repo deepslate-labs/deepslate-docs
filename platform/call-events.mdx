@@ -26,9 +26,9 @@ An event hook on a voice agent sends an HTTP request to your URL when one of its
 
 ## Prerequisites
 
-- An inbound or outbound voice agent. See [How Voice Agents Work](/platform/voice-agents).
+- An inbound or outbound voice agent. See [Answer Calls](/platform/answer-calls) or [Place Calls](/platform/place-calls).
 - A URL on your server that the platform can reach from the internet.
-- For the REST API, an API key. See [Account and API Keys](/intro/account).
+- For the REST API, an API key. See [API Keys](/intro/api-keys).
 
 ## Add an event hook
 
@@ -155,31 +155,7 @@ Keep it off and download the recording from `stereoRecordingUrl` instead.
 
 ## Delivery rules
 
-Your endpoint should answer fast with a 2xx status and do slow work afterwards.
-
-<AccordionGroup>
-  <Accordion title="Response timeout" icon="stopwatch">
-    The platform waits {{hookResponseTimeoutSeconds}} seconds for a response. A slower response counts as failed.
-  </Accordion>
-
-  <Accordion title="Retries" icon="rotate">
-    A 4xx or 5xx status, a timeout or a connection error is retried up to {{hookMaxRetries}} times. The delay grows from {{hookRetryFirstDelayMinutes}} minute up to {{hookRetryMaxDelayHours}} hours between attempts, about {{hookRetryWindowDays}} days in total.
-
-    Retries reuse the URL, method and headers of the first attempt, so a hook you edit later does not change them.
-  </Accordion>
-
-  <Accordion title="Redirects" icon="share">
-    Every status that is not 4xx or 5xx counts as delivered, including 3xx. Point the hook at the final URL, not at one that redirects.
-  </Accordion>
-
-  <Accordion title="Duplicates" icon="clone">
-    After a timeout, your endpoint can receive an event it already processed. Skip duplicates by the pair of event type and `callId`.
-  </Accordion>
-
-  <Accordion title="Authentication" icon="lock">
-    Requests are not signed. Add a header with a secret value to the hook and reject requests without it.
-  </Accordion>
-</AccordionGroup>
+Answer with a 2xx status within {{hookResponseTimeoutSeconds}} seconds and do slow work afterwards. The platform retries failed deliveries, so your endpoint can receive the same event twice. Retry schedule, redirects and duplicate handling are in the [call event hooks reference](/api-reference/call-event-hooks#delivery-rules).
 
 ## Check the result
 

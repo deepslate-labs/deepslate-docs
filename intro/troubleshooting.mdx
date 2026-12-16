@@ -14,6 +14,15 @@ keywords:
   - "402"
   - "403"
   - "429"
+  - "400"
+  - "404"
+  - "486"
+  - "603"
+  - "480"
+  - "busy"
+  - "besetzt"
+  - "transfer"
+  - "Weiterleitung"
   - "idle timeout"
   - "session id"
   - "accent"
@@ -36,19 +45,31 @@ import AgentSaysNumbersWrong from "/snippets/troubleshooting/agent-says-numbers-
 import AgentSpeaksWithAccent from "/snippets/troubleshooting/agent-speaks-with-accent.mdx";
 import ElevenlabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
 import PipecatToolCallsFail from "/snippets/troubleshooting/pipecat-tool-calls-fail.mdx";
-
-Open the entry that matches what you see. Each one names the cause, the fix and how to check it.
+import InboundCallBusy from "/snippets/troubleshooting/inbound-call-busy.mdx";
+import PlannedCallFailed from "/snippets/troubleshooting/planned-call-failed.mdx";
+import SipConnectionTestFails from "/snippets/troubleshooting/sip-connection-test-fails.mdx";
+import TransferFails from "/snippets/troubleshooting/transfer-fails.mdx";
+import AgentSilentAfterToolCall from "/snippets/troubleshooting/agent-silent-after-tool-call.mdx";
+import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
 
 If calls or API requests fail across the board, check {{statusUrl}} for open incidents first.
 
 ## Phone calls
 
 <AccordionGroup>
+  <SipConnectionTestFails />
+
   <InboundCallNotAnswered />
+
+  <InboundCallBusy />
 
   <OutboundCallerNumberNotShown />
 
   <PlannedCallNeverDialed />
+
+  <PlannedCallFailed />
+
+  <TransferFails />
 </AccordionGroup>
 
 ## Turn taking
@@ -65,12 +86,16 @@ If calls or API requests fail across the board, check {{statusUrl}} for open inc
   <ToolWebhookHeadersMissing />
 
   <BuiltInToolNeverTriggers />
+
+  <AgentSilentAfterToolCall />
 </AccordionGroup>
 
 ## Realtime API
 
 <AccordionGroup>
   <RealtimeHandshakeRefused />
+
+  <RealtimeHandshakeBadRequest />
 
   <RealtimeSessionIdleTimeout />
 
@@ -83,6 +108,7 @@ If calls or API requests fail across the board, check {{statusUrl}} for open inc
   <AgentGreetsCallerTwice />
 
   <AgentSaysNumbersWrong />
+
   <AgentSpeaksWithAccent />
 
   <ElevenlabsVoiceFailsOnRealtimeApi />
@@ -106,6 +132,6 @@ If no entry matches, email {{supportEmail}} and include:
 
 - the session id
 - the time of the call, with your time zone
-- the agent name, or the speech model for a Realtime API session
+- the voice agent name, or the speech model for a Realtime API session
 
 To copy the session id, open the session on the **Sessions** page and click its ID in the header. On `{{previewSpeechModel}}`, the Realtime API also sends it in `SessionReady`.

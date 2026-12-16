@@ -1,5 +1,5 @@
 ---
-title: "Version 3"
+title: "Preview Model Changes"
 description: "What changes when you test the preview speech model."
 type: "reference"
 keywords:
@@ -56,16 +56,15 @@ The list starts with what you hear on a call. Settings that bring back the earli
   </Accordion>
 
   <Accordion title="New messages arrive" icon="envelope-open">
-    The preview model sends messages that the published proto does not contain. A client built from it receives them with an empty payload; skip them instead of failing.
+    The preview model sends messages that the published proto does not contain. A client built from it receives them with an empty payload; skip them instead of failing. The field numbers are those in `ClientBoundMessage`.
 
-    ```text
-    ClientBoundMessage field  message              sent
-    20                        SessionEnded         at idle timeout and session limits
-    22                        ToolCallResult       after every tool call
-    23                        PlaybackDuck         when the caller talks over the agent
-    31                        InterjectionDecided  after the caller talked over the agent
-    32                        AgentThinking        when the speech model thinks
-    ```
+    | Field | Message | Sent |
+    | --- | --- | --- |
+    | 20 | `SessionEnded` | at idle timeout and session limits |
+    | 22 | `ToolCallResult` | after every tool call |
+    | 23 | `PlaybackDuck` | when the caller talks over the agent |
+    | 31 | `InterjectionDecided` | after the caller talked over the agent |
+    | 32 | `AgentThinking` | when the speech model thinks |
 
     The SDKs and the LiveKit and Pipecat plugins up to version 0.1.28 skip these messages, so they do not lower the volume on `PlaybackDuck`.
   </Accordion>

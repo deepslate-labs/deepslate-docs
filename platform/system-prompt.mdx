@@ -49,7 +49,7 @@ You have already greeted the caller and asked how you can help.
 Continue with what the caller says next.
 ```
 
-To put the caller's name or the date into a prompt, use [prompt variables](/platform/prompt-variables).
+On an outbound voice agent, [planned call parameters](/platform/prompt-variables#planned-call-parameters) put per-call values such as the callee's name into the prompt and the greeting. An inbound voice agent gets only the date and the time, and only in the system prompt. To learn the caller's number, an inbound voice agent needs a [webhook tool](/platform/tools#request-your-endpoint-receives).
 
 ## Structure the system prompt
 
@@ -123,7 +123,13 @@ Prompt variables give the date and time, but no weekday. To answer differently o
 
 ## Stay within the context window
 
-The system prompt, the tools and the conversation share a context window of {{contextWindowTokens}} tokens on the default speech model and {{previewContextWindowTokens}} tokens on the preview model. When the conversation fills it, the speech model drops the oldest turns and keeps the system prompt. If the system prompt and the tools alone exceed the window, every reply fails. Put facts the agent needs for the whole call into the system prompt, and move large reference data behind a tool.
+The system prompt, the tools and the conversation share the context window of the speech model. It holds {{contextWindowTokens}} tokens on the default speech model and {{previewContextWindowTokens}} tokens on the preview model.
+
+- When the conversation fills the window, the speech model drops the oldest turns and keeps the system prompt.
+- If the system prompt and the tools alone exceed the window, every reply fails.
+- Put facts the agent needs for the whole call into the system prompt, and move large reference data behind a tool.
+
+What happens at the limit, error by error, is under Context window in [Limits](/intro/limits#realtime-api-sessions).
 
 ## Check the result
 

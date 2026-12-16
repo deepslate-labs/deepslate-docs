@@ -104,6 +104,12 @@ Inbound voice agents replace variables on inbound calls and dashboard test calls
     A parameter named `date` or `time` replaces `{{date}}` or `{{time}}`. A placeholder with a zone, such as `{{date:Europe/Berlin}}`, still uses the built-in variable.
   </Accordion>
 
+  <Accordion title="Caller number" icon="phone">
+    No variable holds the caller's number. A webhook tool receives it in `transport.callingNumber`, as shown in [the request your endpoint receives](/platform/tools#request-your-endpoint-receives).
+
+    To address known customers by name, add a lookup tool that returns the customer record for that number. Tell the voice agent in the system prompt to call the tool before it answers the first question.
+  </Accordion>
+
   <Accordion title="Value types and String (Redacted)" icon="eye-slash">
     The type (`STRING`, `STRING_REDACTED`, `INTEGER`, `FLOAT`) only changes the dashboard input. **Integer** accepts digits only and **Float** any number; the API accepts any string for every type.
 

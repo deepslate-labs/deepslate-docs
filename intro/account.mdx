@@ -1,26 +1,19 @@
 ---
-title: "Account and API Keys"
-description: "Manage sign-in, organization settings, team roles and API keys."
+title: "Team and Organization"
+description: "Complete onboarding, invite members and set their roles."
 type: "how-to"
 keywords:
   - "account"
-  - "sign in"
-  - "login"
   - "organization"
   - "members"
   - "invite"
   - "roles"
   - "ADMIN"
   - "VIEWER"
-  - "API key"
-  - "API token"
-  - "vendor id"
-  - "organization id"
   - "Konto"
   - "Organisation"
   - "Mitglieder"
   - "Rollen"
-  - "API-Schlüssel"
   - "Voicebot"
   - "Telefonbot"
   - "KI-Telefonassistent"
@@ -35,10 +28,6 @@ Everything you build on the platform belongs to an organization. When you sign u
 
 - A Deepslate account at {{dashboardUrl}}. The [platform quickstart](/intro/quickstart-platform) covers sign-up.
 - The ADMIN role in the organization for every change on this page.
-
-## Sign in
-
-Sign in at {{dashboardUrl}} with email and password, Google or Microsoft. If you use Google or Microsoft with an email that already has an account, the dashboard asks for that account's password once to link both.
 
 ## Complete company onboarding
 
@@ -55,27 +44,15 @@ Company onboarding adds your company and contact details. It gives the organizat
 
 ## Organization settings
 
-In the sidebar, click **Organization** and open the **General** tab. Each section except Experiments has its own save button.
+In the sidebar, click **Organization** and open the **General** tab. Two of its sections change how sessions run:
 
 <AccordionGroup>
-  <Accordion title="Company Details" icon="building">
-    Company name, industry, address, country and the tax id that country requires, such as a VAT ID.
-  </Accordion>
-
-  <Accordion title="Billing Details" icon="file-invoice">
-    Name, email and address for invoices, and the invoice language. Switch on **Billing details same as company** to reuse the company details.
-  </Accordion>
-
   <Accordion title="Data Retention" icon="database">
     Whether sessions keep their chat history and audio recording after they end. These settings apply to Realtime API sessions only. Zero data retention is an enterprise feature; see [data retention](/intro/data-retention).
   </Accordion>
 
   <Accordion title="Experiments" icon="flask">
     Turns on the preview speech model `{{previewSpeechModel}}` for the organization. See [Choose a Speech Model](/intro/choose-speech-model#enable-the-preview-speech-model).
-  </Accordion>
-
-  <Accordion title="Contact Person" icon="address-card">
-    Name, email address and phone number of your organization's contact person.
   </Accordion>
 </AccordionGroup>
 
@@ -111,25 +88,7 @@ An organization has two roles. Every member you invite becomes ADMIN; to restric
 
 ## API keys
 
-An API key authenticates the REST API and the Realtime API. Every API key has admin access to the organization; API keys have no scopes.
-
-<Warning>
-  Keep API keys on your server. Anyone with an API key can change everything in the organization.
-</Warning>
-
-<Steps>
-  <Step title="Open the API keys page">
-    In the sidebar, under Configure, click **API Keys**. The page shows your **Vendor ID** and **Organization ID**, which every API path needs.
-  </Step>
-  <Step title="Create the key">
-    Click **Create API key**, enter a name and click **Create**. A date in **Valid until (optional)** makes the key expire.
-  </Step>
-  <Step title="Copy the key">
-    Copy the key from the dialog. The dashboard shows it only once.
-  </Step>
-</Steps>
-
-To revoke a key, click **Revoke** in its row and confirm. A revoked key stops working and cannot be reactivated. API keys exist only in the dashboard; the REST API has no endpoint to create or revoke them.
+API keys are on their own page: [API Keys](/intro/api-keys).
 
 ## Troubleshooting
 

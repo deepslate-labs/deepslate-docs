@@ -18,7 +18,7 @@ keywords:
   - "bot"
 ---
 
-A Realtime API session is one conversation on one WebSocket. Your client opens it, configures it with the first message, then streams audio in and plays replies out until either side closes it.
+A Realtime API session is one conversation on one WebSocket. Your client opens it, configures it with the first message, then streams audio in and plays replies out until either side closes it. Deepslate has no standalone text-to-speech or speech-to-text endpoint. To speak a fixed text, send [DirectSpeech](/realtime/control-conversation#speak-exact-text) in a running session.
 
 ```mermaid
 sequenceDiagram
@@ -39,7 +39,7 @@ Every message is one binary protobuf frame, because audio and events share one c
 
 ## SDK or raw protocol
 
-The SDKs build and parse the frames for you, so most clients use them: `deepslate-core` for Python and `@deepslate-labs/core` for Node.js, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api). In another language, generate bindings from the [Realtime API protobuf file](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto); `@deepslate-labs/proto` has them prebuilt for TypeScript. A client written for OpenAI Realtime moves over as described in [From OpenAI Realtime](/realtime/from-openai-realtime).
+The SDKs build and parse the frames for you, so most clients use them: `deepslate-core` for Python and `@deepslate-labs/core` for Node.js, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api). With LiveKit or Pipecat, the plugin handles the frames, so read [LiveKit](/realtime/livekit) or [Pipecat](/realtime/pipecat) instead of the protocol pages. In another language, generate bindings from the [Realtime API protobuf file](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto); `@deepslate-labs/proto` has them prebuilt for TypeScript, and `deepslate-core` ships them for Python as `deepslate.core.proto`.
 
 ## A session ends for good
 
@@ -58,7 +58,7 @@ Every error ends the session, and the protocol has no way to resume one, so your
     Let the speech model call your code.
   </Card>
 
-  <Card title="LiveKit and Pipecat" icon="layer-group" href="/realtime/livekit">
-    Use Opal from an agent framework.
+  <Card title="From OpenAI Realtime" icon="right-left" href="/realtime/from-openai-realtime">
+    Move an OpenAI Realtime client over.
   </Card>
 </Columns>

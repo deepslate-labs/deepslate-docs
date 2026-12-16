@@ -1355,7 +1355,7 @@ body:has(.ds-landing) [data-layout-item="page-description"] {
   line-height: 1.875rem;
 }
 
-/* "Build with a Coding Agent" is the only horizontal card on the landing page. */
+/* "Build with Coding Agents" is the only horizontal card on the landing page. */
 body:has(.ds-landing) [data-component-item="card"][data-orientation="horizontal"] {
   padding-right: 3.5rem;
   background: linear-gradient(100deg, var(--ds-accent-tint), transparent 70%), var(--ds-box);

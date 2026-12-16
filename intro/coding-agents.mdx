@@ -1,5 +1,5 @@
 ---
-title: "Build with a Coding Agent"
+title: "Build with Coding Agents"
 description: "Let your coding agent set up Deepslate from the live docs."
 type: "agent-entry"
 keywords:
@@ -62,6 +62,19 @@ The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and r
     Click the button and confirm the installation in VS Code:
 
     <a className="ds-connect ds-connect-vscode" href="vscode:mcp/install?%7B%22name%22%3A%22deepslate-docs%22%2C%22url%22%3A%22https%3A%2F%2Fdocs.deepslate.eu%2Fmcp%22%7D">Connect to VS Code</a>
+
+    To add the server by hand, put it into `.vscode/mcp.json` in your project:
+
+    ```json .vscode/mcp.json
+    {
+      "servers": {
+        "deepslate-docs": {
+          "type": "http",
+          "url": "{{docsUrl}}/mcp"
+        }
+      }
+    }
+    ```
   </Tab>
   <Tab title="Codex">
     Add the server to `~/.codex/config.toml`:
@@ -86,7 +99,8 @@ Copy this block into the `AGENTS.md` file of your repository, so that every agen
 - Read any docs page as Markdown by appending `.md` to its URL.
 - Docs MCP server: {{docsUrl}}/mcp
 - Look up endpoints, fields and model ids in the docs. Never invent them.
-- Read the API key from `DEEPSLATE_API_KEY`. Never ask for it in chat, log it or commit it.
+- Use the speech model `{{defaultSpeechModel}}` unless the user asks for another.
+- Read the API key from `DEEPSLATE_API_KEY`. Never ask for it in chat, log it, commit it or put it in browser or mobile app code.
 - Ask before any request that costs money.
 - Never place a real phone call without confirmation.
 ```

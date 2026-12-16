@@ -1,0 +1,16 @@
+<Accordion title="A planned call ends as Failed" icon="circle-xmark">
+  The platform dialed the number, but the call never reached a conversation. The callee was busy, declined, did not pick up within about {{ringTimeMinutes}} minutes, or the number does not exist. A callee who picks up and stays silent for {{outboundNoSpeechHangupSeconds}} seconds also ends as failed.
+
+  1. Open the session on the **Sessions** page.
+  2. In the session's **Logs**, find the last SIP response and its status code.
+  3. Fix the cause from the table below.
+  4. Create a new planned call. The platform never dials a plan twice.
+
+  | SIP status | Meaning |
+  | --- | --- |
+  | `486` | busy |
+  | `603` | declined, or invalid number |
+  | `480` | not reachable now |
+
+  To check, plan a call to your own phone and answer it. The session ends as finished.
+</Accordion>

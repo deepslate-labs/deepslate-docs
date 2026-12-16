@@ -27,7 +27,7 @@ Transcripts are produced by a separate transcription model for your records. The
 ## Prerequisites
 
 - A finished call to a voice agent, or a Realtime API session.
-- For the REST API, an API key. See [Account and API Keys](/intro/account).
+- For the REST API, an API key. See [API Keys](/intro/api-keys).
 
 ## Find a session
 
@@ -66,6 +66,23 @@ The session detail page shows the call from top to bottom. Click **ID** in the h
     Each event hook delivery with its status and your server's response. See [Call Events](/platform/call-events).
   </Accordion>
 </AccordionGroup>
+
+## Summaries and when they are ready
+
+After a phone call ends, a separate model writes a short and a long summary from the transcript. Then the session switches to finished, and `call_concluded` carries the transcript with both summaries. A call in which the caller said nothing gets no summaries.
+
+To process a call as soon as it is complete, use the [`call_concluded` event](/platform/call-events#call_concluded). The recording upload starts only after the session has switched to finished.
+
+The default summary prompts are in English, so the summaries are in English. To get summaries in another language, write custom summary prompts in that language and name the language in them.
+
+<Tabs>
+  <Tab title="Dashboard">
+    Open the voice agent under **Bots**. Under **Summary Prompts**, check **Custom Summary Prompt (Short)** and **Custom Summary Prompt (Long)**, edit the prefilled prompts, then click **Save**.
+  </Tab>
+  <Tab title="REST API">
+    Set `summaryShortPrompt` and `summaryLongPrompt` on the voice agent. An update without these fields resets both to the default prompts.
+  </Tab>
+</Tabs>
 
 ## Download the recording
 

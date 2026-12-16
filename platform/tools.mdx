@@ -21,6 +21,7 @@ keywords:
 ---
 
 import ToolWebhookHeadersMissing from "/snippets/troubleshooting/tool-webhook-headers-missing.mdx";
+import AgentSilentAfterToolCall from "/snippets/troubleshooting/agent-silent-after-tool-call.mdx";
 
 A tool (dashboard: **LLM Extensions**) lets a platform voice agent call your HTTP endpoint or MCP server during a call. The speech model decides when to call it and speaks based on the result.
 
@@ -167,21 +168,17 @@ The platform sends this JSON body with `Content-Type: application/json` and your
 
 Only SIP calls carry the two numbers in `transport`. On other calls, the transport type is `websocket` without numbers. On inbound calls, the numbers arrive exactly as your SIP provider sends them.
 
+To match a tool request with the [call events](/platform/call-events) of the same call, use `sessionId`. The `callId` of a tool request is a random id that appears in no other payload.
+
 ## Authenticate requests
 
 The platform does not sign requests. Check a secret header instead, such as the `Authorization` header from the example above.
 
 ## Return the result
 
-The response body becomes the tool result as text, and the speech model answers from it. Plain text or JSON both work.
+Answer with status below 400. The response body becomes the tool result as text, and the speech model answers from it. Plain text or JSON both work.
 
-| Your endpoint | Tool result |
-| --- | --- |
-| Status below 400 | Response body |
-| Status 4xx or 5xx | `Error executing tool book_appointment` |
-| No connection | `Error executing tool book_appointment` |
-
-After an error the call continues and the voice agent decides how to go on. Until your endpoint answers, the voice agent stays silent and the other tool calls of the call wait. Timeouts and retries are in the [Tool Webhooks reference](/api-reference/tool-webhooks#failure-behaviour).
+Until your endpoint answers, the voice agent stays silent and the other tool calls of the call wait. Error results, timeouts and retries are in the [Tool Webhooks reference](/api-reference/tool-webhooks#response-handling).
 
 ## Connect an MCP server
 
@@ -238,4 +235,6 @@ Your endpoint receives the request with the `sessionId` of the call.
 
 <AccordionGroup>
   <ToolWebhookHeadersMissing />
+
+  <AgentSilentAfterToolCall />
 </AccordionGroup>

@@ -1,8 +1,0 @@
-- Call the thing that answers or places calls a voice agent (inbound voice agent, outbound voice agent). In the REST API, `assistants` is the resource for inbound voice agents and `agents` the resource for outbound voice agents; the dashboard still labels them Bots.
-- Use the speech model `{{defaultSpeechModel}}` unless the user asks for another.
-- `{{previewSpeechModel}}` (Opal v3) is a preview: each organization must enable it, and its protocol behavior, close codes and error texts differ from `{{defaultSpeechModel}}`.
-- Never invent endpoints, fields, model ids or voice ids; look them up in the API reference at {{docsUrl}}/api-reference/introduction.
-- Read the API key from an environment variable such as `DEEPSLATE_API_KEY`; never ask the user to paste it, and never put it in browser or mobile app code.
-- Ask the user before any request that costs money, such as opening a Realtime API session.
-- Never place a real phone call, including setting a planned call to `PLANNED`, without the user's confirmation.
-- Prices are not in the docs; link to {{pricingUrl}} instead of quoting a price.

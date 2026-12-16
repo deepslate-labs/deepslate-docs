@@ -48,11 +48,11 @@ The Realtime API exchanges protobuf messages over one WebSocket per session. Thi
 
 The endpoint, the proto file and its package:
 
-```text
-Endpoint  {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime[/{model}]
-Proto     https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto
-Package   eu.deepslate.realtime.speeq
-```
+| Item | Value |
+| --- | --- |
+| Endpoint | `{{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime[/{model}]` |
+| Proto file | [realtime.proto](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto) |
+| Package | `eu.deepslate.realtime.speeq` |
 
 Each message is one binary protobuf frame. Tables use the field names of the proto file; examples show the protobuf JSON form for readability. The proto file describes the default speech model `{{defaultSpeechModel}}`; what `{{previewSpeechModel}}` adds is listed under [Preview model additions](#preview-model-additions).
 
@@ -470,6 +470,8 @@ Format of raw PCM audio. All input is resampled to 16 kHz mono before processing
 | `FLOAT_32_BIT` | 3 | 32-bit float, -1.0 to 1.0 |
 | `FLOAT_64_BIT` | 4 | 64-bit float, -1.0 to 1.0 |
 
+Samples of every format are little-endian.
+
 ### AudioData
 
 | Field | Type | Description |
@@ -527,7 +529,7 @@ The state machine is drawn on [VAD API Protocol](/api-reference/vad#vadstate).
 | `system_prompt` | string | System prompt |
 | `temperature` | double | Sampling temperature; unset is 0.0 |
 
-The preview model ignores `temperature` by default, as described in [Opal 3](/intro/opal-v3).
+The preview model ignores `temperature` by default, as described in [Preview Model Changes](/intro/opal-v3).
 
 ### InferenceTriggerMode
 
@@ -721,7 +723,7 @@ Audio with its own format. Read `format` every time, because a reconfiguration c
 ## Preview model additions
 
 <Warning>
-  `{{previewSpeechModel}}` sends and accepts the messages and fields below. They are not in the public proto file yet, so a client built from it receives these messages with an empty payload and must skip them. See [Opal 3](/intro/opal-v3).
+  `{{previewSpeechModel}}` sends and accepts the messages and fields below. They are not in the public proto file yet, so a client built from it receives these messages with an empty payload and must skip them. See [Preview Model Changes](/intro/opal-v3).
 </Warning>
 
 ### New client messages

@@ -21,6 +21,7 @@ keywords:
 ---
 
 import InboundCallNotAnswered from "/snippets/troubleshooting/inbound-call-not-answered.mdx";
+import InboundCallBusy from "/snippets/troubleshooting/inbound-call-busy.mdx";
 
 An inbound voice agent answers every call to the phone number assigned to it.
 
@@ -39,7 +40,7 @@ An inbound voice agent answers every call to the phone number assigned to it.
         In the sidebar, click **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
       </Step>
       <Step title="Assign the number">
-        Select your number in **SIP Number (Optional)**. Without a number, the voice agent takes only browser test calls.
+        Select your number in **SIP Number (Optional)**. Without a number, the voice agent takes only browser test calls. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
       </Step>
       <Step title="Write the greeting and the prompt">
         Enter the **Greeting** and the **System Prompt**, then save. The **System Prompt** can use [prompt variables](/platform/prompt-variables) for the date and time; the **Greeting** cannot.
@@ -47,7 +48,7 @@ An inbound voice agent answers every call to the phone number assigned to it.
     </Steps>
   </Tab>
   <Tab title="REST API">
-    Create an inbound voice agent (the `assistants` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Leave out `telephoneNumberId` to create it without a number.
+    Create an inbound voice agent (the `assistants` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Leave out `telephoneNumberId` to create it without a number. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
 
     ```json
     {
@@ -121,4 +122,6 @@ Call the number from a phone. The voice agent speaks the greeting, and the call 
 
 <AccordionGroup>
   <InboundCallNotAnswered />
+
+  <InboundCallBusy />
 </AccordionGroup>

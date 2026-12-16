@@ -1,5 +1,5 @@
 ---
-title: "How Voice Agents Work"
+title: "Building Blocks"
 description: "What a voice agent is made of and where to find it."
 type: "concept"
 keywords:
@@ -22,7 +22,22 @@ keywords:
   - "KI-Telefonassistent"
 ---
 
-A voice agent answers or places phone calls on the platform. It is either inbound or outbound, and you choose the direction when you create it.
+A voice agent answers or places phone calls on the platform. It combines a phone number, a generation strategy (dashboard: **Model**) and its own prompt, tools and event hooks.
+
+```mermaid
+flowchart TB
+    num["Phone number"] --> va["Voice agent"]
+    va --> prompt["Prompt and greeting"]
+    va --> tools["Tools"]
+    va --> hooks["Event hooks"]
+    va --> gs["Generation strategy"]
+    gs --> model["Speech model"]
+    gs --> voice["Voice"]
+```
+
+## Inbound and outbound voice agents
+
+A voice agent is either inbound or outbound, and you choose the direction when you create it. In the REST API, inbound voice agents are the `assistants` resource and outbound voice agents the `agents` resource.
 
 <Columns cols={2}>
   <Card title="Inbound" icon="phone-arrow-down-left" href="/platform/answer-calls">
@@ -34,9 +49,9 @@ A voice agent answers or places phone calls on the platform. It is either inboun
   </Card>
 </Columns>
 
-## What you configure
+## What one voice agent owns
 
-Prompt, tools and event hooks belong to one voice agent. Several voice agents can share one generation strategy.
+Prompt, tools and event hooks belong to one voice agent. Several voice agents can share one generation strategy, so a change to the strategy reaches all of them from their next call.
 
 <Columns cols={3}>
   <Card title="Prompt and Greeting" icon="pen-to-square" href="/platform/system-prompt">
@@ -59,13 +74,3 @@ Prompt, tools and event hooks belong to one voice agent. Several voice agents ca
     Connect a number from your SIP provider.
   </Card>
 </Columns>
-
-## Names in the dashboard and the REST API
-
-| Docs | Dashboard | REST API |
-| --- | --- | --- |
-| inbound voice agent | **Bots** > **Inbound** | `assistants` |
-| outbound voice agent | **Bots** > **Outbound** | `agents` |
-| generation strategy | **Model** | `llm-generation-strategies` |
-| tool | **LLM Extensions** | `extensions` |
-| planned call | **Planned Calls** | `sessions-planned` |

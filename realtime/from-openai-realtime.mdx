@@ -34,7 +34,7 @@ A voice agent on OpenAI Realtime keeps its shape on Deepslate: server-side turn 
   </Card>
 
   <Card title="Pipecat pipeline" icon={<svg width="24" height="24" viewBox="0 46 332 240" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M45.7718 70.7701C50.4477 69.0096 55.7252 70.3307 59.0204 74.0864L101.936 123.001H230.064L272.98 74.0864C276.275 70.3307 281.552 69.0096 286.228 70.7701C290.904 72.5306 294 77.0042 294 82.0005V190H332V214H270V113.873L244.52 142.915C242.242 145.512 238.955 147.001 235.5 147.001H96.5C93.0452 147.001 89.7581 145.512 87.4796 142.915L62 113.873V214H0V190H38V82.0005C38 77.0042 41.0958 72.5306 45.7718 70.7701Z" /><path d="M270 238.001H332V262.001H270V238.001Z" /><path d="M0 238.001H62V262.001H0V238.001Z" /><path d="M128 198.001C128 206.837 120.837 214.001 112 214.001C103.163 214.001 96 206.837 96 198.001C96 189.164 103.163 182.001 112 182.001C120.837 182.001 128 189.164 128 198.001Z" /><path d="M236 198.001C236 206.837 228.837 214.001 220 214.001C211.163 214.001 204 206.837 204 198.001C204 189.164 211.163 182.001 220 182.001C228.837 182.001 236 189.164 236 198.001Z" /></svg>} href="#swap-the-pipecat-service">
-    Your pipeline uses `OpenAIRealtimeLLMService`.
+    Your pipeline uses the OpenAI realtime service.
   </Card>
 </Columns>
 
@@ -65,9 +65,12 @@ The OpenAI events a typical client uses map to Deepslate messages. Your client s
 | `session.update` (later) | `ReconfigureSessionRequest` | prompt and input audio only |
 | `session.update` with `tools` | `UpdateToolDefinitionsRequest` | replaces all tools |
 | `input_audio_buffer.append` | `UserInput` with `audio_data` | raw PCM bytes |
+| `conversation.item.create` with user text | `UserInput` with `text_data` | typed input |
 | `conversation.item.create` with `function_call_output` | `ToolCallResponse` | reply follows without `response.create` |
 | `conversation.item.truncate` | `PlaybackPositionReport` | optional |
 | `response.create` | `TriggerInference` | meant for the greeting |
+
+The protocol has no message for `response.cancel`. OpenAI's 24 kHz `pcm16` audio works unchanged if `input_audio_line` declares a `sample_rate` of 24000 and `SIGNED_16_BIT`.
 
 The server sends these in return:
 
@@ -78,7 +81,8 @@ The server sends these in return:
 | `response.output_text.delta` | `ModelTextFragment` | streamed reply text |
 | `response.output_audio.delta` | `ModelAudioChunk` | raw PCM, only with a voice |
 | `response.done` | `ResponseEnd` | no more audio for the turn |
-| `input_audio_buffer.speech_started` | `PlaybackClearBuffer` | drop queued audio |
+| `input_audio_buffer.speech_started` | `VadStateEvent` | `to_state` is `SPEECH` |
+| `input_audio_buffer.speech_stopped` | `VadStateEvent` | `to_state` is `SILENCE` |
 | `response.function_call_arguments.done` | `ToolCallRequest` | answer every request |
 | `conversation.item.input_audio_transcription.completed` | `UserTranscriptionResult` | arrives asynchronously |
 | `error` | `SessionErrorNotification` | `category` and `message` |
@@ -113,7 +117,7 @@ Durations are protobuf `Duration` messages, not milliseconds. The Realtime API a
     {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime
     ```
 
-    For browser and mobile apps, run the agent on [LiveKit](/realtime/livekit).
+    For browser and mobile apps, see [Browser and Mobile Apps](/realtime/browser-and-mobile).
   </Accordion>
 
   <Accordion title="Speech model in the URL" icon="route">
@@ -132,7 +136,9 @@ Durations are protobuf `Duration` messages, not milliseconds. The Realtime API a
   </Accordion>
 
   <Accordion title="Interruptions" icon="hand">
-    The server sends `PlaybackClearBuffer` when the caller starts speaking. Stop playback and drop the queued audio.
+    The server sends `PlaybackClearBuffer` when the caller speaks over a reply. Stop playback and drop the queued audio. On `{{previewSpeechModel}}`, `PlaybackDuck` lowers the volume first, as in [Stop playback when the caller interrupts](/realtime/stream-audio#stop-playback-when-the-caller-interrupts).
+
+    To react to the caller's speech itself, read `VadStateEvent`; on `{{previewSpeechModel}}`, `PlaybackClearBuffer` no longer arrives on every start of speech.
 
     To tell the server how much of the reply the caller heard, send `PlaybackPositionReport` with the bytes played and the turn id. Without it, the server estimates the position from elapsed time.
   </Accordion>
@@ -144,7 +150,7 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
 
 <Tabs>
   <Tab title="Python">
-    Install the Deepslate plugin:
+    Install the Deepslate plugin in the virtual environment of your LiveKit agent:
 
     ```bash inline
     pip install deepslate-livekit
@@ -221,7 +227,7 @@ For a complete agent, see [LiveKit](/realtime/livekit).
 
 ## Swap the Pipecat service
 
-The swap replaces the OpenAI service with `DeepslateRealtimeLLMService`. Install it with `pip install deepslate-pipecat`.
+The swap replaces the OpenAI service with `DeepslateRealtimeLLMService`. Install it with `pip install deepslate-pipecat` in the virtual environment of your pipeline.
 
 Before, with OpenAI:
 
@@ -262,12 +268,14 @@ llm = DeepslateRealtimeLLMService(
 )
 ```
 
-The Deepslate service reads tool definitions from an `LLMSetToolsFrame`, not from the LLM context. Queue the frame on the `PipelineWorker` before the pipeline runs:
+The Deepslate service reads tool definitions from an `LLMSetToolsFrame`, not from the LLM context. Queue the frame on the `PipelineWorker` before you add the worker to the runner. These lines replace the `add_workers` line in `main()` of the [Pipecat Quickstart](/intro/quickstart-pipecat):
 
 ```python
 from pipecat.frames.frames import LLMSetToolsFrame
 
+worker = PipelineWorker(pipeline)
 await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
+await runner.add_workers(worker)
 ```
 
 Beyond the service line, these settings move:

@@ -58,6 +58,8 @@ Choose this path if your voice agent already runs on Pipecat, or if you want a t
 Install the package, then set the credentials that `DeepslateOptions.from_env()` reads.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install deepslate-pipecat
 
 export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
@@ -97,6 +99,15 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
     - After the last attempt, the service pushes an `ErrorFrame`.
     - The service does not retry if the platform refuses the handshake, except for HTTP 408 and 429.
     - After every reconnect, the service pushes `DeepslateSessionInitializedFrame` again.
+    - A reconnect opens a new session that starts with an empty conversation; the voice agent no longer knows what was said before.
+  </Accordion>
+
+  <Accordion title="Idle timeout" icon="hourglass-end">
+    The service has no option or method to send a ping message. If the caller stays silent for the idle timeout, the session ends.
+
+    - `{{defaultSpeechModel}}`: {{idleTimeoutSeconds}} seconds.
+    - `{{previewSpeechModel}}`: {{previewIdleTimeoutSeconds}} seconds.
+    - Details: [Keep the session alive](/realtime/stream-audio#keep-the-session-alive-and-end-it).
   </Accordion>
 
   <Accordion title="Experiments" icon="flask">
@@ -206,7 +217,7 @@ What each value does and which values to try first is in [Turn Taking](/platform
 
 ## Tools
 
-Your Pipecat code defines and runs the tools. Register a handler for each tool on the service. Then queue an `LLMSetToolsFrame` with the definitions on the worker that runs your pipeline:
+Your Pipecat code defines and runs the tools. Register a handler for each tool on the service. Then queue an `LLMSetToolsFrame` with the definitions on the worker that runs your pipeline, before you add the worker to the runner. The last four lines replace the `add_workers` line in `main()` of the [Pipecat Quickstart](/intro/quickstart-pipecat):
 
 ```python
 from pipecat.frames.frames import LLMSetToolsFrame
@@ -233,10 +244,16 @@ async def lookup_weather(params: FunctionCallParams):
 
 
 llm.register_function("lookup_weather", lookup_weather)
+worker = PipelineWorker(pipeline)
 await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
+await runner.add_workers(worker)
 ```
 
 The service sends each result to Opal as JSON and sends the definitions again after every reconnect. How tools work on the Realtime API underneath is in [Tools on the Realtime API](/realtime/tools).
+
+## Check the result
+
+Run your pipeline and talk to the voice agent, then open **Sessions** in the dashboard. The conversation appears as a session of the type **Realtime**. Its **Details** panel names the speech model it ran on.
 
 ## Troubleshooting
 

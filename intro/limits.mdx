@@ -139,8 +139,6 @@ These limits apply to calls, call events and voice uploads on the platform.
   </Accordion>
 
   <Accordion title="Call event delivery" icon="rotate">
-    The platform waits {{hookResponseTimeoutSeconds}} seconds for your endpoint to answer. A timeout, a connection error or a status from 400 to 599 counts as failed; any other status counts as delivered.
-
-    A failed event is retried up to {{hookMaxRetries}} times over about {{hookRetryWindowDays}} days. The delay starts at {{hookRetryFirstDelayMinutes}} minute and doubles up to {{hookRetryMaxDelayHours}} hours.
+    The platform waits {{hookResponseTimeoutSeconds}} seconds for your endpoint to answer. A failed event is retried up to {{hookMaxRetries}} times over about {{hookRetryWindowDays}} days. What counts as failed and the full schedule are in the [call event hooks reference](/api-reference/call-event-hooks#delivery-rules).
   </Accordion>
 </AccordionGroup>

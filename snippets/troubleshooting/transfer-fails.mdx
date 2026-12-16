@@ -1,0 +1,16 @@
+<Accordion title="A transfer does not connect" icon="share">
+  For a transfer, the platform places a second call to the target through your own SIP trunk. If the target declines, cannot be reached or does not pick up in time, the voice agent stays on the call. The tool result tells it which of these happened.
+
+  1. Call the target from a normal phone and check that someone picks up.
+  2. Check that your SIP trunk allows two calls at the same time.
+  3. If the target picks up late, raise **Redirect timeout in seconds ({{transferTimeoutMinSeconds}}-{{transferTimeoutMaxSeconds}})** on the tool.
+
+  The platform dials the target exactly as entered in one of these forms:
+
+  ```text
+  004930123456
+  sip:support@example.com
+  ```
+
+  To check, give the voice agent a reason to transfer on a test call. The target rings, and the caller is connected once it picks up.
+</Accordion>

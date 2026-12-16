@@ -21,8 +21,9 @@ keywords:
 ---
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
 
-Every session runs on one speech model. Without a selection, it uses `{{defaultSpeechModel}}`; the available ids are listed in [Versions](/intro/models).
+Every session runs on one speech model. Without a selection, it uses `{{defaultSpeechModel}}`; the available ids are listed in [Speech Models](/intro/models).
 
 ## Prerequisites
 
@@ -111,4 +112,6 @@ Place a test call or open a Realtime API session, then open it under **Sessions*
 
 <AccordionGroup>
   <RealtimeHandshakeRefused />
+
+  <RealtimeHandshakeBadRequest />
 </AccordionGroup>

@@ -1,25 +1,19 @@
 <Accordion title="The agent never hangs up, transfers or checks the caller number" icon="plug">
-  The tool has no description, so it does not load and the call runs without it.
+  The built-in tool has no description, so it does not load and the call runs without it. Hang up, transfer and the caller number check all need one.
 
-  Three built-in tools need a description:
+  1. Open the tool under **LLM Extensions**.
+  2. In **Tool Description**, describe when the agent should use it, as below.
+  3. In the REST API, set `description` in the tool's `parameters`.
+
+  ```text inline
+  End the call after you have said goodbye.
+  ```
 
   | Tool | Purpose |
   | --- | --- |
   | `hangup_sip` | hang up |
   | `redirect_sip` | transfer |
   | `number_availability` | check the caller number |
-
-  1. Open the tool under **LLM Extensions**.
-  2. Describe when the agent should use it, for example as below.
-
-  ```text inline
-  End the call after you have said goodbye.
-  ```
-
-  | Where | Setting |
-  | --- | --- |
-  | Dashboard | **Tool Description** |
-  | REST API | `description` in the tool's `parameters` |
 
   To check, call the agent's number and give it a reason to use the tool. For hang up, say goodbye: the call ends after the agent finishes speaking.
 </Accordion>

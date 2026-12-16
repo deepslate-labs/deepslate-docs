@@ -24,6 +24,7 @@ keywords:
 
 import PlannedCallNeverDialed from "/snippets/troubleshooting/planned-call-never-dialed.mdx";
 import OutboundCallerNumberNotShown from "/snippets/troubleshooting/outbound-caller-number-not-shown.mdx";
+import PlannedCallFailed from "/snippets/troubleshooting/planned-call-failed.mdx";
 
 An outbound voice agent calls one number for each planned call (API: planned session). The platform dials each planned call once, inside the call window you set.
 
@@ -42,7 +43,7 @@ An outbound voice agent calls one number for each planned call (API: planned ses
         In the sidebar, click **Bots**, click **New Bot** and choose **Outbound**. Select the generation strategy in **Model**.
       </Step>
       <Step title="Assign the number">
-        Select your number in **SIP Number**. An outbound voice agent always needs a number.
+        Select your number in **SIP Number**. An outbound voice agent always needs a number. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
       </Step>
       <Step title="Write the prompt and the greeting">
         Enter the **System Prompt Template**. Add a key under **User Values** for each value that changes per call, such as `customerName`. To open the call with a fixed sentence, turn on **Greet the callee after they answer** and enter the **Greeting**. Save the voice agent.
@@ -50,7 +51,7 @@ An outbound voice agent calls one number for each planned call (API: planned ses
     </Steps>
   </Tab>
   <Tab title="REST API">
-    Create an outbound voice agent (the `agents` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents`. `telephoneNumberId` is required.
+    Create an outbound voice agent (the `agents` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents`. `telephoneNumberId` is required. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
 
     ```json
     {
@@ -60,6 +61,7 @@ An outbound voice agent calls one number for each planned call (API: planned ses
       "userValueTypes": { "customerName": "STRING", "appointmentTime": "STRING" },
       "systemPromptTemplate": "You call {{customerName}} to confirm the appointment at {{appointmentTime}}.",
       "greetingMessageTemplate": "Hello {{customerName}}, this is Example Dental calling about your appointment.",
+      "greetingDelayMs": 1000,
       "extensions": [],
       "callEventHooks": []
     }
@@ -68,6 +70,24 @@ An outbound voice agent calls one number for each planned call (API: planned ses
     Reference: [Create an outbound voice agent](/api-reference/agents/create).
   </Tab>
 </Tabs>
+
+The greeting is spoken word for word through the voice, and the callee cannot interrupt it. Two settings control when it plays:
+
+<AccordionGroup>
+  <Accordion title="Greeting delay" icon="hourglass-half">
+    The time between the callee answering and the greeting, from 0 to 3000 milliseconds.
+
+    - Dashboard: **Greeting delay (ms)**.
+    - REST: `greetingDelayMs`, default `1000`.
+  </Accordion>
+
+  <Accordion title="Skip the greeting if the callee speaks first" icon="forward">
+    If the callee starts speaking before the delay is over, the voice agent drops the greeting. When this setting is off, the greeting plays after the delay in any case, and the voice agent does not hear what the callee says before the greeting has finished.
+
+    - Dashboard: **Skip the greeting if the callee speaks first**.
+    - REST: `greetingDiscardOnUserActivity`, default `true`.
+  </Accordion>
+</AccordionGroup>
 
 The callee sees the voice agent's number only on sipgate trunks, and only if the number is saved with the country code, such as `004930123456`. On other providers, the callee sees the default number of your SIP account. You cannot set a different number per call.
 
@@ -194,12 +214,20 @@ Once dialing starts, the planned call shows **Executed** and a **Linked Session*
   Read the plan with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}`. Once dialing starts, `linkedSessionId` holds the id of the call's session.
 </Visibility>
 
-If the session ended as **Failed**, the provider's SIP status in the session's SIP timeline tells why, for example busy or declined. Read it with [Get Session SIP Timeline](/api-reference/sessions/sip-timeline).
+If the session ended as **Failed**, the provider's final SIP status in the session's SIP timeline tells why. Read it with [Get Session SIP Timeline](/api-reference/sessions/sip-timeline). No call event fires for a call that was never answered, so check those by reading the planned call and its session. A call that the callee answered and the platform then ended, such as the hang-up after 20 seconds without speech, also ends as **Failed** but still fires `call_concluded`.
+
+| SIP status | Meaning |
+| --- | --- |
+| `486` | Busy |
+| `603` | Declined, or invalid number |
+| `480` | Not answered or unavailable |
 
 ## Troubleshooting
 
 <AccordionGroup>
   <PlannedCallNeverDialed />
+
+  <PlannedCallFailed />
 
   <OutboundCallerNumberNotShown />
 </AccordionGroup>

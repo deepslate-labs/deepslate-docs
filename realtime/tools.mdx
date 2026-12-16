@@ -58,6 +58,26 @@ The SDKs take each tool in the OpenAI function format, with JSON Schema for the 
 }
 ```
 
+On the raw protocol, each tool is a flat [ToolDefinition](/api-reference/realtime#tooldefinition) without the `type` and `function` wrapper. `parameters` is required:
+
+```json
+{
+  "updateToolDefinitionsRequest": {
+    "toolDefinitions": [
+      {
+        "name": "find_slots",
+        "description": "Find free appointment slots on a weekday.",
+        "parameters": {
+          "type": "object",
+          "properties": { "day": { "type": "string", "description": "Weekday, such as Tuesday" } },
+          "required": ["day"]
+        }
+      }
+    ]
+  }
+}
+```
+
 ## Answer every call
 
 Answer every `ToolCallRequest` with `send_tool_response` (Node.js: `sendToolResponse`), also when the tool fails. A string result is sent as it is; any other value is sent as JSON.
@@ -65,6 +85,7 @@ Answer every `ToolCallRequest` with `send_tool_response` (Node.js: `sendToolResp
 - The service waits for your answer without a deadline, and the idle timeout pauses while a call is open.
 - An answer with an unknown call id ends the session.
 - If the tool fails, return the error as the result, for example `{"error": "calendar unavailable"}`.
+- On the raw protocol, numbers in `ToolCallRequest.parameters` arrive as protobuf doubles. Convert them if the tool expects integers.
 
 ## Complete example
 

@@ -24,6 +24,7 @@ keywords:
 ---
 
 import BuiltInToolNeverTriggers from "/snippets/troubleshooting/built-in-tool-never-triggers.mdx";
+import TransferFails from "/snippets/troubleshooting/transfer-fails.mdx";
 import ExperimentalNote from "/snippets/experimental-note.mdx";
 
 Built-in tools (dashboard: **LLM Extensions**) run inside the platform, so no endpoint of yours is involved. In the dashboard, add one with **Add Extension** and pick its type. On the REST API, add an item to `extensions`:
@@ -144,4 +145,6 @@ The **Tool Description** (`description`) tells the speech model when to use the 
 
 <AccordionGroup>
   <BuiltInToolNeverTriggers />
+
+  <TransferFails />
 </AccordionGroup>

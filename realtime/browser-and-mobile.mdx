@@ -73,10 +73,10 @@ If you build the relay yourself, your server does four jobs per conversation:
     Open a Realtime API session with the API key from the server's environment, as in the quickstart.
   </Step>
   <Step title="Forward the caller's audio">
-    Send the app's audio as `UserInput`, no faster than real time.
+    Send the app's audio as `UserInput`, no faster than real time. The service accepts any sample rate, so set `input_audio_line` to the app's capture format instead of resampling on your server.
   </Step>
   <Step title="Send the replies back">
-    Pass each `ModelAudioChunk` to the app. On `PlaybackClearBuffer`, tell the app to drop the audio it has not played yet.
+    Pass each `ModelAudioChunk` to the app. On `PlaybackClearBuffer`, tell the app to drop the audio it has not played yet. On `{{previewSpeechModel}}`, also pass on `PlaybackDuck`, so the app lowers and restores the volume.
   </Step>
 </Steps>
 
