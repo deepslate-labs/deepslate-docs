@@ -18,6 +18,8 @@ keywords:
   - "Startguthaben"
 ---
 
+import { Endpoint } from "/snippets/endpoint.jsx";
+
 This guide walks you through creating an inbound voice agent on the platform. At the end, you can talk to it in your browser without a phone number.
 
 ## Prerequisites
@@ -29,7 +31,7 @@ This guide walks you through creating an inbound voice agent on the platform. At
 
 <Tabs>
 <Tab title="Dashboard">
-  If you are new to the platform, the setup wizard can create your first voice agent. To create one yourself, follow these steps.
+  If you are new to the platform, the setup wizard can help you create your first voice agent. To create one yourself, follow these steps.
 
   <Steps>
     <Step title="Create a generation strategy">
@@ -61,13 +63,19 @@ This guide walks you through creating an inbound voice agent on the platform. At
       Send every request with the header `Authorization: Bearer $DEEPSLATE_API_KEY`.
     </Step>
     <Step title="Pick a voice">
-      Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` and keep the id of one voice.
+      List the voices and keep the id of one voice.
+
+      <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/voices" href="/api-reference/voices/list" />
     </Step>
     <Step title="Create a generation strategy">
-      Send `POST /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies`. Put the voice id into `parameters.voice.voiceId`. The [reference](/api-reference/llm-generation-strategies/v2/create) lists the required body fields.
+      Put the voice id into `parameters.voice.voiceId`.
+
+      <Endpoint method="POST" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies" href="/api-reference/llm-generation-strategies/v2/create" />
     </Step>
     <Step title="Create the inbound voice agent">
-      Send `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Put the generation strategy id into `llmAudioContentGenerationStrategyId`; the other required fields are in the [reference](/api-reference/assistants/create).
+      Put the generation strategy id into `llmAudioContentGenerationStrategyId`.
+
+      <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants" href="/api-reference/assistants/create" />
     </Step>
   </Steps>
 </Tab>
@@ -75,9 +83,7 @@ This guide walks you through creating an inbound voice agent on the platform. At
 
 ## Test the voice agent
 
-Open **Bots** and click **Test** in the voice agent's row. If the setup wizard shows "I am ready!", click **Test your bot**.
-
-Allow microphone access and speak to the voice agent. It greets you and answers your questions. Click **End test** to hang up.
+Open **Bots** and click **Test** in the voice agent's row. Allow microphone access and speak to the voice agent. It greets you and answers your questions. Click **End Test** to hang up.
 
 Open **Sessions** and select the newest session. Its detail page is titled **Web demo call**.
 

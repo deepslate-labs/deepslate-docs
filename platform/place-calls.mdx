@@ -25,6 +25,7 @@ keywords:
 import PlannedCallNeverDialed from "/snippets/troubleshooting/planned-call-never-dialed.mdx";
 import OutboundCallerNumberNotShown from "/snippets/troubleshooting/outbound-caller-number-not-shown.mdx";
 import PlannedCallFailed from "/snippets/troubleshooting/planned-call-failed.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 An outbound voice agent calls one number for each planned call (API: planned session). The platform dials each planned call once, inside the call window you set.
 
@@ -51,7 +52,9 @@ An outbound voice agent calls one number for each planned call (API: planned ses
     </Steps>
   </Tab>
   <Tab title="REST API">
-    Create an outbound voice agent (the `agents` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents`. `telephoneNumberId` is required. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
+    Create an outbound voice agent (the `agents` resource) with this body. `telephoneNumberId` is required. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
+
+    <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/agents" href="/api-reference/agents/create" />
 
     ```json
     {
@@ -108,7 +111,9 @@ The callee sees the voice agent's number only on sipgate trunks, and only if the
     </Steps>
   </Tab>
   <Tab title="REST API">
-    Create the planned call with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned`. This plan calls on weekdays from 09:00 to 17:00 Berlin time:
+    Create the planned call. This plan calls on weekdays from 09:00 to 17:00 Berlin time.
+
+    <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned" href="/api-reference/sessions-planned/create" />
 
     ```json
     {
@@ -211,7 +216,9 @@ The per-credentials limit is `maxAgentTasks` in the API. Inbound calls, outbound
 Once dialing starts, the planned call shows **Executed** and a **Linked Session**. The call appears as an outbound call on the **Sessions** page.
 
 <Visibility for="agents">
-  Read the plan with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}`. Once dialing starts, `linkedSessionId` holds the id of the call's session.
+  Read the plan with this request. Once dialing starts, `linkedSessionId` holds the id of the call's session.
+
+  <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}" href="/api-reference/sessions-planned/get" />
 </Visibility>
 
 If the session ended as **Failed**, the provider's final SIP status in the session's SIP timeline tells why. Read it with [Get Session SIP Timeline](/api-reference/sessions/sip-timeline). No call event fires for a call that was never answered, so check those by reading the planned call and its session. A call that the callee answered and the platform then ended, such as the hang-up after 20 seconds without speech, also ends as **Failed** but still fires `call_concluded`.

@@ -474,6 +474,7 @@
     "defaultConcurrencyLimit": "10",
     "contactEmail": "info@deepslate.eu",
     "docsUrl": "https://docs.deepslate.eu",
+    "restApiOrigin": "https://app.deepslate.eu",
     "restApiBaseUrl": "https://app.deepslate.eu/api/v1",
     "realtimeApiBaseUrl": "wss://app.deepslate.eu/api/v1",
     "pingIntervalSeconds": "10",

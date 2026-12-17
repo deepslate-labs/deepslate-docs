@@ -20,6 +20,7 @@ keywords:
 
 import AgentGreetsCallerTwice from "/snippets/troubleshooting/agent-greets-caller-twice.mdx";
 import AgentSaysNumbersWrong from "/snippets/troubleshooting/agent-says-numbers-wrong.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 The system prompt tells the voice agent who it is, what to do on the call and how to speak. The greeting is the first sentence the caller hears.
 
@@ -140,7 +141,9 @@ Change one part of the prompt at a time and test after each change.
     Open **Bots**. For an inbound voice agent, click **Test** next to it and talk to it in the browser. For an outbound voice agent, create a planned call to your own number. Then open the call under **Sessions**. The **Chat history** tab shows the conversation.
   </Tab>
   <Tab title="REST API">
-    Read the conversation of a finished call with `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages`.
+    Read the conversation of a finished call with this request.
+
+    <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages" href="/api-reference/sessions/messages" />
   </Tab>
 </Tabs>
 

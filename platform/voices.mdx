@@ -29,6 +29,7 @@ keywords:
 
 import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
 import AgentSpeaksWithAccent from "/snippets/troubleshooting/agent-speaks-with-accent.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 The speech model decides what a voice agent says, and the voice you choose speaks it. On the platform, the voice is part of the generation strategy, called a **Model** in the dashboard. On the Realtime API, you set the voice per session.
 
@@ -73,7 +74,11 @@ The dashboard lists the voices your organization can use under **Voices**, with 
     In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
   </Tab>
   <Tab title="REST API">
-    Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/voices` ([List voices](/api-reference/voices/list)). Each item has two ids:
+    List the voices with this request.
+
+    <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/voices" href="/api-reference/voices/list" />
+
+    Each item has two ids:
 
     ```text
     id                the voice on the platform, used in a generation strategy
@@ -102,10 +107,12 @@ Every voice agent that uses the generation strategy speaks with the new voice fr
   <Tab title="REST API">
     <Steps>
       <Step title="Read the generation strategy">
-        Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`.
+        <Endpoint method="GET" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/get" />
       </Step>
       <Step title="Write the whole strategy back">
-        Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back with `PUT` on the same path.
+        Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back.
+
+        <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
 
         ```json
         {

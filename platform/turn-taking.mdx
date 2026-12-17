@@ -18,6 +18,7 @@ keywords:
 
 import AgentInterruptsCaller from "/snippets/troubleshooting/agent-interrupts-caller.mdx";
 import AgentReactsToNoise from "/snippets/troubleshooting/agent-reacts-to-noise.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 Voice activity detection (VAD) decides when the caller starts and stops speaking. On `{{defaultSpeechModel}}`, it starts and ends the caller's turn, so it controls when the voice agent answers and how easily it is interrupted. The protobuf form of these values for the Realtime API is in [Detect Speech](/realtime/detect-speech#vad-values-on-the-realtime-api).
 
@@ -89,10 +90,14 @@ Every voice agent that uses the generation strategy gets the new values from its
   <Tab title="REST API">
     <Steps>
       <Step title="Read the generation strategy">
-        Send `GET /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}`. The VAD values are in `parameters.vad`, in seconds.
+        <Endpoint method="GET" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/get" />
+
+        The VAD values are in `parameters.vad`, in seconds.
       </Step>
       <Step title="Write the whole strategy back">
-        Change `parameters.vad` and send `name`, `type` and the complete `parameters` to `PUT` on the same path. A `parameters.vad` field you leave out is reset to its default.
+        Change `parameters.vad` and send `name`, `type` and the complete `parameters` back. A `parameters.vad` field you leave out is reset to its default.
+
+        <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
       </Step>
     </Steps>
   </Tab>

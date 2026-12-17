@@ -18,6 +18,8 @@ keywords:
   - "bot"
 ---
 
+import { Endpoint } from "/snippets/endpoint.jsx";
+
 A generation strategy bundles the speech model, the voice and the generation settings of a call. In the dashboard, a generation strategy is called a **Model**. Several voice agents can share one, so a change reaches every voice agent that uses it from its next call.
 
 ## Prerequisites
@@ -41,7 +43,9 @@ Create the generation strategy before the voice agent, because every voice agent
     </Steps>
   </Tab>
   <Tab title="REST API">
-    Send `POST /api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies` with this body.
+    Create the generation strategy with this body.
+
+    <Endpoint method="POST" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies" href="/api-reference/llm-generation-strategies/v2/create" />
 
     - `type`: always `phonebot-v2.1`.
     - `voice.voiceId`: the id of a voice from [List voices](/api-reference/voices/list).
@@ -67,7 +71,9 @@ Create the generation strategy before the voice agent, because every voice agent
     }
     ```
 
-    To change a strategy, send the complete body with `PUT` to the same path plus `/{strategyId}`.
+    To change a strategy, send the complete body with this request.
+
+    <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
   </Tab>
 </Tabs>
 

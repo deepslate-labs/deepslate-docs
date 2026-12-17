@@ -22,6 +22,7 @@ keywords:
 
 import InboundCallNotAnswered from "/snippets/troubleshooting/inbound-call-not-answered.mdx";
 import InboundCallBusy from "/snippets/troubleshooting/inbound-call-busy.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 An inbound voice agent answers every call to the phone number assigned to it.
 
@@ -48,7 +49,9 @@ An inbound voice agent answers every call to the phone number assigned to it.
     </Steps>
   </Tab>
   <Tab title="REST API">
-    Create an inbound voice agent (the `assistants` resource) with `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Leave out `telephoneNumberId` to create it without a number. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
+    Create an inbound voice agent (the `assistants` resource) with this body. Leave out `telephoneNumberId` to create it without a number. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
+
+    <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants" href="/api-reference/assistants/create" />
 
     ```json
     {

@@ -22,6 +22,7 @@ keywords:
 
 import ToolWebhookHeadersMissing from "/snippets/troubleshooting/tool-webhook-headers-missing.mdx";
 import AgentSilentAfterToolCall from "/snippets/troubleshooting/agent-silent-after-tool-call.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 A tool lets a platform voice agent call your HTTP endpoint or MCP server during a call. In the dashboard, tools appear under **LLM Extensions**. The speech model decides when to call it and speaks based on the result.
 
@@ -120,13 +121,17 @@ The voice agent uses the tool from its next call.
   <Tab title="REST API">
     <Steps>
       <Step title="Read the voice agent">
-        Send `GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}`. For an outbound voice agent, use the `agents` resource instead.
+        <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}" href="/api-reference/assistants/get" />
+
+        For an outbound voice agent, use the `agents` resource instead.
       </Step>
       <Step title="Add the tool to extensions">
         Append an item like the one below to `extensions`. Items without `id` are created.
       </Step>
       <Step title="Write the voice agent back">
-        Send the whole body to `PUT` on the same path. The list you send replaces the stored tools, so a tool you leave out is deleted.
+        Send the whole body back. The list you send replaces the stored tools, so a tool you leave out is deleted.
+
+        <Endpoint method="PUT" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}" href="/api-reference/assistants/update" />
       </Step>
     </Steps>
   </Tab>

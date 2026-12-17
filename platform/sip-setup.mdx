@@ -24,6 +24,7 @@ keywords:
 import InboundCallNotAnswered from "/snippets/troubleshooting/inbound-call-not-answered.mdx";
 import OutboundCallerNumberNotShown from "/snippets/troubleshooting/outbound-caller-number-not-shown.mdx";
 import SipConnectionTestFails from "/snippets/troubleshooting/sip-connection-test-fails.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
 
 The platform reaches your phone number by registering at your SIP provider with a username and password. Calls in both directions then run through that registration.
 
@@ -79,7 +80,9 @@ Connect the number first. You assign it later, when you create the voice agent i
   <Tab title="REST API">
     <Steps>
       <Step title="Test and create the SIP credentials">
-        Send this body to `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials/validate`. The response field `successful` is `true` if the platform could register.
+        Test the credentials with this body. The response field `successful` is `true` if the platform could register.
+
+        <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials/validate" href="/api-reference/sip-credentials/validate" />
 
         ```json
         {
@@ -91,10 +94,16 @@ Connect the number first. You assign it later, when you create the voice agent i
         }
         ```
 
-        Send the same body to `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials`. `transport` accepts `udp`, `tcp` or `tls`; the platform treats any other value as UDP. TLS encrypts the call audio with SRTP. The optional field `maxAgentTasks` limits concurrent outbound calls through these credentials and defaults to 10. sipgate trunking is the officially supported provider; other providers can work if they offer registration with username and password.
+        Send the same body to create the credentials.
+
+        <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials" href="/api-reference/sip-credentials/create" />
+
+        `transport` accepts `udp`, `tcp` or `tls`; the platform treats any other value as UDP. TLS encrypts the call audio with SRTP. The optional field `maxAgentTasks` limits concurrent outbound calls through these credentials and defaults to 10. sipgate trunking is the officially supported provider; other providers can work if they offer registration with username and password.
       </Step>
       <Step title="Add the phone number">
-        Send this body to `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials/{sipCredentialsId}/phone-numbers`. The platform stores `phoneNumber` exactly as given and converts nothing.
+        Add the number with this body. The platform stores `phoneNumber` exactly as given and converts nothing.
+
+        <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials/{sipCredentialsId}/phone-numbers" href="/api-reference/sip-numbers/create" />
 
         ```json inline
         { "phoneNumber": "004930123456" }
