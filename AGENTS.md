@@ -25,8 +25,8 @@ One term per concept. There is no glossary page or glossary table; a term must b
 | voice agent; inbound voice agent, outbound voice agent | the thing that answers or places calls | bot, assistant, voicebot; bare `assistant` or `agent` for the REST resources outside code font |
 | speech model | an Opal model id such as `opal-v2.1` | LLM, model (alone) |
 | Opal | the model family | |
-| generation strategy | the reusable call configuration; first mention per page: "generation strategy (dashboard: **Model**)" | model, strategy |
-| tool | anything the bot can call; first mention on platform pages: "tool (dashboard: **LLM Extensions**)" | extension, function |
+| generation strategy | the reusable call configuration; on first mention per page, explain in a sentence that the dashboard calls it **Model** | model, strategy |
+| tool | anything the bot can call; on first mention on platform pages, explain in a sentence that tools appear under **LLM Extensions** in the dashboard | extension, function |
 | Realtime API | the realtime interface; WebSocket is its transport | Opal WebSocket Protocol, Deepslate Realtime |
 | platform | the product at app.deepslate.eu | phone-bot, console |
 | dashboard | the web UI of the platform | UI, web app |

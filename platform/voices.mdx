@@ -30,7 +30,7 @@ keywords:
 import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
 import AgentSpeaksWithAccent from "/snippets/troubleshooting/agent-speaks-with-accent.mdx";
 
-The speech model decides what a voice agent says, and the voice you choose speaks it. On the platform, the voice is part of the generation strategy (dashboard: **Model**); on the Realtime API, you set it per session.
+The speech model decides what a voice agent says, and the voice you choose speaks it. On the platform, the voice is part of the generation strategy, called a **Model** in the dashboard. On the Realtime API, you set the voice per session.
 
 ## Prerequisites
 
@@ -123,7 +123,7 @@ Set the voice in `tts_configuration` when you initialize the session. Without `t
 
 <AccordionGroup>
   <Accordion title="Deepslate voice or your clone" icon="waveform-lines">
-    Use the voice's `realtimeVoiceId` (dashboard: **Voice ID**). For Deepslate voices and your organization's clones, it equals the platform id.
+    Use the voice's `realtimeVoiceId`, shown as **Voice ID** in the dashboard. For Deepslate voices and your organization's clones, it equals the platform id.
 
     ```json
     {

@@ -18,61 +18,39 @@ keywords:
   - "Startguthaben"
 ---
 
-You end up with an inbound voice agent that you talk to in your browser. You need no phone number for this.
+This guide walks you through creating an inbound voice agent on the platform. At the end, you can talk to it in your browser without a phone number.
 
 ## Prerequisites
 
 - A browser with a microphone.
-- An email address, or a Google or Microsoft account.
+- A Deepslate account at {{dashboardUrl}}. If you have been invited to an organization, sign in with that account.
 
 ## Create a voice agent and call it
 
-<Visibility for="humans">
+<Tabs>
+<Tab title="Dashboard">
+  If you are new to the platform, the setup wizard can create your first voice agent. To create one yourself, follow these steps.
+
   <Steps>
-    <Step title="Create an account">
-      Open {{dashboardUrl}} and click **Create Account**, or sign up with Google or Microsoft. If you sign up with email, enter the 6-character code from the confirmation email.
+    <Step title="Create a generation strategy">
+      Click **Bots** and open the **Models** tab. Click **New Model**, choose a speech model and a voice, then save.
 
-      Your account comes with an organization and {{starterCreditEur}} EUR starter credit.
     </Step>
-    <Step title="Start the setup wizard">
-      The dashboard opens the wizard "I am your first bot! Let's get started." Click **Continue**.
-
-      The wizard shows once per organization. **Skip onboarding** closes it for good.
+    <Step title="Create the inbound voice agent">
+      Under **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
     </Step>
-    <Step title="Pick a job">
-      Under "What's my job?", pick a template. The template sets the system prompt and the greeting.
-
-      | Template | Job |
-      | --- | --- |
-      | **Insurance FAQ** | Insurance questions |
-      | **Sales qualification** | Qualifies solar leads |
-      | **Utility customer service** | Meter readings, move notices |
-    </Step>
-    <Step title="Pick a language">
-      Under "What language should I speak?", pick the language of the voice agent.
-    </Step>
-    <Step title="Pick a voice">
-      Under "Choose my voice", pick a voice and click **Continue**. The dashboard creates the inbound voice agent and its generation strategy (dashboard: **Model**).
-    </Step>
-    <Step title="Talk to the voice agent">
-      When "I am ready!" appears, click **Test your bot** and allow microphone access. The voice agent greets you; speak to it and it answers.
-
-      Click **End test** to hang up. The dashboard then opens the voice agent's settings.
-    </Step>
-    <Step title="Find the call">
-      In the sidebar, click **Sessions** and open the newest session. Its detail page is titled **Web demo call**.
+    <Step title="Write the greeting and prompt">
+      Enter the **Greeting** and **System Prompt**, then save. You can leave **SIP Number** empty for a browser test call.
     </Step>
   </Steps>
+</Tab>
 
-  If you skipped the wizard, create the voice agent under **Bots** and click **Test** in its row. A voice agent needs a generation strategy, and a generation strategy needs a voice.
-</Visibility>
-
-<Visibility for="agents">
-  Sign-up, API keys and the browser test call exist only in the dashboard. A person must create the account and an API key first; the API key has admin access to the organization.
+<Tab title="REST API">
+  Create an [API key](/intro/api-keys) in the dashboard first. The API key has admin access to the organization.
 
   <Steps>
     <Step title="Get the credentials">
-      Ask the person to export these variables. The dashboard page **API Keys** shows all three values. Check that each variable is set without printing its value, and never ask for the API key in the chat.
+      Export these variables using the values on the **API Keys** page. A coding agent can check that each variable is set without printing its value.
 
       ```text
       DEEPSLATE_API_KEY
@@ -91,17 +69,19 @@ You end up with an inbound voice agent that you talk to in your browser. You nee
     <Step title="Create the inbound voice agent">
       Send `POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants`. Put the generation strategy id into `llmAudioContentGenerationStrategyId`; the other required fields are in the [reference](/api-reference/assistants/create).
     </Step>
-    <Step title="Hand over the test call">
-      Ask the person to open the voice agent under **Bots** and click **Test**. The test call has no REST equivalent.
-    </Step>
   </Steps>
-</Visibility>
+</Tab>
+</Tabs>
 
-## Get the onboarding credit
+## Test the voice agent
 
-Add your company details to receive {{onboardingCreditEur}} EUR more credit and to unlock top-ups.
+Open **Bots** and click **Test** in the voice agent's row. If the setup wizard shows "I am ready!", click **Test your bot**.
 
-In the sidebar, click **Onboarding**, fill in the form and click **Complete onboarding**. Each organization can do this once, and only in the dashboard.
+Allow microphone access and speak to the voice agent. It greets you and answers your questions. Click **End test** to hang up.
+
+Open **Sessions** and select the newest session. Its detail page is titled **Web demo call**.
+
+To unlock top-ups and receive onboarding credit, complete [company onboarding](/intro/account#complete-company-onboarding).
 
 ## Next steps
 

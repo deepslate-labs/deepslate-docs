@@ -190,6 +190,168 @@ To end a session, close the WebSocket. When the service ends it, the two speech 
 
 Every error ends the session. The protocol has no way to resume a session, so your client opens a new one. Error categories and close codes are in [Errors](/intro/errors), and the session limits of the preview model are in [Limits](/intro/limits#preview-model-limits).
 
+## Send audio instead of text
+
+This client streams a recorded question and saves the spoken reply. It needs a voice id from **Voices** in the dashboard and a file `question.wav` with a short spoken question in 16 kHz mono signed 16-bit PCM. Save the code in the same directory as the WAV file and replace `YOUR_VOICE_ID`:
+
+<Tabs>
+  <Tab title="Node.js">
+    ```javascript audio.mjs
+    import { readFileSync, writeFileSync } from "node:fs";
+    import { setTimeout as sleep } from "node:timers/promises";
+    import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
+
+    const VOICE_ID = "YOUR_VOICE_ID";
+    const SAMPLE_RATE = 16000;
+    const PACKET_BYTES = (SAMPLE_RATE * 2) / 50;
+
+    function readPcm(path) {
+      const wav = readFileSync(path);
+      const data = wav.indexOf("data");
+      return wav.subarray(data + 8, data + 8 + wav.readUInt32LE(data + 4));
+    }
+
+    function writeWav(path, pcm, sampleRate, channels) {
+      const header = Buffer.alloc(44);
+      header.write("RIFF", 0);
+      header.writeUInt32LE(36 + pcm.length, 4);
+      header.write("WAVEfmt ", 8);
+      header.writeUInt32LE(16, 16);
+      header.writeUInt16LE(1, 20);
+      header.writeUInt16LE(channels, 22);
+      header.writeUInt32LE(sampleRate, 24);
+      header.writeUInt32LE(sampleRate * channels * 2, 28);
+      header.writeUInt16LE(channels * 2, 32);
+      header.writeUInt16LE(16, 34);
+      header.write("data", 36);
+      header.writeUInt32LE(pcm.length, 40);
+      writeFileSync(path, Buffer.concat([header, pcm]));
+    }
+
+    const session = DeepslateSession.create(
+      optionsFromEnv({ systemPrompt: "You are a helpful assistant. Answer in one sentence." }),
+      { ttsConfig: { provider: "hosted", voiceId: VOICE_ID } },
+    );
+
+    const reply = [];
+    let replyFormat;
+    session.on("audioChunk", (pcm, sampleRate, channels) => {
+      reply.push(pcm);
+      replyFormat = [sampleRate, channels];
+    });
+    session.on("textFragment", (text) => process.stdout.write(text));
+    session.on("responseEnd", async () => {
+      writeWav("reply.wav", Buffer.concat(reply), ...replyFormat);
+      console.log("\nSaved reply.wav");
+      await session.close();
+    });
+    session.on("error", async (category, message) => {
+      console.error(`${category}: ${message}`);
+      await session.close();
+    });
+    session.on("fatalError", (err) => {
+      console.error(err.message);
+      process.exitCode = 1;
+    });
+
+    session.start();
+
+    const speech = readPcm("question.wav");
+    const silence = Buffer.alloc(SAMPLE_RATE * 2);
+    for (const pcm of [speech, silence]) {
+      for (let offset = 0; offset < pcm.length; offset += PACKET_BYTES) {
+        await session.sendAudio(pcm.subarray(offset, offset + PACKET_BYTES), SAMPLE_RATE, 1);
+        await sleep(20);
+      }
+    }
+    ```
+
+    ```bash inline
+    node audio.mjs
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python audio.py
+    import asyncio
+    import wave
+
+    from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener, HostedTtsConfig
+
+    VOICE_ID = "YOUR_VOICE_ID"
+    SAMPLE_RATE = 16000
+    PACKET_BYTES = SAMPLE_RATE * 2 // 50
+
+
+    class SaveReply(DeepslateSessionListener):
+        def __init__(self):
+            self.audio = bytearray()
+            self.format = None
+            self.done = asyncio.Event()
+
+        async def on_audio_chunk(self, pcm_bytes, sample_rate, channels, transcript, turn_id=None):
+            self.audio += pcm_bytes
+            self.format = (sample_rate, channels)
+
+        async def on_text_fragment(self, text, turn_id=None):
+            print(text, end="", flush=True)
+
+        async def on_response_end(self, turn_id=0):
+            sample_rate, channels = self.format
+            with wave.open("reply.wav", "wb") as out:
+                out.setnchannels(channels)
+                out.setsampwidth(2)
+                out.setframerate(sample_rate)
+                out.writeframes(self.audio)
+            print("\nSaved reply.wav")
+            self.done.set()
+
+        async def on_error(self, category, message, trace_id):
+            print(f"{category}: {message}")
+            self.done.set()
+
+        async def on_fatal_error(self, e):
+            print(e)
+            self.done.set()
+
+
+    async def stream(session, pcm):
+        for offset in range(0, len(pcm), PACKET_BYTES):
+            await session.send_audio(pcm[offset : offset + PACKET_BYTES], SAMPLE_RATE, 1)
+            await asyncio.sleep(0.02)
+
+
+    async def main():
+        with wave.open("question.wav", "rb") as question:
+            speech = question.readframes(question.getnframes())
+
+        listener = SaveReply()
+        session = DeepslateSession.create(
+            DeepslateOptions.from_env(system_prompt="You are a helpful assistant. Answer in one sentence."),
+            tts_config=HostedTtsConfig(voice_id=VOICE_ID),
+            listener=listener,
+        )
+        session.start()
+        await stream(session, speech + bytes(SAMPLE_RATE * 2))
+        await listener.done.wait()
+        await session.close()
+
+
+    asyncio.run(main())
+    ```
+
+    ```bash inline
+    python audio.py
+    ```
+  </Tab>
+</Tabs>
+
+The client sends 20 ms packets at real time, then one second of silence so that the speech model detects the end of the question. The reply audio arrives in the input format and lands in `reply.wav`:
+
+```text Output
+The capital of France is Paris.
+Saved reply.wav
+```
+
 ## Troubleshooting
 
 <AccordionGroup>
