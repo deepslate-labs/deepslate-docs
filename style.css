@@ -1451,9 +1451,9 @@ html.dark {
   body:has(.ds-landing) [data-layout-item="page-header"] {
     position: relative;
     justify-content: center;
-    min-height: 344px;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    min-height: 280px;
+    padding-top: 0;
+    padding-bottom: 0;
     padding-right: 376px;
   }
   body:has(.ds-landing) [data-layout-item="page-header"]::before,
