@@ -128,11 +128,11 @@ The callee sees the voice agent's number only on sipgate trunks, and only if the
     }
     ```
 
-    Without `"state": "PLANNED"`, the plan is stored as `UNPLANNED` and never dialed. Reference: [Create a planned session](/api-reference/sessions-planned/create).
+    Without `"state": "PLANNED"`, the plan stays unplanned until you release it for dialing.
   </Tab>
 </Tabs>
 
-The platform dials the target number character for character and converts nothing, and the API accepts any string. On sipgate trunks, both international forms connect; other providers may accept only one of them:
+The API accepts any string as the target number. The platform dials the number as entered. On sipgate trunks, both forms below work.
 
 ```text
 004930123456
@@ -153,7 +153,7 @@ A number the provider rejects still creates the planned call, and its session en
   </Accordion>
 
   <Accordion title="Weekdays only" icon="calendar-week">
-    Dials only Monday to Friday in the plan's time zone.
+    The platform checks the weekday in the plan's time zone when it dials. If weekdays only is enabled, a Friday window that crosses midnight closes at midnight. A Sunday window that crosses midnight opens at midnight.
 
     - Dashboard: **Weekdays only**, on for new planned calls.
     - API: `onlyWeekdays`, default `false`.
@@ -176,7 +176,9 @@ A number the provider rejects still creates the planned call, and its session en
 
 ## What happens after you plan the call
 
-The platform dials a planned call once, when the call window is open, capacity is free and your balance is above zero. Until then, the planned call waits.
+A plan released for dialing waits for an eligible day and time, available call capacity and a balance above zero. The platform dials queued plans oldest first. Each plan is dialed at most once.
+
+The diagram shows how the plan and its linked session change state.
 
 ```mermaid
 stateDiagram-v2
@@ -187,22 +189,21 @@ stateDiagram-v2
     state "Session Failed" as X
     [*] --> U
     U --> P: Plan enabled
-    P --> P: waits for window and capacity
+    P --> P: waits for dialing conditions
     P --> R: dialed once
     R --> F: answered, then hung up
     R --> X: busy, declined or no answer
 ```
 
 - The phone rings for about {{ringTimeMinutes}} minutes. After that, the call counts as not answered.
-- Busy, declined and unanswered calls end as **Failed**. The platform never retries; create a new planned call to try again.
+- Busy, declined and unanswered calls end as **Failed**. Create a new planned call to try again.
 - If the callee says nothing within {{outboundNoSpeechHangupSeconds}} seconds of answering, the platform hangs up and the session ends as **Failed**.
 - There is no voicemail detection. A mailbox that picks up counts as answered, and the voice agent talks to it.
 - If the speech model is not ready within {{speechModelReadyTimeoutSeconds}} seconds, the session fails before dialing.
-- The [call event](/platform/call-events) `call_started` fires after the callee answers. A call that is never answered fires no call event.
 
-## Limits on simultaneous calls
+### Limits on simultaneous calls
 
-Two limits apply to outbound calls. At either limit, a planned call waits and is dialed when capacity is free; it does not fail.
+Dialing requires a free slot under both outbound call limits.
 
 | Limit | Default | Set in |
 | --- | --- | --- |
@@ -221,7 +222,7 @@ Once dialing starts, the planned call shows **Executed** and a **Linked Session*
   <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}" href="/api-reference/sessions-planned/get" />
 </Visibility>
 
-If the session ended as **Failed**, the provider's final SIP status in the session's SIP timeline tells why. Read it with [Get Session SIP Timeline](/api-reference/sessions/sip-timeline). No call event fires for a call that was never answered, so check those by reading the planned call and its session. A call that the callee answered and the platform then ended, such as the hang-up after 20 seconds without speech, also ends as **Failed** but still fires `call_concluded`.
+If the session ended as **Failed**, check the provider's final SIP status in the session's SIP timeline. You can also use [Get Session SIP Timeline](/api-reference/sessions/sip-timeline). See [call event triggers](/api-reference/call-event-hooks#hook-types) to determine which events to expect.
 
 | SIP status | Meaning |
 | --- | --- |
