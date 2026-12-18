@@ -1,0 +1,64 @@
+---
+title: "How a Session Works"
+description: "One WebSocket per conversation, carrying protobuf messages both ways."
+type: "concept"
+keywords:
+  - "realtime api"
+  - "session"
+  - "websocket"
+  - "protobuf"
+  - "SDK"
+  - "deepslate-core"
+  - "@deepslate-labs/core"
+  - "realtime.proto"
+  - "Echtzeit-API"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+A Realtime API session is one conversation on one WebSocket. Your client opens it, sends the session configuration, then streams audio in and plays replies out until either side closes it. Deepslate has no standalone text-to-speech or speech-to-text endpoint. To speak a fixed text, send [DirectSpeech](/realtime/control-conversation#speak-exact-text) in a running session.
+
+```mermaid
+sequenceDiagram
+    participant C as Your client
+    participant S as Realtime API
+    C->>S: Connect and send InitializeSessionRequest
+    S-->>C: SessionReady
+    C->>S: Caller audio as UserInput
+    S-->>C: Reply as text and audio
+    S-->>C: ToolCallRequest
+    C->>S: ToolCallResponse
+    C->>S: Close the WebSocket
+```
+
+## Messages are protobuf frames
+
+Every message is one binary protobuf frame, because audio and events share one connection in both directions. A text frame ends the session with close code `1003`. The docs show messages in their protobuf JSON form, so they stay readable.
+
+## SDK or raw protocol
+
+The SDKs build and parse the frames for you, so most clients use them: `deepslate-core` for Python and `@deepslate-labs/core` for Node.js, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api). With LiveKit or Pipecat, the plugin handles the frames, so read [LiveKit](/realtime/livekit) or [Pipecat](/realtime/pipecat) instead of the protocol pages. In another language, generate bindings from the [Realtime API protobuf file](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto); `@deepslate-labs/proto` has them prebuilt for TypeScript, and `deepslate-core` ships them for Python as `deepslate.core.proto`.
+
+## A session ends for good
+
+Every error ends the session, and the protocol has no way to resume one, so your client opens a new session after any failure. The new session starts with an empty conversation.
+
+<Columns cols={2}>
+  <Card title="Stream Audio" icon="waveform-lines" href="/realtime/stream-audio">
+    Send audio and play the replies.
+  </Card>
+
+  <Card title="Control the Conversation" icon="comments" href="/realtime/control-conversation">
+    Text input, exact speech, prompt changes.
+  </Card>
+
+  <Card title="Tools" icon="wrench" href="/realtime/tools">
+    Let the speech model call your code.
+  </Card>
+
+  <Card title="From OpenAI Realtime" icon="right-left" href="/realtime/from-openai-realtime">
+    Move an OpenAI Realtime client over.
+  </Card>
+</Columns>

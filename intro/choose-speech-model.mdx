@@ -1,0 +1,117 @@
+---
+title: "Choose a Speech Model"
+description: "Enable the preview speech model and select a model per path."
+type: "how-to"
+keywords:
+  - "Opal"
+  - "speech model"
+  - "opal-v2.1"
+  - "opal-v3.0-preview"
+  - "preview model"
+  - "enable preview"
+  - "experiments"
+  - "DEEPSLATE_MODEL"
+  - "model id"
+  - "Sprachmodell"
+  - "Vorschaumodell"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
+
+Every session runs on one speech model. Without a selection, it uses `{{defaultSpeechModel}}`; the available ids are listed in [Speech Models](/intro/models).
+
+## Prerequisites
+
+- The ADMIN role in your organization to enable the preview model.
+- On the platform, a [generation strategy](/platform/generation-strategies) that your voice agent uses.
+- On the Realtime API, LiveKit or Pipecat, a working client from the [quickstarts](/intro/quickstart-realtime-api).
+
+## Enable the preview speech model
+
+`{{previewSpeechModel}}` works only after your organization enables it. The **Experiments** section is on the **General** tab, which appears after company onboarding.
+
+<Warning>
+  Enabling the preview model allows Deepslate to record, store and use preview session data for evaluation and training. This applies even if your organization has zero data retention. Once enabled, the preview model cannot be switched off again.
+</Warning>
+
+<Steps>
+  <Step title="Start enabling">
+    Click **Organization**, open the **General** tab and click **Enable** in the **Experiments** section.
+  </Step>
+  <Step title="Accept the terms">
+    In the dialog "Enable preview model?", check both boxes and click **Agree and enable**. The section then shows **Enabled**.
+  </Step>
+</Steps>
+
+A Realtime API handshake for the preview model fails with `400` if it sends a header that limits retention. See [Data Retention](/intro/data-retention#preview-speech-model-and-training).
+
+## Select the speech model
+
+Each integration path selects the speech model in its own place.
+
+<AccordionGroup>
+  <Accordion title="Platform" icon="browser">
+    The speech model is part of the generation strategy. Click **Bots**, open the **Models** tab and select the generation strategy. Pick the speech model in **Speech model** and save.
+
+    In the REST API, the field is `parameters.model`. Every voice agent that uses the generation strategy gets the new speech model from its next call.
+  </Accordion>
+
+  <Accordion title="Realtime API" icon="plug">
+    Append the speech model id to the connection URL:
+
+    ```text inline
+    {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/{{previewSpeechModel}}
+    ```
+
+    The handshake fails with `403` if your organization has not enabled the speech model.
+  </Accordion>
+
+  <Accordion title="LiveKit" icon="video">
+    Pass the speech model id as `model`, or set the environment variable `DEEPSLATE_MODEL`. The credentials come from the environment, as on the [LiveKit](/realtime/livekit) page.
+
+    <CodeGroup>
+
+    ```python Python
+    from deepslate.livekit import RealtimeModel
+    
+    llm = RealtimeModel(model="{{previewSpeechModel}}")
+    ```
+
+    ```ts Node.js
+    import { RealtimeModel } from "@deepslate-labs/livekit";
+    
+    const llm = new RealtimeModel({ model: "{{previewSpeechModel}}" });
+    ```
+
+    </CodeGroup>
+  </Accordion>
+
+  <Accordion title="Pipecat" icon="diagram-project">
+    Pass the speech model id as `model` in `DeepslateOptions`, or set the environment variable `DEEPSLATE_MODEL`.
+
+    ```python Python
+    from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService
+    
+    llm = DeepslateRealtimeLLMService(
+        options=DeepslateOptions.from_env(model="{{previewSpeechModel}}"),
+    )
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Check the result
+
+Place a test call or open a Realtime API session, then open it under **Sessions**. The **Details** panel names the speech model the session ran on.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+
+  <RealtimeHandshakeBadRequest />
+</AccordionGroup>

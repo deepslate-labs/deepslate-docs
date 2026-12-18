@@ -1,0 +1,114 @@
+---
+title: "Build with Coding Agents"
+description: "Let your coding agent set up Deepslate from the live docs."
+type: "agent-entry"
+keywords:
+  - "coding agent"
+  - "AI agent"
+  - "Claude Code"
+  - "Cursor"
+  - "Codex"
+  - "VS Code"
+  - "MCP"
+  - "AGENTS.md"
+  - "llms.txt"
+  - "setup prompt"
+---
+
+## Setup prompt
+
+Open your coding agent in your project folder and paste this prompt:
+
+```text Setup prompt
+Set up Deepslate in this project. Fetch {{docsUrl}}/intro/agent-setup.md and follow it.
+```
+
+The prompt points your agent to the [agent setup instructions](/intro/agent-setup). The agent asks you which integration path fits before it writes code, and it asks before any request that costs money.
+
+## Connect the docs MCP server
+
+The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and read any page as Markdown. It needs no sign-in and no API key.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Run this command:
+
+    ```bash inline
+    claude mcp add --transport http deepslate-docs {{docsUrl}}/mcp
+    ```
+
+    Check the connection with `claude mcp list`.
+  </Tab>
+  <Tab title="Cursor">
+    Click the button and confirm the installation in Cursor:
+
+    <a className="ds-connect ds-connect-cursor" href="cursor://anysphere.cursor-deeplink/mcp/install?name=deepslate-docs&config=eyJuYW1lIjoiZGVlcHNsYXRlLWRvY3MiLCJ1cmwiOiJodHRwczovL2RvY3MuZGVlcHNsYXRlLmV1L21jcCJ9">Connect to Cursor</a>
+
+    To add the server by hand, put it into `.cursor/mcp.json` in your project, or into `~/.cursor/mcp.json` for all projects:
+
+    ```json mcp.json
+    {
+      "mcpServers": {
+        "deepslate-docs": {
+          "url": "{{docsUrl}}/mcp"
+        }
+      }
+    }
+    ```
+
+    Check the connection by asking in Cursor's chat: "What tools do you have available?"
+  </Tab>
+  <Tab title="VS Code">
+    Click the button and confirm the installation in VS Code:
+
+    <a className="ds-connect ds-connect-vscode" href="vscode:mcp/install?%7B%22name%22%3A%22deepslate-docs%22%2C%22url%22%3A%22https%3A%2F%2Fdocs.deepslate.eu%2Fmcp%22%7D">Connect to VS Code</a>
+
+    To add the server by hand, put it into `.vscode/mcp.json` in your project:
+
+    ```json .vscode/mcp.json
+    {
+      "servers": {
+        "deepslate-docs": {
+          "type": "http",
+          "url": "{{docsUrl}}/mcp"
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    Add the server to `~/.codex/config.toml`:
+
+    ```toml ~/.codex/config.toml
+    [mcp_servers.deepslate-docs]
+    url = "{{docsUrl}}/mcp"
+    ```
+
+    Check the connection by starting a Codex session and asking: "What tools do you have available?"
+  </Tab>
+</Tabs>
+
+## Add Deepslate to your AGENTS.md
+
+Copy this block into the `AGENTS.md` file of your repository, so that every agent session starts from the current docs instead of recalled knowledge.
+
+```markdown AGENTS.md
+## Deepslate
+
+- Docs index: {{docsUrl}}/llms.txt
+- Read any docs page as Markdown by appending `.md` to its URL.
+- Docs MCP server: {{docsUrl}}/mcp
+- Look up endpoints, fields and model ids in the docs. Never invent them.
+- Use the speech model `{{defaultSpeechModel}}` unless the user asks for another.
+- Read the API key from `DEEPSLATE_API_KEY`. Never ask for it in chat, log it, commit it or put it in browser or mobile app code.
+- Ask before any request that costs money.
+- Never place a real phone call without confirmation.
+```
+
+## Docs for agents without MCP
+
+Agents that only fetch URLs can read the docs in three forms:
+
+- {{docsUrl}}/llms.txt: an index of all pages, one line per page.
+- {{docsUrl}}/llms-full.txt: every page in one file.
+- Any page URL with `.md` appended, for example {{docsUrl}}/intro/overview.md: that page as Markdown.

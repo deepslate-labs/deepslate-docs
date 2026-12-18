@@ -1,0 +1,17 @@
+{
+  "name": "deepslate-docs",
+  "private": true,
+  "engines": {
+    "node": ">=22.20 <25"
+  },
+  "scripts": {
+    "dev": "mint dev",
+    "check": "mint validate && mint broken-links --check-anchors --check-redirects --check-snippets && python3 scripts/check-facts.py",
+    "format": "mint format",
+    "lint:prose": "vale intro platform realtime api-reference snippets"
+  },
+  "devDependencies": {
+    "mint": "^4.3.171"
+  },
+  "packageManager": "pnpm@12.9.0"
+}

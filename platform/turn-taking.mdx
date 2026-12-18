@@ -1,0 +1,125 @@
+---
+title: "Turn Taking"
+description: "Stop your voice agent from interrupting callers or reacting to noise."
+type: "how-to"
+keywords:
+  - "VAD"
+  - "voice activity detection"
+  - "turn taking"
+  - "barge-in"
+  - "interruption"
+  - "stop_duration"
+  - "confidence_threshold"
+  - "Sprachaktivitätserkennung"
+  - "Stille bis Sprachende"
+  - "ins Wort fallen"
+  - "Hintergrundgeräusche"
+---
+
+import AgentInterruptsCaller from "/snippets/troubleshooting/agent-interrupts-caller.mdx";
+import AgentReactsToNoise from "/snippets/troubleshooting/agent-reacts-to-noise.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+Voice activity detection (VAD) decides when the caller starts and stops speaking. On `{{defaultSpeechModel}}`, it starts and ends the caller's turn, so it controls when the voice agent answers and how easily it is interrupted. The protobuf form of these values for the Realtime API is in [Detect Speech](/realtime/detect-speech#vad-values-on-the-realtime-api).
+
+## Prerequisites
+
+- A [generation strategy](/platform/generation-strategies).
+- The speech model `{{defaultSpeechModel}}`. On `{{previewSpeechModel}}`, the service uses its own VAD values and these settings have no effect.
+
+## VAD settings
+
+Change one setting at a time and test after each change. The dashboard and the REST API take seconds.
+
+<AccordionGroup>
+  <Accordion title="Confidence Threshold" icon="gauge">
+    How sure the detector must be that a sound is speech, from 0.0 to 1.0.
+
+    - Default: 0.4. Start with {{vadConfidenceThresholdStart}}.
+    - REST: `parameters.vad.confidenceThreshold`.
+    - Raise it if noise counts as speech. Lower it if quiet callers are missed.
+  </Accordion>
+
+  <Accordion title="Minimum Volume" icon="volume-low">
+    The volume below which sound never counts as speech, from 0.0 to 1.0.
+
+    - Default: 0.0. Start with 0.0.
+    - REST: `parameters.vad.minVolume`.
+    - Raise it if quiet background sound counts as speech.
+  </Accordion>
+
+  <Accordion title="Speech Start Duration (s)" icon="hourglass-start">
+    How long speech must last before it counts as speech. On `{{defaultSpeechModel}}`, the agent stops talking as soon as speech counts, so this also sets how easily the agent is interrupted.
+
+    - Default: 0.15 s. Start with {{vadStartDurationStartSeconds}} s.
+    - REST: `parameters.vad.startDuration`.
+    - Raise it if short sounds start a turn or cut the agent off.
+  </Accordion>
+
+  <Accordion title="Silence Until Speech End (s)" icon="hourglass-end">
+    How long the caller must be silent before the turn ends and the agent answers.
+
+    - Default: {{vadStopDurationDefaultSeconds}} s. Start with {{vadStopDurationDefaultSeconds}} s.
+    - REST: `parameters.vad.stopDuration`.
+    - Raise it if the agent answers while the caller pauses. Lower it if the agent waits too long.
+  </Accordion>
+
+  <Accordion title="Pre-speech Buffer Duration (s)" icon="backward">
+    How much audio from before the start of speech the agent still hears.
+
+    - Default: 1.0 s. Keep 1.0 s, the value the protocol recommends.
+    - REST: `parameters.vad.backbufferDuration`.
+  </Accordion>
+</AccordionGroup>
+
+## Change the settings
+
+Every voice agent that uses the generation strategy gets the new values from its next call.
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the generation strategy">
+        In the sidebar, click **Bots**, open the **Models** tab and select the generation strategy your voice agent uses.
+      </Step>
+      <Step title="Change one setting and save">
+        Expand **Advanced Settings**, change one value in **Voice Activity Detection** and save.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the generation strategy">
+        <Endpoint method="GET" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/get" />
+
+        The VAD values are in `parameters.vad`, in seconds.
+      </Step>
+      <Step title="Write the whole strategy back">
+        Change `parameters.vad` and send `name`, `type` and the complete `parameters` back. A `parameters.vad` field you leave out is reset to its default.
+
+        <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Interruptions on the two speech models
+
+When the caller talks over the agent, the two speech models react differently. The messages a Realtime API client handles at that point are in [Stream Audio](/realtime/stream-audio#stop-playback-when-the-caller-interrupts).
+
+| Speech model | Agent reaction |
+| --- | --- |
+| `{{defaultSpeechModel}}` | Stops at once |
+| `{{previewSpeechModel}}` | Lowers volume, then decides |
+
+## Check the result
+
+Place a call to the agent and open it under **Sessions**. Hover over a bar in the timeline's **User** row to see its **Phase**: **Speech Starting**, **Speaking** or **Speech Ending**. The **Details** panel lists the session's values under **Voice activity detection (VAD)**.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <AgentInterruptsCaller />
+
+  <AgentReactsToNoise />
+</AccordionGroup>

@@ -1,0 +1,70 @@
+---
+title: "Speech-to-Speech"
+description: "Why Opal listens to the caller's audio instead of a transcript."
+type: "concept"
+keywords:
+  - "Opal"
+  - "speech-to-speech"
+  - "S2S"
+  - "end-to-end"
+  - "cascade"
+  - "pipeline"
+  - "STT"
+  - "LLM"
+  - "TTS"
+  - "transcription"
+  - "speech model"
+  - "Sprachmodell"
+  - "Spracherkennung"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+Opal is Deepslate's family of speech-to-speech models. A chained voice agent passes the caller's audio through a transcription model before a text model decides what to say; Opal listens to the audio itself.
+
+```mermaid
+flowchart TB
+    subgraph chain["Chained voice agent"]
+        a1(["Caller audio"]) --> stt["Transcription model"]
+        stt -->|transcript| llm["Text model"]
+        llm -->|reply text| v1["Voice"]
+    end
+    subgraph s2s["Opal"]
+        a2(["Caller audio"]) --> opal["Opal<br/>hears the caller, decides what to say"]
+        opal -->|reply text| v2["Voice"]
+    end
+```
+
+In both, the voice you choose speaks the reply: a Deepslate voice, your own cloned voice or an ElevenLabs voice. On the [Artificial Analysis speech-to-speech leaderboard](https://artificialanalysis.ai/speech-to-speech), Opal has the shortest time to first audio of any model from a European provider.
+
+## What Opal hears
+
+A transcript keeps the words and drops how they were said. Because Opal listens to the audio, it hears tone, hesitation and emphasis, so its reply can react to a caller who sounds unsure. Opal does not classify, score or store emotions, and it does not identify people by their voice.
+
+## Where a misheard word goes
+
+In a chain, the text model sees only the transcript, so a word the transcription model gets wrong becomes part of the question the text model answers. Opal has no transcript in that path, so its reply rests on the audio it heard. The transcript under **Sessions** comes from a separate transcription model for your records and can differ from what Opal understood.
+
+## Interruptions
+
+In a chain, the model that decides what to say never hears the audio, so voice activity detection alone decides whether the caller interrupts. On `{{previewSpeechModel}}`, Opal hears the caller talk over the agent and decides itself whether the agent stops, answers right away, answers after its sentence or carries on.
+
+<Columns cols={2}>
+  <Card title="Speech Models" icon="code-branch" href="/intro/models">
+    Speech model ids and what they share.
+  </Card>
+
+  <Card title="Choose a Speech Model" icon="sliders" href="/intro/choose-speech-model">
+    Enable the preview and select a model.
+  </Card>
+
+  <Card title="Choose a Voice" icon="waveform-lines" href="/platform/voices">
+    Deepslate, cloned and ElevenLabs voices.
+  </Card>
+
+  <Card title="Turn Taking" icon="arrows-left-right" href="/platform/turn-taking">
+    Tune when the agent starts and stops.
+  </Card>
+</Columns>

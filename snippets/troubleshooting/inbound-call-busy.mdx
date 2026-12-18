@@ -1,0 +1,16 @@
+<Accordion title="Callers hear a busy signal" icon="phone-volume">
+  Your organization reached its limit of concurrent sessions, so the platform rejects the call with SIP status 486. Inbound calls, outbound calls and Realtime API sessions share this limit. There is no queue, so the caller has to call again.
+
+  1. Close Realtime API sessions you no longer need.
+  2. Lower **Max. concurrent outbound calls** on the SIP credentials, so planned calls leave room for inbound calls.
+  3. To raise the limit, email {{supportEmail}}.
+
+  | Limit | Value |
+  | --- | --- |
+  | Default per organization | {{defaultConcurrencyLimit}} sessions |
+  | Your current limit | column **Concurrent** |
+
+  The column is on the **Billing** tab of your organization.
+
+  To check, call the same inbound number after capacity frees up and confirm the voice agent answers.
+</Accordion>

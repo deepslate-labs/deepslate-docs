@@ -1,0 +1,18 @@
+<Accordion title="Test connection shows a cross" icon="plug-circle-xmark">
+  The platform tried to register at your provider with the values in the form and got no success answer within 10 seconds. A wrong password, a wrong host, a blocked port and a provider error all show the same cross, without a reason.
+
+  1. Copy hostname, username and password again from your provider, without spaces.
+  2. Check that port and transport match what your provider expects.
+  3. If your provider requires an outbound proxy, enter it in **Outbound Proxy**.
+
+  For sipgate trunking, these values work:
+
+  | Field | sipgate |
+  | --- | --- |
+  | **Hostname** | `sipconnect.sipgate.de` |
+  | **Port** | `5060` |
+  | **Transport** | UDP |
+  | **Username** | trunk ID, such as `1234567t0` |
+
+  To check, click **Test connection** again. A check mark means your provider accepted the registration.
+</Accordion>

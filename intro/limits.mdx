@@ -1,0 +1,144 @@
+---
+title: "Limits"
+description: "Concurrency, timeouts and size limits to build your client against."
+type: "reference"
+keywords:
+  - "limits"
+  - "concurrency"
+  - "concurrent sessions"
+  - "429"
+  - "486"
+  - "idle timeout"
+  - "context window"
+  - "ContextTruncated"
+  - "message size"
+  - "rate limit"
+  - "Limits"
+  - "gleichzeitige Anrufe"
+  - "Parallelität"
+  - "Zeitüberschreitung"
+  - "Voicebot"
+  - "bot"
+---
+
+## Concurrent sessions
+
+Each organization runs up to {{defaultConcurrencyLimit}} sessions at the same time by default. Inbound calls, outbound calls and Realtime API sessions share this limit. VAD sessions have a separate limit of {{vadConcurrencyLimit}}.
+
+| Path | At the limit |
+| --- | --- |
+| Inbound call | Busy signal (SIP `486`) |
+| Realtime API, VAD | HTTP `429` at the handshake |
+| Planned call | Waits for a free slot |
+
+Your current limit is in the **Concurrent** column of the pricing card on the billing page. The dashboard shows a notice when sessions were rejected at the limit in the last {{concurrencyNoticeDays}} days. To raise the limit for your organization, email {{supportEmail}}.
+
+## Realtime API sessions
+
+These limits apply on both speech models unless an entry names one.
+
+<AccordionGroup>
+  <Accordion title="Idle timeout" icon="hourglass-end">
+    A session ends when your client sends no request other than audio for the idle timeout. Audio does not count as activity, and neither does a WebSocket ping frame. A ping message every {{pingIntervalSeconds}} seconds keeps the session open, also while audio streams.
+
+    ```json inline
+    { "ping": {} }
+    ```
+
+    <Tabs>
+      <Tab title="{{defaultSpeechModel}}">
+        The idle timeout is {{idleTimeoutSeconds}} seconds. Your client receives `ERROR_SESSION` with `session idle timeout`, then close code `1000`.
+      </Tab>
+      <Tab title="{{previewSpeechModel}}">
+        The idle timeout is {{previewIdleTimeoutSeconds}} seconds. Your client receives `SessionEnded` with `SESSION_END_REASON_IDLE_TIMEOUT`, then close code `1000`.
+      </Tab>
+    </Tabs>
+
+    The fix is in [Realtime API session closes when your client sends nothing](/intro/troubleshooting#realtime-api).
+  </Accordion>
+
+  <Accordion title="Context window" icon="layer-group">
+    In every session, phone calls included, the system prompt, the tools and the conversation share the context window of the speech model.
+
+    | Speech model | Context window |
+    | --- | --- |
+    | `{{defaultSpeechModel}}` | {{contextWindowTokens}} tokens |
+    | `{{previewSpeechModel}}` | {{previewContextWindowTokens}} tokens |
+
+    When the conversation grows past the window, the oldest turns are dropped and the system prompt and the tools are kept. Nothing is summarized. A Realtime API client receives `ContextTruncated` with the ids of the dropped turns.
+
+    The system prompt and the tools are never cut. If they alone exceed the window, every reply fails with an `ERROR_INFERENCE` error, and the session closes with code `1011`.
+  </Accordion>
+
+  <Accordion title="Audio input rate" icon="gauge-high">
+    Send audio in real time. The server accepts up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice.
+
+    If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error.
+
+    | Speech model | Error |
+    | --- | --- |
+    | `{{defaultSpeechModel}}` | `ERROR_AUDIO` |
+    | `{{previewSpeechModel}}` | `AUDIO_THROTTLED` |
+  </Accordion>
+</AccordionGroup>
+
+## Preview model limits
+
+On `{{previewSpeechModel}}`, each client message has a size limit by type. A larger message ends the session with the error code `MESSAGE_TOO_LARGE`, then close code 1009.
+
+| Message | Limit |
+| --- | --- |
+| `InitializeSessionRequest` | {{previewInitializeMessageMaxMib}} MiB |
+| `UserInput` | 4 MiB |
+| `Ping`, `PlaybackPositionReport`, `ExportChatHistoryRequest` | 4 KiB |
+| Every other message | 1 MiB |
+
+If more than {{previewSendBufferMaxMib}} MiB of server messages wait for your client to read them, the session closes with code `1008`. The close reason is `client too slow`.
+
+A preview session also ends when it uses up one of these resources. Your client receives `SessionEnded` with the reason and the resource, then close code 1000.
+
+```json
+{ "reason": "SESSION_END_REASON_LIMIT", "limit": "SESSION_LIMIT_TOOL_CALLS" }
+```
+
+| Resource | Per session | Counts |
+| --- | --- | --- |
+| `SESSION_LIMIT_RUNS` | 4,000 | Model runs that generate text |
+| `SESSION_LIMIT_QUERIES` | 4,000 | Readouts of fixed answers |
+| `SESSION_LIMIT_TTS_REQUESTS` | 4,000 | Turns sent to speech synthesis |
+| `SESSION_LIMIT_TTS_CHARACTERS` | 600,000 | Characters sent to speech synthesis |
+| `SESSION_LIMIT_TOOL_CALLS` | 2,000 | Tool calls |
+| `SESSION_LIMIT_HISTORY_TURNS` | 3,000 | Turns in the conversation history |
+
+## Phone calls and the platform
+
+These limits apply to calls, call events and voice uploads on the platform.
+
+<AccordionGroup>
+  <Accordion title="Call length and silence" icon="phone-slash">
+    A call has no maximum length. If the caller says nothing, the call ends a fixed time after the voice agent's last response finishes. The voice agent gives no reminder and no goodbye.
+
+    | Speech model | Call ends after |
+    | --- | --- |
+    | `{{defaultSpeechModel}}` | {{idleTimeoutSeconds}} seconds |
+    | `{{previewSpeechModel}}` | {{previewIdleTimeoutSeconds}} seconds |
+
+    On an outbound call, the platform hangs up if the callee says nothing within {{outboundNoSpeechHangupSeconds}} seconds of answering. The session then ends as **Failed**.
+  </Accordion>
+
+  <Accordion title="Ring time" icon="phone-volume">
+    An unanswered call rings for about {{ringTimeMinutes}} minutes, then ends. This applies to planned calls and to inbound calls that no voice agent takes. Each planned call is dialed once, without retries.
+  </Accordion>
+
+  <Accordion title="Transfer answer timeout" icon="phone-arrow-right">
+    A transfer target must answer within the **Redirect timeout in seconds** set on the transfer tool, from {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds.
+  </Accordion>
+
+  <Accordion title="Voice clone source audio" icon="microphone">
+    An uploaded source file can be up to {{voiceCloneUploadMaxMib}} MiB and must last between {{voiceCloneUploadMinSeconds}} and {{voiceCloneUploadMaxSeconds}} seconds. The platform refuses other files.
+  </Accordion>
+
+  <Accordion title="Call event delivery" icon="rotate">
+    The platform waits {{hookResponseTimeoutSeconds}} seconds for your endpoint to answer. A failed event is retried up to {{hookMaxRetries}} times over about {{hookRetryWindowDays}} days. What counts as failed and the full schedule are in the [call event hooks reference](/api-reference/call-event-hooks#delivery-rules).
+  </Accordion>
+</AccordionGroup>

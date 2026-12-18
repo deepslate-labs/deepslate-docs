@@ -1,0 +1,25 @@
+<Accordion title="Realtime API session closes when your client sends nothing" icon="hourglass-end">
+  Your client sent nothing but audio for the idle timeout, and neither audio nor WebSocket ping frames reset that timer. The SDKs and the LiveKit and Pipecat plugins have no ping method yet.
+
+  1. Send a ping message every {{pingIntervalSeconds}} seconds for the whole session.
+  2. Keep sending it while audio flows.
+
+  ```json inline
+  { "ping": {} }
+  ```
+
+  <Tabs>
+    <Tab title="{{defaultSpeechModel}}">
+      | Idle timeout | You receive |
+      | --- | --- |
+      | {{idleTimeoutSeconds}} s | `ERROR_SESSION` `session idle timeout`, close `1000` |
+    </Tab>
+    <Tab title="{{previewSpeechModel}}">
+      | Idle timeout | You receive |
+      | --- | --- |
+      | {{previewIdleTimeoutSeconds}} s | `SessionEnded` `SESSION_END_REASON_IDLE_TIMEOUT`, close `1000` |
+    </Tab>
+  </Tabs>
+
+  To check, send only pings for longer than the idle timeout. The session stays open, and every ping gets a pong.
+</Accordion>

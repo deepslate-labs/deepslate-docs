@@ -1,0 +1,8 @@
+extends: existence
+message: "Do not use em or en dashes. End the sentence or use a comma."
+level: error
+nonword: true
+scope: raw
+tokens:
+  - '—'
+  - '–'

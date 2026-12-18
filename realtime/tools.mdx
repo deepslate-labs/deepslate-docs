@@ -1,0 +1,229 @@
+---
+title: "Tools"
+description: "Let the speech model call functions that your client runs."
+type: "how-to"
+keywords:
+  - "realtime api"
+  - "tools"
+  - "function calling"
+  - "UpdateToolDefinitionsRequest"
+  - "ToolCallRequest"
+  - "ToolCallResponse"
+  - "JSON Schema"
+  - "Funktionsaufruf"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+
+On the Realtime API, your client defines the tools and runs them; the speech model decides when to call one. Tools of voice agents on the platform are covered in [Custom Tools](/platform/tools).
+
+## Prerequisites
+
+- A working client from the [Realtime API Quickstart](/intro/quickstart-realtime-api), with `deepslate-core` or `@deepslate-labs/core` 0.1.28 or later.
+
+## How a tool call runs
+
+Three messages carry a tool call:
+
+| Message | Direction | Carries |
+| --- | --- | --- |
+| `UpdateToolDefinitionsRequest` | To the service | Name, description and JSON Schema per tool |
+| `ToolCallRequest` | To your client | A tool call with a call id |
+| `ToolCallResponse` | To the service | The result, with the same call id |
+
+The reply that contains the call can carry a short sentence, such as "Let me check that for you." The answer that uses the result comes in a new reply.
+
+## Define the tools
+
+Send the definitions with `update_tools` (Node.js: `updateTools`) before or during the session. Each new list replaces the previous one, and an empty list removes every tool. The SDKs send the list with the first message and again after a reconnect.
+
+The SDKs take each tool in the OpenAI function format, with JSON Schema for the parameters:
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "find_slots",
+    "description": "Find free appointment slots on a weekday.",
+    "parameters": {
+      "type": "object",
+      "properties": { "day": { "type": "string", "description": "Weekday, such as Tuesday" } },
+      "required": ["day"]
+    }
+  }
+}
+```
+
+On the raw protocol, each tool is a flat [ToolDefinition](/api-reference/realtime#tooldefinition) without the `type` and `function` wrapper. `parameters` is required:
+
+```json
+{
+  "updateToolDefinitionsRequest": {
+    "toolDefinitions": [
+      {
+        "name": "find_slots",
+        "description": "Find free appointment slots on a weekday.",
+        "parameters": {
+          "type": "object",
+          "properties": { "day": { "type": "string", "description": "Weekday, such as Tuesday" } },
+          "required": ["day"]
+        }
+      }
+    ]
+  }
+}
+```
+
+## Answer every call
+
+Answer every `ToolCallRequest` with `send_tool_response` (Node.js: `sendToolResponse`), also when the tool fails. A string result is sent as it is; any other value is sent as JSON.
+
+- The service waits for your answer without a deadline, and the idle timeout pauses while a call is open.
+- An answer with an unknown call id ends the session.
+- If the tool fails, return the error as the result, for example `{"error": "calendar unavailable"}`.
+- On the raw protocol, numbers in `ToolCallRequest.parameters` arrive as protobuf doubles. Convert them if the tool expects integers.
+
+## Complete example
+
+This client offers one tool, asks a question that needs it, and closes the session after the answer that uses the result:
+
+<Tabs>
+  <Tab title="Python">
+    ```python tools.py
+    import asyncio
+    
+    from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
+    
+    FIND_SLOTS = {
+        "type": "function",
+        "function": {
+            "name": "find_slots",
+            "description": "Find free appointment slots on a weekday.",
+            "parameters": {
+                "type": "object",
+                "properties": {"day": {"type": "string", "description": "Weekday, such as Tuesday"}},
+                "required": ["day"],
+            },
+        },
+    }
+    
+    
+    def find_slots(day):
+        return {"day": day, "slots": ["10:00", "14:30"]}
+    
+    
+    class Booking(DeepslateSessionListener):
+        def __init__(self):
+            self.session = None
+            self.answered = False
+            self.final_reply = False
+            self.done = asyncio.Event()
+    
+        async def on_tool_call(self, call_id, name, params, turn_id=None):
+            print(f"Tool call: {name} {params}")
+            await self.session.send_tool_response(call_id, find_slots(**params))
+            self.answered = True
+    
+        async def on_response_begin(self, turn_id=0):
+            self.final_reply = self.answered
+    
+        async def on_text_fragment(self, text, turn_id=None):
+            print(text, end="", flush=True)
+    
+        async def on_response_end(self, turn_id=0):
+            print()
+            if self.final_reply:
+                self.done.set()
+    
+        async def on_error(self, category, message, trace_id):
+            print(f"{category}: {message}")
+            self.done.set()
+    
+    
+    async def main():
+        listener = Booking()
+        session = DeepslateSession.create(
+            DeepslateOptions.from_env(
+                system_prompt="You are the receptionist of a dental practice. Answer in English, in one sentence."
+            ),
+            listener=listener,
+        )
+        listener.session = session
+        await session.update_tools([FIND_SLOTS])
+        session.start()
+        await session.send_text("Which slots are free on Tuesday?")
+        await listener.done.wait()
+        await session.close()
+    
+    
+    asyncio.run(main())
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    ```javascript tools.mjs
+    import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
+    
+    const findSlots = {
+      type: "function",
+      function: {
+        name: "find_slots",
+        description: "Find free appointment slots on a weekday.",
+        parameters: {
+          type: "object",
+          properties: { day: { type: "string", description: "Weekday, such as Tuesday" } },
+          required: ["day"],
+        },
+      },
+    };
+    
+    const session = DeepslateSession.create(
+      optionsFromEnv({
+        systemPrompt: "You are the receptionist of a dental practice. Answer in English, in one sentence.",
+      }),
+    );
+    
+    let answered = false;
+    let finalReply = false;
+    session.on("toolCall", async (callId, name, params) => {
+      console.log(`Tool call: ${name} ${JSON.stringify(params)}`);
+      await session.sendToolResponse(callId, { day: params.day, slots: ["10:00", "14:30"] });
+      answered = true;
+    });
+    session.on("responseBegin", () => (finalReply = answered));
+    session.on("textFragment", (text) => process.stdout.write(text));
+    session.on("responseEnd", async () => {
+      process.stdout.write("\n");
+      if (finalReply) await session.close();
+    });
+    session.on("error", async (category, message) => {
+      console.error(`${category}: ${message}`);
+      await session.close();
+    });
+    
+    await session.updateTools([findSlots]);
+    session.start();
+    await session.sendText("Which slots are free on Tuesday?");
+    ```
+  </Tab>
+</Tabs>
+
+## Check the result
+
+Run the file with the credentials from the quickstart set; the wording varies:
+
+```text Output
+Tool call: find_slots {'day': 'Tuesday'}
+The free slots on Tuesday are ten o'clock and two thirty in the afternoon.
+```
+
+Node.js prints the parameters as JSON: `{"day":"Tuesday"}`.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+</AccordionGroup>

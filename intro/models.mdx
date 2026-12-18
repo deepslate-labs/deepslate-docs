@@ -1,0 +1,51 @@
+---
+title: "Speech Models"
+description: "Opal speech model ids, their status and what they share."
+type: "reference"
+keywords:
+  - "Opal"
+  - "speech model"
+  - "opal-v2.1"
+  - "opal-v3.0-preview"
+  - "preview model"
+  - "model id"
+  - "context window"
+  - "languages"
+  - "Sprachmodell"
+  - "Vorschaumodell"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+Each Opal version has its own speech model id. A session without a selection uses `{{defaultSpeechModel}}`.
+
+| Speech model | Status | Use for |
+| --- | --- | --- |
+| `{{defaultSpeechModel}}` | Generally available, default | Production |
+| `{{previewSpeechModel}}` | Preview, enabled per organization | Testing, not production |
+
+To enable the preview and select a speech model, see [Choose a Speech Model](/intro/choose-speech-model). What changes on the preview is listed in [Preview Model Changes](/intro/opal-v3).
+
+## Properties
+
+Languages are the same on both speech models. The context window and the handling of numbers in replies differ between them.
+
+<AccordionGroup>
+  <Accordion title="Context window" icon="layer-group">
+    The system prompt, the tools and the conversation share a context window of {{contextWindowTokens}} tokens on the default speech model and {{previewContextWindowTokens}} tokens on the preview model. When the conversation fills it, the speech model drops the oldest turns. What happens when the system prompt alone is too large is in [Limits](/intro/limits#realtime-api-sessions).
+  </Accordion>
+
+  <Accordion title="Languages" icon="language">
+    Neither speech model has a language setting. The system prompt sets the language: write it in the language the voice agent speaks and name that language in it, as the example in [System Prompt](/platform/system-prompt#structure-the-system-prompt) does.
+
+    The voice decides how the reply sounds. Deepslate voices and cloned voices speak English and German.
+
+    For any other language, pick an ElevenLabs voice in that language, so the voice agent speaks without an accent. See [Choose a Voice](/platform/voices).
+  </Accordion>
+
+  <Accordion title="Numbers in replies" icon="hashtag">
+    On `{{previewSpeechModel}}` with a Deepslate voice or a cloned voice, the service turns numbers into spoken words for German and English. On `{{defaultSpeechModel}}` and with ElevenLabs voices, write numbers as words in the system prompt, as [System Prompt](/platform/system-prompt) shows.
+  </Accordion>
+</AccordionGroup>

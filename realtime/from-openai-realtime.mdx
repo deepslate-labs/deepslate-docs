@@ -1,0 +1,323 @@
+---
+title: "From OpenAI Realtime"
+description: "Move an OpenAI Realtime client, LiveKit agent or Pipecat pipeline to Deepslate."
+type: "how-to"
+keywords:
+  - "OpenAI Realtime"
+  - "gpt-realtime"
+  - "migration"
+  - "migrate"
+  - "session.update"
+  - "input_audio_buffer.append"
+  - "RealtimeModel"
+  - "OpenAIRealtimeLLMService"
+  - "Umstieg"
+  - "Migration"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
+
+Choose the path that matches your current client. For a WebSocket client, map your events to Deepslate messages. For LiveKit or Pipecat, replace the plugin or service in your existing code.
+
+<Columns cols={3}>
+  <Card title="Realtime API client" icon="code" href="#move-a-realtime-api-client">
+    Your code sends OpenAI events over a WebSocket.
+  </Card>
+
+  <Card title="LiveKit agent" icon={<svg width="24" height="24" viewBox="78.0849 78.0849 122.83 122.83" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M151.785 127.215H127.215V151.785H151.785V127.215Z" /><path d="M176.355 102.655H151.785V127.225H176.355V102.655Z" /><path d="M176.355 151.785H151.785V176.355H176.355V151.785Z" /><path d="M200.915 78.0849H176.345V102.655H200.915V78.0849Z" /><path d="M200.915 176.345H176.345V200.915H200.915V176.345Z" /><path d="M102.655 176.345V151.785V127.215V102.655V78.0849H78.0849V102.655V127.215V151.785V176.345V200.915H102.655H127.215H151.785V176.345H127.215H102.655Z" /></svg>} href="#swap-the-livekit-plugin">
+    Your agent uses the OpenAI realtime plugin.
+  </Card>
+
+  <Card title="Pipecat pipeline" icon={<svg width="24" height="24" viewBox="0 46 332 240" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M45.7718 70.7701C50.4477 69.0096 55.7252 70.3307 59.0204 74.0864L101.936 123.001H230.064L272.98 74.0864C276.275 70.3307 281.552 69.0096 286.228 70.7701C290.904 72.5306 294 77.0042 294 82.0005V190H332V214H270V113.873L244.52 142.915C242.242 145.512 238.955 147.001 235.5 147.001H96.5C93.0452 147.001 89.7581 145.512 87.4796 142.915L62 113.873V214H0V190H38V82.0005C38 77.0042 41.0958 72.5306 45.7718 70.7701Z" /><path d="M270 238.001H332V262.001H270V238.001Z" /><path d="M0 238.001H62V262.001H0V238.001Z" /><path d="M128 198.001C128 206.837 120.837 214.001 112 214.001C103.163 214.001 96 206.837 96 198.001C96 189.164 103.163 182.001 112 182.001C120.837 182.001 128 189.164 128 198.001Z" /><path d="M236 198.001C236 206.837 228.837 214.001 220 214.001C211.163 214.001 204 206.837 204 198.001C204 189.164 211.163 182.001 220 182.001C228.837 182.001 236 189.164 236 198.001Z" /></svg>} href="#swap-the-pipecat-service">
+    Your pipeline uses the OpenAI realtime service.
+  </Card>
+</Columns>
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id from **API Keys** in the dashboard, as in [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- The **Voice ID** of the voice your agent speaks with, from **Voices**. See [Choose a Voice](/platform/voices).
+
+The Deepslate SDKs and plugins read the credentials from these environment variables:
+
+```bash
+export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+export DEEPSLATE_API_KEY="YOUR_API_KEY"
+```
+
+<Warning>
+  Keep the API key on your server. An API key has admin access to your organization.
+</Warning>
+
+## Move a Realtime API client
+
+The OpenAI events a typical client uses map to Deepslate messages. Your client sends these:
+
+| OpenAI event | Deepslate message | Note |
+| --- | --- | --- |
+| `session.update` (first) | `InitializeSessionRequest` | first configuration message |
+| `session.update` (later) | `ReconfigureSessionRequest` | prompt and input audio only |
+| `session.update` with `tools` | `UpdateToolDefinitionsRequest` | replaces all tools |
+| `input_audio_buffer.append` | `UserInput` with `audio_data` | raw PCM bytes |
+| `conversation.item.create` with user text | `UserInput` with `text_data` | typed input |
+| `conversation.item.create` with `function_call_output` | `ToolCallResponse` | reply follows without `response.create` |
+| `conversation.item.truncate` | `PlaybackPositionReport` | optional |
+| `response.create` | `TriggerInference` | meant for the greeting |
+
+The protocol has no message for `response.cancel`. To send OpenAI's 24 kHz PCM audio, declare a sample rate of 24000 Hz and the signed 16-bit format in the input audio line.
+
+Replace image or video inputs with supported audio or text inputs. If your client uses an MCP server, register the functions with [Realtime API tools](/realtime/tools) and have your client run each call.
+
+The server sends these in return:
+
+| OpenAI event | Deepslate message | Note |
+| --- | --- | --- |
+| `session.created` | `SessionReady` | answers your initialize request |
+| `response.created` | `ResponseBegin` | carries the `turn_id` |
+| `response.output_text.delta` | `ModelTextFragment` | streamed reply text |
+| `response.output_audio.delta` | `ModelAudioChunk` | raw PCM, only with a voice |
+| `response.done` | `ResponseEnd` | no more audio for the turn |
+| `input_audio_buffer.speech_started` | `VadStateEvent` | `to_state` is `SPEECH` |
+| `input_audio_buffer.speech_stopped` | `VadStateEvent` | `to_state` is `SILENCE` |
+| `response.function_call_arguments.done` | `ToolCallRequest` | answer every request |
+| `conversation.item.input_audio_transcription.completed` | `UserTranscriptionResult` | arrives asynchronously |
+| `error` | `SessionErrorNotification` | `category` and `message` |
+
+### Turn detection settings
+
+OpenAI's `server_vad` settings move into the VAD configuration of the initialize request. These fields do the same job:
+
+| OpenAI | Deepslate |
+| --- | --- |
+| `silence_duration_ms` | `stop_duration` |
+| `prefix_padding_ms` | `backbuffer_duration` |
+| `threshold` | `confidence_threshold`, `min_volume` |
+
+Durations are protobuf `Duration` messages, not milliseconds. The Realtime API applies no defaults there, so send all five fields and start from the values in [Turn Taking](/platform/turn-taking).
+
+### What differs on the wire
+
+<AccordionGroup>
+  <Accordion title="Protobuf in binary frames" icon="binary">
+    Each binary WebSocket frame carries one protobuf message instead of a JSON event. A text frame closes the connection with code 1003.
+
+    - Audio is raw bytes in `AudioData`, without base64.
+    - You declare sample rate, channel count and sample format for each direction in `InitializeSessionRequest`.
+    - The core SDKs ship the message classes, for example `deepslate-core` for Python. The schema is in the [protocol reference](/api-reference/realtime).
+  </Accordion>
+
+  <Accordion title="Connection and API key" icon="key">
+    The Realtime API is a WebSocket on your server, authenticated with your API key as a bearer token. There is no WebRTC endpoint and no short-lived key for a browser.
+
+    ```text inline
+    {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime
+    ```
+
+    For browser and mobile apps, see [Browser and Mobile Apps](/realtime/browser-and-mobile).
+  </Accordion>
+
+  <Accordion title="Speech model in the URL" icon="route">
+    The speech model is part of the URL, not a session field. Without a suffix, the session uses `{{defaultSpeechModel}}`. To choose another, append `/{model}` to the URL.
+  </Accordion>
+
+  <Accordion title="Voice set apart from the speech model" icon="microphone">
+    OpenAI voice names such as `marin` do not exist here. Set a Deepslate voice, your clone or an ElevenLabs voice in `tts_configuration`, as in [Choose a Voice](/platform/voices).
+
+    - Without `tts_configuration`, the session replies with text only.
+    - `ReconfigureSessionRequest` has no voice field, so the voice is fixed for the session.
+  </Accordion>
+
+  <Accordion title="Turn detection fixed at the start" icon="hourglass-half">
+    `ReconfigureSessionRequest` changes the input audio line and the inference configuration, nothing else. VAD settings go only into `InitializeSessionRequest`, so they stay fixed for the session.
+  </Accordion>
+
+  <Accordion title="Interruptions" icon="hand">
+    The server sends `PlaybackClearBuffer` when the caller speaks over a reply. Stop playback and drop the queued audio. On `{{previewSpeechModel}}`, `PlaybackDuck` lowers the volume first, as in [Stop playback when the caller interrupts](/realtime/stream-audio#stop-playback-when-the-caller-interrupts).
+
+    To react to the caller's speech itself, read `VadStateEvent`; on `{{previewSpeechModel}}`, `PlaybackClearBuffer` no longer arrives on every start of speech.
+
+    To tell the server how much of the reply the caller heard, send `PlaybackPositionReport` with the bytes played and the turn id. Without it, the server estimates the position from elapsed time.
+  </Accordion>
+</AccordionGroup>
+
+## Swap the LiveKit plugin
+
+The swap replaces the model passed to `AgentSession`. Instructions and function tools on your `Agent` carry over unchanged.
+
+<Tabs>
+  <Tab title="Python">
+    Install the Deepslate plugin in the virtual environment of your LiveKit agent:
+
+    ```bash inline
+    pip install deepslate-livekit
+    ```
+
+    Before, with the OpenAI plugin:
+
+    ```python
+    from livekit.agents import AgentSession
+    from livekit.plugins import openai
+    
+    session = AgentSession(
+        llm=openai.realtime.RealtimeModel(voice="marin"),
+    )
+    ```
+
+    After, with the Deepslate plugin:
+
+    ```python
+    from livekit.agents import AgentSession
+    from deepslate.livekit import HostedTtsConfig, RealtimeModel
+    
+    session = AgentSession(
+        llm=RealtimeModel(
+            tts_config=HostedTtsConfig(voice_id="YOUR_VOICE_ID"),
+        ),
+    )
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    Install the Deepslate plugin. It supports `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}, so pin that version:
+
+    ```bash inline
+    npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
+    ```
+
+    Before, with the OpenAI plugin:
+
+    ```typescript
+    import { voice } from "@livekit/agents";
+    import * as openai from "@livekit/agents-plugin-openai";
+    
+    const session = new voice.AgentSession({
+      llm: new openai.realtime.RealtimeModel({ voice: "marin" }),
+    });
+    ```
+
+    After, with the Deepslate plugin:
+
+    ```typescript
+    import { voice } from "@livekit/agents";
+    import { RealtimeModel } from "@deepslate-labs/livekit";
+    
+    const session = new voice.AgentSession({
+      llm: new RealtimeModel({
+        ttsConfig: { provider: "hosted", voiceId: "YOUR_VOICE_ID" },
+      }),
+    });
+    ```
+  </Tab>
+</Tabs>
+
+Update these settings when you replace the LiveKit plugin.
+
+| OpenAI | Deepslate |
+| --- | --- |
+| `OPENAI_API_KEY` | The three `DEEPSLATE_*` variables |
+| `voice` | `tts_config` (Node.js: `ttsConfig`) |
+| `turn_detection` | `vad_config` in milliseconds (Node.js: `vad`) |
+
+Without a TTS configuration, the model replies with text only.
+
+For a complete agent, see [LiveKit Quickstart](/intro/quickstart-livekit).
+
+## Swap the Pipecat service
+
+The swap replaces the OpenAI service with `DeepslateRealtimeLLMService`. Install it with `pip install deepslate-pipecat` in the virtual environment of your pipeline.
+
+Before, with OpenAI:
+
+```python
+import os
+
+from pipecat.services.openai.realtime.events import (
+    AudioConfiguration,
+    AudioOutput,
+    SessionProperties,
+)
+from pipecat.services.openai.realtime.llm import OpenAIRealtimeLLMService
+
+llm = OpenAIRealtimeLLMService(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    settings=OpenAIRealtimeLLMService.Settings(
+        model="gpt-realtime-2.1",
+        system_instruction="You are a helpful assistant.",
+        session_properties=SessionProperties(
+            audio=AudioConfiguration(output=AudioOutput(voice="alloy")),
+        ),
+    ),
+)
+```
+
+After, with Deepslate:
+
+```python
+from deepslate.pipecat import (
+    DeepslateOptions,
+    DeepslateRealtimeLLMService,
+    HostedTtsConfig,
+)
+
+llm = DeepslateRealtimeLLMService(
+    options=DeepslateOptions.from_env(system_prompt="You are a helpful assistant."),
+    tts_config=HostedTtsConfig(voice_id="YOUR_VOICE_ID"),
+)
+```
+
+The Deepslate service reads tool definitions from an `LLMSetToolsFrame`, not from the LLM context. Queue the frame on the `PipelineWorker` before you add the worker to the runner. These lines replace the `add_workers` line in `main()` of the [Pipecat Quickstart](/intro/quickstart-pipecat):
+
+```python
+from pipecat.frames.frames import LLMSetToolsFrame
+
+worker = PipelineWorker(pipeline)
+await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
+await runner.add_workers(worker)
+```
+
+Update these settings when you replace the Pipecat service.
+
+| OpenAI | Deepslate |
+| --- | --- |
+| `OPENAI_API_KEY` | The three `DEEPSLATE_*` variables |
+| `model` | `DEEPSLATE_MODEL`, default `{{defaultSpeechModel}}` |
+| `system_instruction` | `system_prompt` |
+| `voice` | `tts_config` |
+| `turn_detection` | `vad_config=VadConfig(...)` in milliseconds |
+
+Without `tts_config`, the service replies with text only.
+
+For a complete pipeline, see [Pipecat Quickstart](/intro/quickstart-pipecat).
+
+## Check the result
+
+Start a session and say something to the agent. The reply arrives as audio in the voice you configured; on the Realtime API, as `ModelAudioChunk` messages.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+
+  <ElevenLabsVoiceFailsOnRealtimeApi />
+</AccordionGroup>
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="Realtime API Quickstart" icon="rocket" href="/intro/quickstart-realtime-api">
+    Open a first session from Node.js or Python.
+  </Card>
+
+  <Card title="Stream Audio" icon="plug" href="/realtime/stream-audio">
+    Audio formats, interruptions and keepalive.
+  </Card>
+
+  <Card title="Choose a Voice" icon="microphone" href="/platform/voices">
+    Pick the voice for spoken replies.
+  </Card>
+</Columns>

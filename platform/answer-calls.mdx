@@ -1,0 +1,130 @@
+---
+title: "Answer Calls"
+description: "Let an inbound voice agent pick up calls to your number."
+type: "how-to"
+keywords:
+  - "inbound call"
+  - "inbound voice agent"
+  - "greeting"
+  - "test call"
+  - "concurrency limit"
+  - "busy"
+  - "486"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+  - "eingehende Anrufe"
+  - "Begrüßung"
+  - "Testanruf"
+  - "besetzt"
+---
+
+import InboundCallNotAnswered from "/snippets/troubleshooting/inbound-call-not-answered.mdx";
+import InboundCallBusy from "/snippets/troubleshooting/inbound-call-busy.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+An inbound voice agent answers every call to the phone number assigned to it.
+
+## Prerequisites
+
+- A phone number on the platform. See [Connect a Phone Number](/platform/sip-setup).
+- A [generation strategy](/platform/generation-strategies).
+- A balance above zero.
+
+## Set up the inbound voice agent
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Create the voice agent">
+        In the sidebar, click **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
+      </Step>
+      <Step title="Assign the number">
+        Select your number in **SIP Number (Optional)**. Without a number, the voice agent takes only browser test calls. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
+      </Step>
+      <Step title="Write the greeting and the prompt">
+        Enter the **Greeting** and the **System Prompt**, then save. The **System Prompt** can use [prompt variables](/platform/prompt-variables) for the date and time; the **Greeting** cannot.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    Create an inbound voice agent (the `assistants` resource) with this body. Leave out `telephoneNumberId` to create it without a number. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
+
+    <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants" href="/api-reference/assistants/create" />
+
+    ```json
+    {
+      "name": "Front desk",
+      "llmAudioContentGenerationStrategyId": "YOUR_STRATEGY_ID",
+      "telephoneNumberId": "YOUR_PHONE_NUMBER_ID",
+      "systemPromptGreeting": "Hello, this is the front desk of Example Dental. How can I help?",
+      "systemPrompt": "You answer calls for Example Dental. Keep answers short.",
+      "extensions": [],
+      "callEventHooks": []
+    }
+    ```
+
+    Reference: [Create an inbound voice agent](/api-reference/assistants/create).
+  </Tab>
+</Tabs>
+
+The voice agent speaks the greeting word for word as soon as the call connects. The caller cannot interrupt it: anything said before the greeting ends is not heard.
+
+## What happens when someone calls
+
+The platform answers only after the speech model is ready. Until then, the caller hears ringing from your provider.
+
+```mermaid
+flowchart TD
+    A["Call to your number"] --> B["Number assigned to an inbound voice agent?"]
+    B -- No --> N["Not answered, ends after about {{ringTimeMinutes}} minutes"]
+    B -- Yes --> C["Balance above zero?"]
+    C -- No --> N
+    C -- Yes --> D["Below the concurrency limit?"]
+    D -- No --> R["Rejected as busy, SIP 486"]
+    D -- Yes --> E["Speech model ready within {{speechModelReadyTimeoutSeconds}} s?"]
+    E -- No --> F["Rejected, SIP 503"]
+    E -- Yes --> G["Answered, greeting plays"]
+```
+
+Voice agents do not react to key presses (DTMF) and cannot send them.
+
+## Concurrency limit
+
+Your organization runs at most {{defaultConcurrencyLimit}} sessions at once by default. Inbound calls, outbound calls and Realtime API sessions share this limit.
+
+At the limit, the platform rejects a new inbound call as busy. There is no queue, so the caller has to call again.
+
+<Visibility for="humans">
+  In the sidebar, click **Organization** and open the **Billing** tab. Your limit is in the column **Concurrent**. A dashboard notification tells you how many sessions the limit rejected in the last {{concurrencyNoticeDays}} days.
+</Visibility>
+
+To raise the limit, write to {{supportEmail}}.
+
+## Test without a phone
+
+A browser test call talks to the inbound voice agent through your microphone. It needs no phone number. If the concurrency limit is reached, the test call does not start.
+
+<Visibility for="humans">
+  <Steps>
+    <Step title="Open the voice agent">
+      In the sidebar, click **Bots** and open a saved inbound voice agent.
+    </Step>
+    <Step title="Start the test call">
+      Click **Test Bot** and allow microphone access. The test uses the last saved version of the voice agent.
+    </Step>
+  </Steps>
+</Visibility>
+
+## Check the result
+
+Call the number from a phone. The voice agent speaks the greeting, and the call appears as an inbound call on the **Sessions** page.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <InboundCallNotAnswered />
+
+  <InboundCallBusy />
+</AccordionGroup>

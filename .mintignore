@@ -1,0 +1,12 @@
+CLAUDE.md
+AGENTS.md
+README.md
+LICENSE
+LICENSE-CODE
+node_modules/
+scripts/
+styles/
+.github/
+.vale.ini
+package.json
+pnpm-lock.yaml

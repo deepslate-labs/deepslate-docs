@@ -1,0 +1,97 @@
+---
+title: "Team and Organization"
+description: "Complete onboarding, invite members and set their roles."
+type: "how-to"
+keywords:
+  - "account"
+  - "organization"
+  - "members"
+  - "invite"
+  - "roles"
+  - "ADMIN"
+  - "VIEWER"
+  - "Konto"
+  - "Organisation"
+  - "Mitglieder"
+  - "Rollen"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import InviteEmailNotReceived from "/snippets/troubleshooting/invite-email-not-received.mdx";
+
+Everything you build on the platform belongs to an organization. When you sign up, the dashboard creates an organization for you and makes you its ADMIN.
+
+## Prerequisites
+
+- A Deepslate account at {{dashboardUrl}}. The [platform quickstart](/intro/quickstart-platform) covers sign-up.
+- The ADMIN role in the organization for every change on this page.
+
+## Complete company onboarding
+
+Company onboarding adds your company and contact details. It gives the organization {{onboardingCreditEur}} EUR credit on top of the {{starterCreditEur}} EUR starter credit, and unlocks payment methods, top-ups and the **General** tab.
+
+<Steps>
+  <Step title="Open the onboarding form">
+    In the sidebar, under Configure, click **Onboarding**. The item disappears once onboarding is complete.
+  </Step>
+  <Step title="Submit your details">
+    Fill in the company, address and contact fields and click **Complete onboarding**. Each organization completes onboarding once.
+  </Step>
+</Steps>
+
+## Organization settings
+
+In the sidebar, click **Organization** and open the **General** tab. Two of its sections change how sessions run:
+
+<AccordionGroup>
+  <Accordion title="Data Retention" icon="database">
+    Whether sessions keep their chat history and audio recording after they end. These settings apply to Realtime API sessions only. Zero data retention is an enterprise feature; see [data retention](/intro/data-retention).
+  </Accordion>
+
+  <Accordion title="Experiments" icon="flask">
+    Turns on the preview speech model `{{previewSpeechModel}}` for the organization. See [Choose a Speech Model](/intro/choose-speech-model#enable-the-preview-speech-model).
+  </Accordion>
+</AccordionGroup>
+
+## Members and roles
+
+An organization has two roles. Every member you invite becomes ADMIN; to restrict a member, change the role afterwards.
+
+<AccordionGroup>
+  <Accordion title="ADMIN" icon="user-shield">
+    Full access to the organization: voice agents, generation strategies, voices, telephony, members, billing, API keys and the Realtime API.
+  </Accordion>
+
+  <Accordion title="VIEWER" icon="eye">
+    Sees voice agents, sessions, generation strategies, voices, telephony settings, members, billing, invoices and the list of API keys. A VIEWER cannot:
+
+    - create voice agents, generation strategies, voices or SIP credentials
+    - change or delete the organization
+    - manage payments
+    - invite members or change their roles
+    - create or revoke API keys
+    - use the Realtime API
+  </Accordion>
+</AccordionGroup>
+
+<Steps>
+  <Step title="Invite a member">
+    Click **Organization**, open the **Members** tab and click **Invite**. Enter first name, last name and email, then click **Invite**.
+  </Step>
+  <Step title="Change the role">
+    In the member's row, click the pencil icon **Edit permissions**. Select VIEWER and clear ADMIN; each change applies at once.
+  </Step>
+</Steps>
+
+## API keys
+
+API keys are on their own page: [API Keys](/intro/api-keys).
+
+## Troubleshooting
+
+<AccordionGroup>
+  <InviteEmailNotReceived />
+</AccordionGroup>

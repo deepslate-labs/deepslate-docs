@@ -1,0 +1,212 @@
+---
+title: "Realtime API Quickstart"
+description: "Open your first Realtime API session."
+type: "quickstart"
+keywords:
+  - "realtime api"
+  - "websocket"
+  - "node.js"
+  - "python"
+  - "@deepslate-labs/core"
+  - "deepslate-core"
+  - "InitializeSessionRequest"
+  - "SessionReady"
+  - "API key"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
+
+This guide walks you through opening a Realtime API session with the Python or Node.js SDK. You'll send a text question and see the speech model's reply in your terminal.
+
+## Prerequisites
+
+- A Deepslate account at {{dashboardUrl}}.
+- An API key. In the dashboard, open **API Keys** and click **Create API key**. The dashboard shows the key only once, so copy it when it appears.
+- Your vendor id and organization id. The **API Keys** page shows them as **Vendor ID** and **Organization ID**.
+- Node.js {{sdkMinNodeVersion}} or later, or Python {{sdkMinPythonVersion}} or later.
+
+<Warning>
+  Keep the API key on your server. An API key has admin access to your organization.
+</Warning>
+
+## Send a message and read the reply
+
+<Steps>
+  <Step title="Install the package">
+    Run these commands in an empty directory:
+
+    <Tabs>
+      <Tab title="Node.js">
+        ```bash inline
+        npm install @deepslate-labs/core
+        ```
+      </Tab>
+      <Tab title="Python">
+        ```bash
+        python3 -m venv .venv
+        source .venv/bin/activate
+        pip install "deepslate-core>=0.1.28"
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Set your credentials">
+    Export the three values from the prerequisites:
+
+    ```bash
+    export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+    export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+    export DEEPSLATE_API_KEY="YOUR_API_KEY"
+    ```
+
+    The client connects to `{{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime` with the header `Authorization: Bearer YOUR_API_KEY`. The session uses `{{defaultSpeechModel}}` unless you append a speech model id to the URL as `/{model}`.
+  </Step>
+  <Step title="Write the client">
+    Save this code in the same directory:
+
+    <Tabs>
+      <Tab title="Node.js">
+        The Node.js SDK sends your input once the session is ready.
+
+        ```javascript quickstart.mjs
+        import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
+        
+        const session = DeepslateSession.create(
+          optionsFromEnv({ systemPrompt: "You are a helpful assistant. Answer in one sentence." }),
+        );
+        
+        session.on("sessionInitialized", () => console.log("Session ready"));
+        session.on("textFragment", (text) => process.stdout.write(text));
+        session.on("responseEnd", async () => {
+          process.stdout.write("\n");
+          await session.close();
+        });
+        session.on("error", async (category, message) => {
+          console.error(`${category}: ${message}`);
+          await session.close();
+        });
+        session.on("fatalError", (err) => {
+          console.error(err.message);
+          process.exitCode = 1;
+        });
+        
+        session.start();
+        await session.sendText("What is the capital of France?");
+        ```
+      </Tab>
+      <Tab title="Python">
+        The Python SDK sends your input once the session is ready.
+
+        ```python quickstart.py
+        import asyncio
+        
+        from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
+        
+        
+        class PrintReply(DeepslateSessionListener):
+            def __init__(self):
+                self.done = asyncio.Event()
+        
+            async def on_session_initialized(self):
+                print("Session ready")
+        
+            async def on_text_fragment(self, text, turn_id=None):
+                print(text, end="", flush=True)
+        
+            async def on_response_end(self, turn_id=0):
+                print()
+                self.done.set()
+        
+            async def on_error(self, category, message, trace_id):
+                print(f"{category}: {message}")
+                self.done.set()
+        
+            async def on_fatal_error(self, e):
+                print(e)
+                self.done.set()
+        
+        
+        async def main():
+            listener = PrintReply()
+            session = DeepslateSession.create(
+                DeepslateOptions.from_env(
+                    system_prompt="You are a helpful assistant. Answer in one sentence."
+                ),
+                listener=listener,
+            )
+            session.start()
+            await session.send_text("What is the capital of France?")
+            await listener.done.wait()
+            await session.close()
+        
+        
+        asyncio.run(main())
+        ```
+      </Tab>
+    </Tabs>
+
+    Both clients exchange the same messages:
+
+    - The SDK configures the session with an `InitializeSessionRequest` with `input_audio_line`, `output_audio_line`, `vad_configuration` and `inference_configuration`. Without `tts_configuration`, the reply is text only.
+    - The server answers with `SessionReady`. Only then does the client send a `UserInput` with `text_data`.
+    - The reply streams as `ModelTextFragment` messages and ends with `ResponseEnd`.
+  </Step>
+  <Step title="Run the client">
+    Run the file; the wording of the reply varies:
+
+    <Tabs>
+      <Tab title="Node.js">
+        ```bash inline
+        node quickstart.mjs
+        ```
+
+        ```text Output
+        Session ready
+        
+        The capital of France is Paris.
+        ```
+      </Tab>
+      <Tab title="Python">
+        ```bash inline
+        python quickstart.py
+        ```
+
+        ```text Output
+        Session ready
+        
+        The capital of France is Paris.
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+If the server refuses the WebSocket handshake, the client prints the HTTP status.
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+  <RealtimeHandshakeBadRequest />
+</AccordionGroup>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Stream Audio" icon="plug" href="/realtime/stream-audio#send-audio-instead-of-text">
+    Send a recorded question and save the spoken reply.
+  </Card>
+
+  <Card title="Tools" icon="wrench" href="/realtime/tools">
+    Let the speech model call your code.
+  </Card>
+
+  <Card title="Control the Conversation" icon="comments" href="/realtime/control-conversation">
+    Greeting, text input, exact speech.
+  </Card>
+
+  <Card title="From OpenAI Realtime" icon="right-left" href="/realtime/from-openai-realtime">
+    Move an OpenAI Realtime client over.
+  </Card>
+</Columns>

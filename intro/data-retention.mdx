@@ -1,0 +1,141 @@
+---
+title: "Data Retention"
+description: "Choose what Deepslate keeps from your calls and Realtime API sessions."
+type: "how-to"
+keywords:
+  - "data retention"
+  - "zero data retention"
+  - "ZDR"
+  - "privacy"
+  - "GDPR"
+  - "delete session"
+  - "recording"
+  - "chat history"
+  - "X-Deepslate-Retain-Zero-Data"
+  - "X-Deepslate-Retain-Audio"
+  - "X-Deepslate-Retain-Chat-History"
+  - "training"
+  - "Datenspeicherung"
+  - "Datenschutz"
+  - "DSGVO"
+  - "Löschung"
+  - "Aufzeichnung"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+
+Phone calls and Realtime API sessions both appear under **Sessions**. Phone calls follow the voice agent's **Record calls** setting; Realtime API sessions follow the organization's **Data retention** settings.
+
+## Prerequisites
+
+- The ADMIN role in your organization.
+- For zero data retention and **Store chat history**: the zero data retention option, which Deepslate enables per organization. Ask {{supportEmail}}.
+
+## What a session keeps
+
+By default, a session keeps the conversation and a timeline of what happened.
+
+| Data | Phone call | Realtime API session |
+| --- | --- | --- |
+| Chat history | Always | On by default |
+| Recording | If **Record calls** is on | On by default |
+| Timeline | Always | Always |
+| Source IP address | No | Unless zero data retention |
+
+The chat history is the transcript of both sides, with each tool call and its result. The timeline holds the session's events, such as turns and tool calls, with their details.
+
+## Switch off storage for Realtime API sessions
+
+The **Data retention** settings apply to every Realtime API session of your organization that sends no retention header.
+
+<Steps>
+  <Step title="Open the settings">
+    In the sidebar, click **Organization** and open the **General** tab.
+  </Step>
+  <Step title="Change a switch">
+    In the **Data retention** section, change one or more of the switches below.
+  </Step>
+  <Step title="Save">
+    Click **Save** in the **Data retention** section. New sessions use the new settings.
+  </Step>
+</Steps>
+
+<AccordionGroup>
+  <Accordion title="Zero data retention" icon="shield-halved">
+    Stores no session content. Needs the zero data retention option.
+
+    - Removes: chat history, recording, the details of timeline events, tool names and the source IP address.
+    - Keeps: the session with its start and end time, the type and time of each timeline event, and the usage Deepslate bills.
+    - While it is on, **Store chat history** and **Store audio recordings** show as off.
+  </Accordion>
+
+  <Accordion title="Store chat history" icon="comments">
+    Keeps the chat history after the session ends. Needs the zero data retention option.
+
+    With this switch off, the timeline still keeps the details of its events. Only zero data retention removes them.
+  </Accordion>
+
+  <Accordion title="Store audio recordings" icon="microphone">
+    Keeps the audio recording after the session ends. Every organization can change this switch.
+  </Accordion>
+</AccordionGroup>
+
+## Set retention per Realtime API session
+
+Retention headers on the WebSocket handshake override the organization settings for one session. Each header takes `true` or `false`; a header you leave out keeps the organization setting.
+
+```text Handshake headers
+X-Deepslate-Retain-Zero-Data: true
+X-Deepslate-Retain-Audio: false
+X-Deepslate-Retain-Chat-History: false
+```
+
+The platform refuses the handshake before the session starts in these cases:
+
+| Status | Cause |
+| --- | --- |
+| `400` | a header value other than `true` or `false` |
+| `400` | zero data retention with audio or chat history `true` |
+| `403` | zero data or chat history header without the option |
+
+Zero data retention can come from the header or from the organization setting. To keep audio or chat history in an organization with zero data retention on, also send `X-Deepslate-Retain-Zero-Data: false`.
+
+## Sessions with zero data retention
+
+With zero data retention, audio, transcripts, chat history, system prompts and tool call content are processed exclusively in volatile memory, only for as long as needed to run the session in real time, and are never persisted by Deepslate.
+
+A session with zero data retention still appears under **Sessions**, with its times and timeline. It has no chat history and no recording, and tool calls show without their name.
+
+Deepslate support sees the same limited data, so it cannot inspect the conversation when you report a problem. To keep your own record, request the conversation during the session with `ExportChatHistoryRequest` from the [Realtime API reference](/api-reference/realtime).
+
+## Phone calls through a voice agent
+
+The **Data retention** settings and zero data retention do not apply to phone calls through a voice agent. A phone call always keeps its chat history and timeline; only the recording can be switched off.
+
+To stop recording, open the voice agent under **Bots**, clear **Record calls** and click **Save**. On the REST API, set `recordCalls` to `false` on the `assistants` resource (inbound) or the `agents` resource (outbound).
+
+For phone calls under zero data retention, run the voice agent in your own code on the Realtime API and connect the phone line there. With [Pipecat](/realtime/pipecat), for example, use a telephony transport.
+
+## Preview speech model and training
+
+<Warning>
+  Deepslate stores the full data of every session on `{{previewSpeechModel}}` and uses it for evaluation and training. Your **Data retention** settings, including zero data retention, do not apply to these sessions.
+</Warning>
+
+Your organization agrees to this when it enables the preview model; see [Enable the preview speech model](/intro/choose-speech-model#enable-the-preview-speech-model). A Realtime API handshake for the preview model fails with `400` if a header limits retention: zero data `true`, audio `false` or chat history `false`.
+
+## Deletion
+
+As an ADMIN, click **Sessions**, click the delete icon in the session's row and confirm with **Delete**. On the REST API, use [Delete Session](/api-reference/sessions/delete).
+
+Deleting a session hides it from the dashboard and the API, which then returns `404` for it.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+</AccordionGroup>

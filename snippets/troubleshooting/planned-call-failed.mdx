@@ -1,0 +1,16 @@
+<Accordion title="A planned call ends as Failed" icon="circle-xmark">
+  A planned call can fail because the provider rejects the number, the callee does not answer, or the callee answers and stays silent.
+
+  1. Open the failed session on the **Sessions** page.
+  2. In **Logs**, find the final SIP response.
+  3. Use the table to decide what to check before trying again.
+  4. After addressing the cause, create a new plan for the affected number.
+
+  | SIP status | Meaning |
+  | --- | --- |
+  | `486` | busy |
+  | `603` | declined, or invalid number |
+  | `480` | not reachable now |
+
+  To check, confirm the new session for the affected number reaches **Finished** after a conversation.
+</Accordion>

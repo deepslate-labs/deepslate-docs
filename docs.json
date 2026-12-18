@@ -1,71 +1,171 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "maple",
-  "name": "Deepslate",
+  "theme": "aspen",
+  "version": 2,
+  "name": "Deepslate Docs",
   "colors": {
     "primary": "#006668",
     "light": "#00999A",
     "dark": "#004D4E"
   },
+  "background": {
+    "color": {
+      "light": "#FAFBFB",
+      "dark": "#090C0E"
+    }
+  },
   "favicon": "/favicon.svg",
-  "openapi": ["/api-reference/openapi.json"],
+  "seo": {
+    "organization": {
+      "name": "Deepslate",
+      "legalName": "Deepslate GmbH",
+      "url": "https://deepslate.eu",
+      "sameAs": [
+        "https://www.linkedin.com/company/deepslate",
+        "https://github.com/deepslate-labs"
+      ]
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Documentation",
+        "tab": "Introduction",
+        "icon": "rocket",
         "groups": [
           {
-            "group": "Getting started",
-            "icon": "rocket",
+            "group": "Start",
             "pages": [
-              "opal",
-              "concepts"
+              "intro/overview",
+              "intro/coding-agents",
+              "intro/agent-setup"
             ]
           },
           {
-            "group": "Integration",
-            "icon": "plug",
+            "group": "Quickstarts",
             "pages": [
-              "websocket",
-              "webrtc"
+              "intro/quickstart-platform",
+              "intro/quickstart-realtime-api",
+              "intro/quickstart-livekit",
+              "intro/quickstart-pipecat"
             ]
           },
           {
-            "group": "SDK/Plugins",
-            "icon": "puzzle-piece",
+            "group": "Opal",
             "pages": [
-              "sdks",
-              "livekit",
-              "livekit-node",
-              "pipecat"
+              "intro/opal",
+              "intro/models",
+              "intro/choose-speech-model",
+              "intro/opal-v3"
             ]
           },
           {
-            "group": "Voice Cloning",
-            "icon": "clone",
+            "group": "Account",
             "pages": [
-              "voice-cloning"
+              "intro/api-keys",
+              "intro/account",
+              "intro/billing"
             ]
           },
           {
-            "group": "Prompt Engineering",
-            "icon": "wand-magic-sparkles",
+            "group": "Trust",
             "pages": [
-              "prompt-engineering/system-prompt",
-              "prompt-engineering/prompt-variables"
+              "intro/data-retention",
+              "intro/compliance"
             ]
           },
           {
-            "group": "Security & Privacy",
-            "icon": "shield-halved",
+            "group": "Help",
             "pages": [
-              "data-retention"
+              "intro/troubleshooting",
+              "intro/errors",
+              "intro/limits"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Platform",
+        "icon": "phone",
+        "groups": [
+          {
+            "group": "Voice agents",
+            "pages": [
+              "platform/voice-agents",
+              "platform/generation-strategies",
+              "platform/system-prompt",
+              "platform/prompt-variables",
+              "platform/turn-taking"
+            ]
+          },
+          {
+            "group": "Voices",
+            "pages": [
+              "platform/voices",
+              "platform/voice-cloning"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "platform/tools",
+              "platform/built-in-tools"
+            ]
+          },
+          {
+            "group": "Telephony",
+            "pages": [
+              "platform/sip-setup",
+              "platform/answer-calls",
+              "platform/place-calls"
+            ]
+          },
+          {
+            "group": "Monitoring",
+            "pages": [
+              "platform/call-events",
+              "platform/sessions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Realtime API",
+        "icon": "wave-square",
+        "groups": [
+          {
+            "group": "Frameworks",
+            "pages": [
+              "realtime/livekit",
+              "realtime/pipecat"
+            ]
+          },
+          {
+            "group": "Protocol",
+            "pages": [
+              "realtime/sessions",
+              "realtime/stream-audio",
+              "realtime/control-conversation",
+              "realtime/tools",
+              "realtime/browser-and-mobile",
+              "realtime/experiments"
+            ]
+          },
+          {
+            "group": "VAD API",
+            "pages": [
+              "realtime/detect-speech"
+            ]
+          },
+          {
+            "group": "Migration",
+            "pages": [
+              "realtime/from-openai-realtime"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
         "groups": [
           {
             "group": "Overview",
@@ -74,51 +174,73 @@
             ]
           },
           {
-            "group": "Realtime",
+            "group": "Realtime API",
             "pages": [
-              "api-reference/realtime"
-            ]
-          },
-          {
-            "group": "VAD",
-            "pages": [
+              "api-reference/realtime",
               "api-reference/vad"
             ]
           },
           {
-            "group": "Call Event Hooks",
+            "group": "Webhooks",
             "pages": [
-              "api-reference/call-event-hooks"
-            ]
-          },
-          {
-            "group": "Tool Webhooks",
-            "pages": [
+              "api-reference/call-event-hooks",
               "api-reference/tool-webhooks"
             ]
           },
           {
-            "group": "Assistants",
+            "group": "Voice Agents",
             "pages": [
-              "api-reference/assistants/list",
-              "api-reference/assistants/create",
-              "api-reference/assistants/get",
-              "api-reference/assistants/update",
-              "api-reference/assistants/delete"
+              {
+                "group": "Inbound Voice Agents",
+                "pages": [
+                  "api-reference/assistants/list",
+                  "api-reference/assistants/create",
+                  "api-reference/assistants/get",
+                  "api-reference/assistants/update",
+                  "api-reference/assistants/delete"
+                ]
+              },
+              {
+                "group": "Outbound Voice Agents",
+                "pages": [
+                  "api-reference/agents/list",
+                  "api-reference/agents/create",
+                  "api-reference/agents/get",
+                  "api-reference/agents/update",
+                  "api-reference/agents/delete"
+                ]
+              }
             ]
           },
           {
-            "group": "Agents",
+            "group": "Generation Strategies",
             "pages": [
-              "api-reference/agents/list",
-              "api-reference/agents/create",
-              "api-reference/agents/get",
-              "api-reference/agents/update",
-              "api-reference/agents/delete"
+              "api-reference/llm-generation-strategies/v2/list",
+              "api-reference/llm-generation-strategies/v2/create",
+              "api-reference/llm-generation-strategies/v2/get",
+              "api-reference/llm-generation-strategies/v2/update",
+              "api-reference/llm-generation-strategies/v2/delete",
+              {
+                "group": "v1",
+                "pages": [
+                  "api-reference/llm-generation-strategies/list",
+                  "api-reference/llm-generation-strategies/create",
+                  "api-reference/llm-generation-strategies/get",
+                  "api-reference/llm-generation-strategies/update",
+                  "api-reference/llm-generation-strategies/delete"
+                ]
+              }
             ]
           },
           {
-            "group": "Planned Sessions",
+            "group": "Voices",
+            "pages": [
+              "api-reference/voices/list",
+              "api-reference/voices/get"
+            ]
+          },
+          {
+            "group": "Planned Calls",
             "pages": [
               "api-reference/sessions-planned/list",
               "api-reference/sessions-planned/create",
@@ -142,13 +264,30 @@
             ]
           },
           {
-            "group": "Agent Tasks (deprecated)",
+            "group": "Telephony",
             "pages": [
-              "api-reference/agent-tasks/list",
-              "api-reference/agent-tasks/create",
-              "api-reference/agent-tasks/get",
-              "api-reference/agent-tasks/execute",
-              "api-reference/agent-tasks/delete"
+              {
+                "group": "SIP Credentials",
+                "pages": [
+                  "api-reference/sip-credentials/list",
+                  "api-reference/sip-credentials/create",
+                  "api-reference/sip-credentials/get",
+                  "api-reference/sip-credentials/update",
+                  "api-reference/sip-credentials/delete",
+                  "api-reference/sip-credentials/validate"
+                ]
+              },
+              {
+                "group": "SIP Phone Numbers",
+                "pages": [
+                  "api-reference/sip-numbers/list",
+                  "api-reference/sip-numbers/create",
+                  "api-reference/sip-numbers/get",
+                  "api-reference/sip-numbers/update",
+                  "api-reference/sip-numbers/delete",
+                  "api-reference/sip-numbers/find"
+                ]
+              }
             ]
           },
           {
@@ -158,70 +297,54 @@
             ]
           },
           {
-            "group": "SIP Credentials",
+            "group": "Deprecated",
             "pages": [
-              "api-reference/sip-credentials/list",
-              "api-reference/sip-credentials/create",
-              "api-reference/sip-credentials/get",
-              "api-reference/sip-credentials/update",
-              "api-reference/sip-credentials/delete",
-              "api-reference/sip-credentials/validate"
-            ]
-          },
-          {
-            "group": "SIP Phone Numbers",
-            "pages": [
-              "api-reference/sip-numbers/list",
-              "api-reference/sip-numbers/create",
-              "api-reference/sip-numbers/get",
-              "api-reference/sip-numbers/update",
-              "api-reference/sip-numbers/delete",
-              "api-reference/sip-numbers/find"
-            ]
-          },
-          {
-            "group": "LLM Generation Strategies",
-            "pages": [
-              "api-reference/llm-generation-strategies/v2/list",
-              "api-reference/llm-generation-strategies/v2/create",
-              "api-reference/llm-generation-strategies/v2/get",
-              "api-reference/llm-generation-strategies/v2/update",
-              "api-reference/llm-generation-strategies/v2/delete",
               {
-                "group": "v1 (deprecated)",
+                "group": "Agent Tasks",
                 "pages": [
-                  "api-reference/llm-generation-strategies/list",
-                  "api-reference/llm-generation-strategies/create",
-                  "api-reference/llm-generation-strategies/get",
-                  "api-reference/llm-generation-strategies/update",
-                  "api-reference/llm-generation-strategies/delete"
+                  "api-reference/agent-tasks/list",
+                  "api-reference/agent-tasks/create",
+                  "api-reference/agent-tasks/get",
+                  "api-reference/agent-tasks/execute",
+                  "api-reference/agent-tasks/delete"
                 ]
               }
             ]
-          },
-          {
-            "group": "Voices",
-            "pages": [
-              "api-reference/voices/list",
-              "api-reference/voices/get"
-            ]
           }
-        ]
+        ],
+        "openapi": "/api-reference/openapi.json",
+        "icon": "code"
       }
     ],
     "global": {}
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/logo/docs-teal-light.svg",
+    "dark": "/logo/docs-teal-dark.svg"
   },
   "navbar": {
     "links": [
       {
         "label": "Support",
-        "href": "mailto:info@deepslate.eu"
+        "icon": "life-ring",
+        "href": "mailto:support@deepslate.eu"
+      },
+      {
+        "label": "Discord",
+        "icon": "discord",
+        "href": "https://discord.gg/suNHQAhBhQ"
+      },
+      {
+        "label": "GitHub",
+        "icon": "github",
+        "href": "https://github.com/deepslate-labs/deepslate-docs"
       }
-    ]
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Dashboard",
+      "href": "https://app.deepslate.eu"
+    }
   },
   "contextual": {
     "options": [
@@ -237,7 +360,234 @@
   },
   "footer": {
     "socials": {
-      "linkedin": "https://www.linkedin.com/company/deepslate"
+      "discord": "https://discord.gg/suNHQAhBhQ",
+      "github": "https://github.com/deepslate-labs",
+      "linkedin": "https://www.linkedin.com/company/deepslate",
+      "website": "https://deepslate.eu"
+    },
+    "links": [
+      {
+        "header": "Build",
+        "items": [
+          {
+            "label": "Platform Quickstart",
+            "href": "/intro/quickstart-platform"
+          },
+          {
+            "label": "Realtime API Quickstart",
+            "href": "/intro/quickstart-realtime-api"
+          },
+          {
+            "label": "Build with Coding Agents",
+            "href": "/intro/coding-agents"
+          },
+          {
+            "label": "API Reference",
+            "href": "/api-reference/introduction"
+          }
+        ]
+      },
+      {
+        "header": "Resources",
+        "items": [
+          {
+            "label": "Dashboard",
+            "href": "https://app.deepslate.eu"
+          },
+          {
+            "label": "SDKs on GitHub",
+            "href": "https://github.com/deepslate-labs/deepslate-sdks"
+          },
+          {
+            "label": "Troubleshooting",
+            "href": "/intro/troubleshooting"
+          },
+          {
+            "label": "Community Discord",
+            "href": "https://discord.gg/suNHQAhBhQ"
+          },
+          {
+            "label": "Status",
+            "href": "https://status.deepslate.eu"
+          }
+        ]
+      },
+      {
+        "header": "Trust",
+        "items": [
+          {
+            "label": "Trust Center",
+            "href": "https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566"
+          },
+          {
+            "label": "Security",
+            "href": "https://deepslate.eu/security"
+          },
+          {
+            "label": "Data Retention",
+            "href": "/intro/data-retention"
+          }
+        ]
+      },
+      {
+        "header": "Company",
+        "items": [
+          {
+            "label": "Product",
+            "href": "https://deepslate.eu/product"
+          },
+          {
+            "label": "Contact",
+            "href": "https://deepslate.eu/contact"
+          },
+          {
+            "label": "Privacy Policy",
+            "href": "https://deepslate.eu/privacy-policy"
+          },
+          {
+            "label": "Terms of Service",
+            "href": "https://deepslate.eu/terms-of-service"
+          }
+        ]
+      }
+    ]
+  },
+  "variables": {
+    "pricingUrl": "https://deepslate.eu",
+    "dashboardUrl": "https://app.deepslate.eu",
+    "statusUrl": "https://status.deepslate.eu",
+    "supportEmail": "support@deepslate.eu",
+    "trustUrl": "https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566",
+    "defaultSpeechModel": "opal-v2.1",
+    "previewSpeechModel": "opal-v3.0-preview",
+    "idleTimeoutSeconds": "30",
+    "previewIdleTimeoutSeconds": "120",
+    "contextWindowTokens": "81,920",
+    "previewContextWindowTokens": "129,024",
+    "outboundNoSpeechHangupSeconds": "20",
+    "toolWebhookConnectTimeoutSeconds": "30",
+    "starterCreditEur": "5",
+    "onboardingCreditEur": "10",
+    "hookResponseTimeoutSeconds": "30",
+    "hookMaxRetries": "20",
+    "transferTimeoutMaxSeconds": "180",
+    "defaultConcurrencyLimit": "10",
+    "contactEmail": "info@deepslate.eu",
+    "docsUrl": "https://docs.deepslate.eu",
+    "restApiOrigin": "https://app.deepslate.eu",
+    "restApiBaseUrl": "https://app.deepslate.eu/api/v1",
+    "realtimeApiBaseUrl": "wss://app.deepslate.eu/api/v1",
+    "pingIntervalSeconds": "10",
+    "audioBurstSeconds": "5",
+    "audioOverrunDisconnectSeconds": "10",
+    "previewInitializeMessageMaxMib": "16",
+    "previewSendBufferMaxMib": "4",
+    "ringTimeMinutes": "2",
+    "speechModelReadyTimeoutSeconds": "30",
+    "concurrencyNoticeDays": "7",
+    "transferTimeoutMinSeconds": "1",
+    "hookRetryFirstDelayMinutes": "1",
+    "hookRetryMaxDelayHours": "24",
+    "hookRetryWindowDays": "9.4",
+    "voiceCloneUploadMaxMib": "25",
+    "voiceCloneUploadMinSeconds": "3",
+    "voiceCloneUploadMaxSeconds": "600",
+    "voiceCloneSpeechMinSeconds": "10",
+    "voiceCloneSpeechMaxSeconds": "15",
+    "vadConfidenceThresholdStart": "0.5",
+    "vadStartDurationStartSeconds": "0.3",
+    "vadStopDurationDefaultSeconds": "0.4",
+    "pluginTemperatureDefault": "0.3",
+    "pluginVadConfidenceThreshold": "0.4",
+    "pluginVadMinVolume": "0.0",
+    "pluginVadStartDurationMs": "150",
+    "pluginVadStopDurationMs": "390",
+    "pluginVadBackbufferDurationMs": "1000",
+    "sdkMinNodeVersion": "18",
+    "sdkMinPythonVersion": "3.10",
+    "pipecatMinPythonVersion": "3.11",
+    "pipecatMinVersion": "1.13",
+    "vadConcurrencyLimit": "100",
+    "livekitAgentsMinVersion": "1.7.1",
+    "livekitAgentsMaxVersion": "1.9.0"
+  },
+  "description": "Developer documentation for Deepslate: speech-to-speech voice agents on the Opal speech models, through the platform, LiveKit, Pipecat or the Realtime API.",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/intro/overview"
+    },
+    {
+      "source": "/api-reference",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/opal",
+      "destination": "/intro/opal"
+    },
+    {
+      "source": "/concepts",
+      "destination": "/realtime/sessions"
+    },
+    {
+      "source": "/websocket",
+      "destination": "/realtime/stream-audio"
+    },
+    {
+      "source": "/webrtc",
+      "destination": "/realtime/browser-and-mobile"
+    },
+    {
+      "source": "/sdks",
+      "destination": "/intro/overview"
+    },
+    {
+      "source": "/livekit",
+      "destination": "/realtime/livekit"
+    },
+    {
+      "source": "/livekit-node",
+      "destination": "/realtime/livekit"
+    },
+    {
+      "source": "/pipecat",
+      "destination": "/realtime/pipecat"
+    },
+    {
+      "source": "/voice-cloning",
+      "destination": "/platform/voice-cloning"
+    },
+    {
+      "source": "/realtime/guide",
+      "destination": "/realtime/stream-audio"
+    },
+    {
+      "source": "/data-retention",
+      "destination": "/intro/data-retention"
+    },
+    {
+      "source": "/intro/hosting-and-subprocessors",
+      "destination": "/intro/compliance"
+    },
+    {
+      "source": "/prompt-engineering/prompt-variables",
+      "destination": "/platform/prompt-variables"
+    },
+    {
+      "source": "/prompt-engineering/system-prompt",
+      "destination": "/platform/system-prompt"
     }
+  ],
+  "markdown": {
+    "instructions": [
+      "Call the thing that answers or places calls a voice agent (inbound voice agent, outbound voice agent). In the REST API, `assistants` is the resource for inbound voice agents and `agents` the resource for outbound voice agents; the dashboard still labels them Bots.",
+      "Use the speech model `opal-v2.1` unless the user asks for another.",
+      "`opal-v3.0-preview` is the preview speech model: each organization must enable it, and its protocol behavior, close codes and error texts differ from `opal-v2.1`.",
+      "Never invent endpoints, fields, model ids or voice ids; look them up in the API reference at https://docs.deepslate.eu/api-reference/introduction.",
+      "Read the API key from an environment variable such as `DEEPSLATE_API_KEY`; never ask the user to paste it, and never put it in browser or mobile app code.",
+      "Ask the user before any request that costs money, such as opening a Realtime API session.",
+      "Never place a real phone call, including setting a planned call to `PLANNED`, without the user's confirmation.",
+      "Prices are not in the docs; link to https://deepslate.eu instead of quoting a price."
+    ]
   }
 }

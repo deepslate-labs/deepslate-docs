@@ -1,0 +1,15 @@
+<Accordion title="The agent goes silent after a tool call" icon="hourglass-half">
+  The platform waits for your webhook's answer without a time limit. Until it arrives, the voice agent stays silent and ignores the caller. Later tool calls wait behind it, hang up and transfer included.
+
+  1. Answer within a few seconds and start slow work in the background.
+  2. Answer every request. An error status still gives the speech model a result to talk about.
+  3. To fill short waits, add **Sound while this tool runs** to the tool.
+
+  | Your endpoint | Result |
+  | --- | --- |
+  | answers 4xx or 5xx | `Error executing tool <name>` |
+  | refuses the connection | same error after {{toolWebhookConnectTimeoutSeconds}} s |
+  | never answers | silence until hang up |
+
+  To check, place a test call that triggers the tool. The voice agent speaks again within seconds.
+</Accordion>

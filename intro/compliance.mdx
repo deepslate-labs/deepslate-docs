@@ -1,0 +1,119 @@
+---
+title: "Compliance"
+description: "Answers for your security and data protection review of Deepslate."
+type: "reference"
+keywords:
+  - "compliance"
+  - "ISO 27001"
+  - "BSI C5"
+  - "certification"
+  - "DPA"
+  - "data processing agreement"
+  - "GDPR"
+  - "EU AI Act"
+  - "emotion recognition"
+  - "training"
+  - "security"
+  - "trust center"
+  - "hosting"
+  - "EU hosting"
+  - "data location"
+  - "subprocessors"
+  - "sub-processors"
+  - "ElevenLabs"
+  - "SIP provider"
+  - "Deepslate GmbH"
+  - "Rooms Technology GmbH"
+  - "AVV"
+  - "Auftragsverarbeitungsvertrag"
+  - "Unterauftragsverarbeiter"
+  - "Serverstandort"
+  - "Hosting in der EU"
+  - "DSGVO"
+  - "TOM"
+  - "Zertifizierung"
+  - "KI-Verordnung"
+  - "Emotionserkennung"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+Deepslate keeps its certificates, its subprocessor list and its published compliance documents in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566).
+
+## Certifications and documents
+
+<AccordionGroup>
+  <Accordion title="Is Deepslate ISO 27001 certified?" icon="certificate">
+    Yes. Deepslate is ISO 27001 certified. The certificate and its scope are in the trust center.
+  </Accordion>
+
+  <Accordion title="Does Deepslate have a BSI C5 attestation?" icon="file-circle-xmark">
+    No. Deepslate holds no BSI C5 attestation.
+  </Accordion>
+
+  <Accordion title="How do I get a data processing agreement?" icon="file-signature">
+    Write to {{contactEmail}} for the data processing agreement (German: AVV). Published documents are in the trust center.
+
+    The agreement commits Deepslate to report a personal data breach without undue delay. It also commits Deepslate to announce a new or replaced subprocessor at least 14 days in advance.
+  </Accordion>
+
+  <Accordion title="Which company signs the contract?" icon="building">
+    Deepslate GmbH signs your contract and the data processing agreement. The company was formerly named Rooms Technology GmbH, so agreements and invoices with that name refer to the same company.
+  </Accordion>
+</AccordionGroup>
+
+## Data location and subprocessors
+
+<AccordionGroup>
+  <Accordion title="Where is my data processed?" icon="earth-europe">
+    In the EU. The platform runs on servers in Germany, and the Opal speech models run on servers in Finland.
+  </Accordion>
+
+  <Accordion title="Who are the subprocessors?" icon="sitemap">
+    The current subprocessor list is in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566). The list can change, so these docs do not copy it.
+  </Accordion>
+
+  <Accordion title="ElevenLabs with your own API key" icon="cloud">
+    On the Realtime API, a session with your own ElevenLabs API key sends the text your voice agent speaks to ElevenLabs under your ElevenLabs account. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api).
+  </Accordion>
+
+  <Accordion title="Your SIP provider" icon="phone">
+    Phone calls reach the platform through the SIP provider you connect, under your contract with that provider. See [Connect a Phone Number](/platform/sip-setup).
+  </Accordion>
+
+  <Accordion title="Can I stop Deepslate from storing call content?" icon="shield-halved">
+    On the Realtime API, yes, with zero data retention. Phone calls through a voice agent always keep their chat history. See [Data Retention](/intro/data-retention).
+  </Accordion>
+</AccordionGroup>
+
+## Speech model
+
+<AccordionGroup>
+  <Accordion title="Does Deepslate train on my calls?" icon="graduation-cap">
+    Sessions on `{{previewSpeechModel}}` are stored and used for evaluation and training. See [Preview speech model and training](/intro/data-retention#preview-speech-model-and-training).
+  </Accordion>
+
+  <Accordion title="Does Opal recognize emotions (EU AI Act)?" icon="face-meh">
+    Because Opal hears how something is said, its replies can reflect the caller's tone. Opal does not classify, score or store emotions, and it does not identify people by their voice.
+  </Accordion>
+</AccordionGroup>
+
+## Contact
+
+<AccordionGroup>
+  <Accordion title="How do I report a security issue?" icon="bug">
+    Write to {{contactEmail}}. Include the following in the report:
+
+    1. The affected host, endpoint or SDK version.
+    2. The steps to reproduce the issue.
+    3. What an attacker could do with it.
+
+    Test only with your own organization and its data.
+  </Accordion>
+
+  <Accordion title="My use case has legal requirements" icon="scale-balanced">
+    For questions about your industry's rules, such as professional secrecy, write to {{contactEmail}}.
+  </Accordion>
+</AccordionGroup>

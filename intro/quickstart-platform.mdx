@@ -1,0 +1,106 @@
+---
+title: "Platform Quickstart"
+description: "Sign up, create your first voice agent and talk to it."
+type: "quickstart"
+keywords:
+  - "platform"
+  - "dashboard"
+  - "sign up"
+  - "onboarding"
+  - "test call"
+  - "first voice agent"
+  - "starter credit"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+  - "Registrierung"
+  - "Startguthaben"
+---
+
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+This guide walks you through creating an inbound voice agent on the platform. At the end, you can talk to it in your browser without a phone number.
+
+## Prerequisites
+
+- A browser with a microphone.
+- A Deepslate account at {{dashboardUrl}}. If you have been invited to an organization, sign in with that account.
+
+## Create a voice agent and call it
+
+<Tabs>
+<Tab title="Dashboard">
+  If you are new to the platform, the setup wizard can help you create your first voice agent. To create one yourself, follow these steps.
+
+  <Steps>
+    <Step title="Create a generation strategy">
+      Click **Bots** and open the **Models** tab. Click **New Model**, choose a speech model and a voice, then save.
+
+    </Step>
+    <Step title="Create the inbound voice agent">
+      Under **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
+    </Step>
+    <Step title="Write the greeting and prompt">
+      Enter the **Greeting** and **System Prompt**, then save. You can leave **SIP Number** empty for a browser test call.
+    </Step>
+  </Steps>
+</Tab>
+
+<Tab title="REST API">
+  Create an [API key](/intro/api-keys) in the dashboard first. The API key has admin access to the organization.
+
+  <Steps>
+    <Step title="Get the credentials">
+      Export these variables using the values on the **API Keys** page. A coding agent can check that each variable is set without printing its value.
+
+      ```text
+      DEEPSLATE_API_KEY
+      DEEPSLATE_VENDOR_ID
+      DEEPSLATE_ORGANIZATION_ID
+      ```
+
+      Send every request with the header `Authorization: Bearer $DEEPSLATE_API_KEY`.
+    </Step>
+    <Step title="Pick a voice">
+      List the voices and keep the id of one voice.
+
+      <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/voices" href="/api-reference/voices/list" />
+    </Step>
+    <Step title="Create a generation strategy">
+      Put the voice id into `parameters.voice.voiceId`.
+
+      <Endpoint method="POST" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies" href="/api-reference/llm-generation-strategies/v2/create" />
+    </Step>
+    <Step title="Create the inbound voice agent">
+      Put the generation strategy id into `llmAudioContentGenerationStrategyId`.
+
+      <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants" href="/api-reference/assistants/create" />
+    </Step>
+  </Steps>
+</Tab>
+</Tabs>
+
+## Test the voice agent
+
+Open **Bots** and click **Test** in the voice agent's row. Allow microphone access and speak to the voice agent. It greets you and answers your questions. Click **End Test** to hang up.
+
+Open **Sessions** and select the newest session. Its detail page is titled **Web demo call**.
+
+To unlock top-ups and receive onboarding credit, complete [company onboarding](/intro/account#complete-company-onboarding).
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="Connect a Phone Number" icon="phone" href="/platform/sip-setup">
+    Let callers reach your voice agent through your SIP provider.
+  </Card>
+
+  <Card title="Tools" icon="plug" href="/platform/tools">
+    Let the voice agent look up and change data during a call.
+  </Card>
+
+  <Card title="REST API" icon="code" href="/api-reference/introduction">
+    Create and change voice agents from your own code.
+  </Card>
+</Columns>

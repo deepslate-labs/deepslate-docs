@@ -1,0 +1,237 @@
+---
+title: "Control the Conversation"
+description: "Steer a running session from your own code."
+type: "how-to"
+keywords:
+  - "realtime api"
+  - "TriggerInference"
+  - "DirectSpeech"
+  - "ReconfigureSessionRequest"
+  - "ExportChatHistoryRequest"
+  - "ConversationQuery"
+  - "text input"
+  - "greeting"
+  - "system prompt"
+  - "chat history"
+  - "Begrüßung"
+  - "Gesprächsverlauf"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+
+Besides caller audio, your client can steer a running session: start a reply, speak a fixed sentence, swap the system prompt or read the conversation. Each section shows the SDK call; the [Realtime API reference](/api-reference/realtime) lists the underlying messages.
+
+## Prerequisites
+
+- A working client from the [Realtime API Quickstart](/intro/quickstart-realtime-api), with `deepslate-core` or `@deepslate-labs/core` 0.1.28 or later.
+- The samples use `{{defaultSpeechModel}}`. On `{{previewSpeechModel}}`, one caller turn can bring several replies, such as a short lead-in before the answer; see [Preview Model Changes](/intro/opal-v3).
+
+## Start a reply yourself
+
+`TriggerInference` makes the speech model reply without waiting for the caller, for example to greet the caller. Use it at the start of a session. The result can vary if you trigger it immediately after another reply. In an initialized session, the greeting starts without any caller input.
+
+<CodeGroup>
+
+```python Python
+await session.trigger_inference("Greet the caller and ask how you can help.")
+```
+
+```javascript Node.js
+await session.triggerInference("Greet the caller and ask how you can help.");
+```
+
+</CodeGroup>
+
+## Send text instead of audio
+
+A `UserInput` can carry text in place of audio, for example for a chat window next to the call. Send the question below in an initialized session. The new reply starts immediately and interrupts any reply in progress.
+
+<CodeGroup>
+
+```python Python
+await session.send_text("Can I come in on 27 December?")
+```
+
+```javascript Node.js
+await session.sendText("Can I come in on 27 December?");
+```
+
+</CodeGroup>
+
+## Speak exact text
+
+Send a `DirectSpeech` message to have the voice agent speak a text exactly as written through its voice, without the speech model generating it. Use it for a legal notice, for example. On `{{defaultSpeechModel}}`, it first cancels the current reply and clears buffered audio.
+
+If the session has a voice, you hear the sentence below verbatim. Without a voice, the session returns the sentence as a text fragment. Up to 10 requests wait in order, and a further request drops the oldest unspoken. Deepslate has no separate text-to-speech endpoint, so DirectSpeech inside a session is the way to speak a fixed text.
+
+<CodeGroup>
+
+```python Python
+await session.send_direct_speech("This call is answered by an AI assistant.", uninterruptable=True)
+```
+
+```javascript Node.js
+await session.sendDirectSpeech("This call is answered by an AI assistant.", true, true);
+```
+
+</CodeGroup>
+
+The two options change how the sentence behaves:
+
+| Option | Effect |
+| --- | --- |
+| `include_in_history: false` | The speech model does not know it was said |
+| `uninterruptable: true` | The caller cannot cut it off |
+
+## Change the system prompt
+
+`ReconfigureSessionRequest` replaces the system prompt for the rest of the session, for example when the caller reaches a new step. Send the full prompt. Subsequent replies use the new instructions, such as the closure dates below.
+
+<CodeGroup>
+
+```python Python
+await session.reconfigure(system_prompt="You are the receptionist of a dental practice. The practice is closed from 23 December to 2 January.")
+```
+
+```javascript Node.js
+await session.reconfigure("You are the receptionist of a dental practice. The practice is closed from 23 December to 2 January.");
+```
+
+</CodeGroup>
+
+## Read the conversation
+
+`ExportChatHistoryRequest` returns every turn so far, with tool calls and their results. `ConversationQuery` asks the speech model a one-off question about the conversation, for example for a summary, and leaves the conversation unchanged.
+
+<CodeGroup>
+
+```python Python
+history = await session.export_chat_history(exclude_audio=True)
+await session.send_conversation_query("summary", instructions="Summarize the conversation in one sentence.")
+```
+
+```javascript Node.js
+session.once("chatHistory", (messages) => console.log(messages.length));
+await session.exportChatHistory(false, true);
+await session.sendConversationQuery("summary", undefined, "Summarize the conversation in one sentence.");
+```
+
+</CodeGroup>
+
+In Python, the export call returns the history. In Node.js, read it from the `chatHistory` event. Read the summary in the Python callback `on_conversation_query_result` or the Node.js event `conversationQueryResult`.
+
+## Run a greeting example
+
+This client initializes a session and requests a greeting before it sends any caller input. With no voice configured, the greeting appears as text. Install the SDK and export your credentials as in the [Realtime API Quickstart](/intro/quickstart-realtime-api).
+
+<Tabs>
+  <Tab title="Python">
+    Save the client as `greeting.py`.
+
+    ```python greeting.py
+    import asyncio
+
+    from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
+
+
+    class PrintReply(DeepslateSessionListener):
+        def __init__(self):
+            self.done = asyncio.Event()
+
+        async def on_session_initialized(self):
+            print("Session ready")
+
+        async def on_text_fragment(self, text, turn_id=None):
+            print(text, end="", flush=True)
+
+        async def on_response_end(self, turn_id=0):
+            print()
+            self.done.set()
+
+        async def on_error(self, category, message, trace_id):
+            print(f"{category}: {message}")
+            self.done.set()
+
+        async def on_fatal_error(self, e):
+            print(e)
+            self.done.set()
+
+
+    async def main():
+        listener = PrintReply()
+        session = DeepslateSession.create(
+            DeepslateOptions.from_env(
+                system_prompt="You are the receptionist at Example Dental. Keep replies to one sentence."
+            ),
+            listener=listener,
+        )
+        session.start()
+        await session.initialize()
+        await session.trigger_inference("Greet the caller and ask how you can help.")
+        await listener.done.wait()
+        await session.close()
+
+
+    asyncio.run(main())
+    ```
+
+    Run the client.
+
+    ```bash
+    python greeting.py
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    Save the client as `greeting.mjs`.
+
+    ```javascript greeting.mjs
+    import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
+
+    const session = DeepslateSession.create(
+      optionsFromEnv({ systemPrompt: "You are the receptionist at Example Dental. Keep replies to one sentence." }),
+    );
+
+    session.on("sessionInitialized", () => console.log("Session ready"));
+    session.on("textFragment", (text) => process.stdout.write(text));
+    session.on("responseEnd", async () => {
+      process.stdout.write("\n");
+      await session.close();
+    });
+    session.on("error", async (category, message) => {
+      console.error(`${category}: ${message}`);
+      await session.close();
+    });
+    session.on("fatalError", (err) => {
+      console.error(err.message);
+      process.exitCode = 1;
+    });
+
+    session.start();
+    await session.initialize();
+    await session.triggerInference("Greet the caller and ask how you can help.");
+    ```
+
+    Run the client.
+
+    ```bash
+    node greeting.mjs
+    ```
+  </Tab>
+</Tabs>
+
+The client prints the greeting and closes the session. The wording can vary.
+
+```text Output
+Session ready
+Hello, thanks for calling Example Dental. How can I help?
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+</AccordionGroup>

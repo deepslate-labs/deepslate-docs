@@ -1,0 +1,133 @@
+---
+title: "Deepslate Documentation"
+sidebarTitle: "Overview"
+description: "Build voice agents on Opal, Europe's fastest speech-to-speech model."
+type: "overview"
+keywords:
+  - "getting started"
+  - "voice agent"
+  - "voice bot"
+  - "phone bot"
+  - "Voicebot"
+  - "KI-Telefonassistent"
+  - "LiveKit"
+  - "Pipecat"
+  - "Realtime API"
+  - "SIP"
+  - "Telefonbot"
+  - "Sprachassistent"
+---
+
+import { HeroDither } from "/snippets/hero-dither.jsx";
+
+<div className="ds-landing" />
+
+<HeroDither />
+
+<Card title="Build with Coding Agents" icon="robot" horizontal href="/intro/coding-agents">
+  Connect Claude Code, Cursor or Codex to these docs and let it set up Deepslate with you.
+</Card>
+
+## Get started
+
+<Columns cols={2}>
+  <Card title="Platform" icon="phone" href="/intro/quickstart-platform">
+    For phone calls set up in the dashboard or REST API, without audio code.
+  </Card>
+
+  <Card title="Realtime API" icon="wave-square" href="/intro/quickstart-realtime-api">
+    Use the Python or Node.js SDK to connect your code to Opal.
+  </Card>
+
+  <Card title="LiveKit" icon={<svg width="24" height="24" viewBox="78.0849 78.0849 122.83 122.83" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M151.785 127.215H127.215V151.785H151.785V127.215Z" /><path d="M176.355 102.655H151.785V127.225H176.355V102.655Z" /><path d="M176.355 151.785H151.785V176.355H176.355V151.785Z" /><path d="M200.915 78.0849H176.345V102.655H200.915V78.0849Z" /><path d="M200.915 176.345H176.345V200.915H200.915V176.345Z" /><path d="M102.655 176.345V151.785V127.215V102.655V78.0849H78.0849V102.655V127.215V151.785V176.345V200.915H102.655H127.215H151.785V176.345H127.215H102.655Z" /></svg>} href="/intro/quickstart-livekit">
+    For browser and mobile apps on LiveKit Agents, in Python or Node.js.
+  </Card>
+
+  <Card title="Pipecat" icon={<svg width="24" height="24" viewBox="0 46 332 240" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M45.7718 70.7701C50.4477 69.0096 55.7252 70.3307 59.0204 74.0864L101.936 123.001H230.064L272.98 74.0864C276.275 70.3307 281.552 69.0096 286.228 70.7701C290.904 72.5306 294 77.0042 294 82.0005V190H332V214H270V113.873L244.52 142.915C242.242 145.512 238.955 147.001 235.5 147.001H96.5C93.0452 147.001 89.7581 145.512 87.4796 142.915L62 113.873V214H0V190H38V82.0005C38 77.0042 41.0958 72.5306 45.7718 70.7701Z" /><path d="M270 238.001H332V262.001H270V238.001Z" /><path d="M0 238.001H62V262.001H0V238.001Z" /><path d="M128 198.001C128 206.837 120.837 214.001 112 214.001C103.163 214.001 96 206.837 96 198.001C96 189.164 103.163 182.001 112 182.001C120.837 182.001 128 189.164 128 198.001Z" /><path d="M236 198.001C236 206.837 228.837 214.001 220 214.001C211.163 214.001 204 206.837 204 198.001C204 189.164 211.163 182.001 220 182.001C228.837 182.001 236 189.164 236 198.001Z" /></svg>} href="/intro/quickstart-pipecat">
+    For a Pipecat pipeline in Python.
+  </Card>
+</Columns>
+
+## Build your voice agent
+
+<Columns cols={3}>
+  <Card title="How Opal Works" icon="brain" href="/intro/opal">
+    Why Opal hears the caller instead of a transcript.
+  </Card>
+
+  <Card title="Speech Models" icon="code-branch" href="/intro/models">
+    Model ids, the preview model and the context window.
+  </Card>
+
+  <Card title="Choose a Voice" icon="waveform-lines" href="/platform/voices">
+    Deepslate, cloned and ElevenLabs voices.
+  </Card>
+
+  <Card title="System Prompt" icon="file-lines" href="/platform/system-prompt">
+    Prompts and greetings for platform voice agents.
+  </Card>
+
+  <Card title="Custom Tools" icon="plug" href="/platform/tools">
+    Let a platform voice agent call your API.
+  </Card>
+
+  <Card title="Built-in Tools" icon="phone-slash" href="/platform/built-in-tools">
+    Hang up or transfer a platform call.
+  </Card>
+
+  <Card title="Limits" icon="gauge" href="/intro/limits">
+    Concurrency, timeouts and size limits.
+  </Card>
+
+  <Card title="Errors" icon="triangle-exclamation" href="/intro/errors">
+    Handshake statuses, error codes and close codes.
+  </Card>
+
+  <Card title="Troubleshooting" icon="life-ring" href="/intro/troubleshooting">
+    Find your symptom and fix it.
+  </Card>
+</Columns>
+
+## SDKs and reference
+
+<Visibility for="humans">
+<div className="ds-link-grid">
+  <div>
+    <p className="ds-link-head"><Icon icon="python" /> Python</p>
+
+    <p className="ds-link"><Icon icon="cube" /> [deepslate-core](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/core)</p>
+    <p className="ds-link"><Icon icon="cube" /> [deepslate-livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/livekit)</p>
+    <p className="ds-link"><Icon icon="cube" /> [deepslate-pipecat](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/pipecat)</p>
+  </div>
+
+  <div>
+    <p className="ds-link-head"><Icon icon="node-js" /> Node.js</p>
+
+    <p className="ds-link"><Icon icon="cube" /> [@deepslate-labs/core](https://github.com/deepslate-labs/deepslate-sdks/tree/main/node/packages/core)</p>
+    <p className="ds-link"><Icon icon="cube" /> [@deepslate-labs/livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/node/packages/livekit)</p>
+  </div>
+
+  <div>
+    <p className="ds-link-head"><Icon icon="code" /> Reference</p>
+
+    <p className="ds-link"><Icon icon="server" /> [REST API](/api-reference/introduction)</p>
+    <p className="ds-link"><Icon icon="wave-square" /> [Realtime API protocol](/api-reference/realtime)</p>
+    <p className="ds-link"><Icon icon="wave-square" /> [WebSocket audio](/realtime/stream-audio)</p>
+    <p className="ds-link"><Icon icon="bell" /> [Webhooks](/api-reference/call-event-hooks)</p>
+  </div>
+
+  <div>
+    <p className="ds-link-head"><Icon icon="shield-halved" /> Trust</p>
+
+    <p className="ds-link"><Icon icon="database" /> [Data Retention](/intro/data-retention)</p>
+    <p className="ds-link"><Icon icon="certificate" /> [Compliance](/intro/compliance)</p>
+  </div>
+</div>
+</Visibility>
+
+<Visibility for="agents">
+- Python SDK packages: [deepslate-core](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/core), [deepslate-livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/livekit), [deepslate-pipecat](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/pipecat)
+- Node.js SDK packages: [@deepslate-labs/core](https://github.com/deepslate-labs/deepslate-sdks/tree/main/node/packages/core), [@deepslate-labs/livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/node/packages/livekit)
+- Reference: [REST API](/api-reference/introduction), [Realtime API protocol](/api-reference/realtime), [Stream audio over WebSocket](/realtime/stream-audio), [Webhooks](/api-reference/call-event-hooks), [From OpenAI Realtime](/realtime/from-openai-realtime)
+- Trust: [Data Retention](/intro/data-retention), [Compliance](/intro/compliance)
+</Visibility>

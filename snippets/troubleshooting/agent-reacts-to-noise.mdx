@@ -1,0 +1,16 @@
+<Accordion title="The agent reacts to background noise" icon="volume-high">
+  On `{{defaultSpeechModel}}`, voice activity detection takes short or uncertain sounds for speech. Noise then starts turns, adds transcripts nobody said, or cuts the agent off.
+
+  1. Set the speech start duration to {{vadStartDurationStartSeconds}} seconds, so a sound must last longer before it counts.
+  2. Set the confidence threshold to {{vadConfidenceThresholdStart}}, so only clearer speech counts.
+
+  | Where | Start duration | Confidence |
+  | --- | --- | --- |
+  | Dashboard, generation strategy, **Advanced Settings** | **Speech Start Duration (s)** | **Confidence Threshold** |
+  | REST API | `parameters.vad.startDuration` | `parameters.vad.confidenceThreshold` |
+  | Realtime API | `start_duration` | `confidence_threshold` |
+
+  On `{{previewSpeechModel}}` these settings have no effect by default.
+
+  To check, place a test call with background noise and stay silent. The agent does not answer, and the timeline's **User** row shows no bar in the phase Speaking.
+</Accordion>

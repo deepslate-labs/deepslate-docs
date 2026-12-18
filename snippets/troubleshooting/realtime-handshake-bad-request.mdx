@@ -1,0 +1,16 @@
+<Accordion title="Realtime API connection fails with HTTP 400 or 404" icon="file-circle-xmark">
+  The platform refused the WebSocket upgrade before the session started, and the response has no body. A 400 means a data retention header is invalid. A 404 means the speech model at the end of the URL does not exist.
+
+  1. For a 400, send each retention header with `true` or `false` only.
+  2. To keep audio or chat history, also send `X-Deepslate-Retain-Zero-Data: false`.
+  3. On `{{previewSpeechModel}}`, leave out every header that limits retention.
+  4. For a 404, end the URL with one of the paths below.
+
+  ```text
+  .../realtime
+  .../realtime/{{defaultSpeechModel}}
+  .../realtime/{{previewSpeechModel}}
+  ```
+
+  To check, connect again. The server answers your initialize request with `SessionReady`.
+</Accordion>

@@ -1,0 +1,14 @@
+<Accordion title="The agent says numbers, dates or prices wrong" icon="hashtag">
+  The voice speaks the text the speech model writes. On `{{previewSpeechModel}}` with a Deepslate voice or a cloned voice, the service turns digits into words for German and English. On `{{defaultSpeechModel}}` and with ElevenLabs voices, the voice gets the digits unchanged.
+
+  1. Open the generation strategy and note its speech model and voice.
+  2. Apply the number rule from the table below to your system prompt.
+
+  | Speech model | Voice | Number rule |
+  | --- | --- | --- |
+  | `{{defaultSpeechModel}}` | any | Write numbers as words |
+  | `{{previewSpeechModel}}` | ElevenLabs | Write numbers as words |
+  | `{{previewSpeechModel}}` | Deepslate or cloned | Remove number rules |
+
+  To check, place a test call and ask the agent for a price and a date.
+</Accordion>

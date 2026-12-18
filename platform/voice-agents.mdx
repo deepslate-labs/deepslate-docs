@@ -1,0 +1,76 @@
+---
+title: "Building Blocks"
+description: "What a voice agent is made of and where to find it."
+type: "concept"
+keywords:
+  - "voice agent"
+  - "inbound voice agent"
+  - "outbound voice agent"
+  - "generation strategy"
+  - "Model"
+  - "LLM Extensions"
+  - "planned call"
+  - "assistants"
+  - "agents"
+  - "llm-generation-strategies"
+  - "sessions-planned"
+  - "bot"
+  - "inbound bot"
+  - "outbound bot"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+---
+
+A voice agent answers or places phone calls on the platform. It combines a phone number and a [generation strategy](/platform/generation-strategies) with its own prompt, tools and event hooks.
+
+```mermaid
+flowchart TB
+    num["Phone number"] --> va["Voice agent"]
+    va --> prompt["Prompt and greeting"]
+    va --> tools["Tools"]
+    va --> hooks["Event hooks"]
+    va --> gs["Generation strategy"]
+    gs --> model["Speech model"]
+    gs --> voice["Voice"]
+```
+
+## Inbound and outbound voice agents
+
+A voice agent is either inbound or outbound, and you choose the direction when you create it. In the REST API, inbound voice agents are the `assistants` resource and outbound voice agents the `agents` resource.
+
+<Columns cols={2}>
+  <Card title="Inbound" icon="phone-arrow-down-left" href="/platform/answer-calls">
+    Answers every call to its phone number.
+  </Card>
+
+  <Card title="Outbound" icon="phone-arrow-up-right" href="/platform/place-calls">
+    Places one call per planned call, with per-call parameters.
+  </Card>
+</Columns>
+
+## What one voice agent owns
+
+Prompt, tools and event hooks belong to one voice agent. Several voice agents can share one generation strategy, so a change to the strategy reaches all of them from their next call.
+
+<Columns cols={3}>
+  <Card title="Prompt and Greeting" icon="pen-to-square" href="/platform/system-prompt">
+    What the agent says and does.
+  </Card>
+
+  <Card title="Generation Strategy" icon="sliders" href="/platform/generation-strategies">
+    Speech model, voice and turn taking.
+  </Card>
+
+  <Card title="Tools" icon="screwdriver-wrench" href="/platform/tools">
+    Let the agent call your API.
+  </Card>
+
+  <Card title="Event Hooks" icon="bell" href="/platform/call-events">
+    Get call events on your server.
+  </Card>
+
+  <Card title="Phone Number" icon="phone" href="/platform/sip-setup">
+    Connect a number from your SIP provider.
+  </Card>
+</Columns>
