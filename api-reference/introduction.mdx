@@ -1,5 +1,5 @@
 ---
-title: "API Reference"
+title: "REST API Conventions"
 description: "Base URL, authentication and conventions of the Deepslate REST API."
 type: "reference"
 keywords:
@@ -28,7 +28,7 @@ The REST API manages voice agents, generation strategies, voices, planned calls,
 
 ## Base URL
 
-Every REST endpoint starts with this base URL; the generation strategy endpoints use `/api/v2` instead.
+Use this base URL for endpoints under `/api/v1`. Generation strategy endpoints exist under both `/api/v1` and `/api/v2`. Use the version shown in the endpoint reference.
 
 ```text inline
 {{restApiBaseUrl}}
@@ -47,13 +47,13 @@ An API key has admin access to its organization and has no scopes.
 
 ## Vendor and organization ids
 
-Every path starts with your vendor id and organization id. The **API Keys** page shows both as **Vendor ID** and **Organization ID**.
+Most REST resource paths include a vendor ID and an organization ID. The **API Keys** page shows both IDs.
 
 ```text inline
 {{restApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/...
 ```
 
-[List Organizations](/api-reference/organizations/list) returns the organizations you can access within a vendor.
+[List Organizations](/api-reference/organizations/list) takes the vendor ID alone and returns the organizations you can access within that vendor.
 
 ## Resources
 
@@ -109,7 +109,7 @@ JSON responses wrap the result in `data`. A list response adds the page fields, 
 }
 ```
 
-`message` and `traceId` are optional. Some endpoints answer without the envelope.
+`message` and `traceId` are optional. Errors with a machine-readable code also include `detail`, which holds the code and its parameters. Some endpoints answer without the envelope.
 
 | Endpoint | Response |
 | --- | --- |
@@ -134,39 +134,3 @@ Each endpoint page lists the statuses it returns. The causes of error statuses a
 | `404` | Resource not found |
 | `409` | Planned call already dialed |
 | `416` | Recording range invalid |
-
-## Reference sections
-
-<Columns cols={2}>
-  <Card title="Realtime API" icon="wave-square" href="/api-reference/realtime">
-    Protobuf messages over WebSocket.
-  </Card>
-
-  <Card title="Webhooks" icon="bell" href="/api-reference/call-event-hooks">
-    Call event hooks and tool webhooks.
-  </Card>
-
-  <Card title="Voice Agents" icon="robot" href="/api-reference/assistants/list">
-    Inbound and outbound voice agents.
-  </Card>
-
-  <Card title="Generation Strategies" icon="sliders" href="/api-reference/llm-generation-strategies/v2/list">
-    Speech model, voice and VAD settings.
-  </Card>
-
-  <Card title="Voices" icon="microphone" href="/api-reference/voices/list">
-    Voice catalog and voice ids.
-  </Card>
-
-  <Card title="Planned Calls" icon="calendar" href="/api-reference/sessions-planned/list">
-    Scheduled outbound calls.
-  </Card>
-
-  <Card title="Sessions" icon="list" href="/api-reference/sessions/list">
-    Transcripts, recordings and events.
-  </Card>
-
-  <Card title="Telephony" icon="phone" href="/api-reference/sip-credentials/list">
-    SIP credentials and phone numbers.
-  </Card>
-</Columns>

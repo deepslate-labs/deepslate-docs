@@ -4178,6 +4178,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -4211,6 +4214,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -4363,6 +4369,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -4439,6 +4448,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -4665,6 +4677,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -4805,6 +4820,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -5446,6 +5464,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -5493,6 +5514,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -5940,6 +5964,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -6408,6 +6435,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -6598,6 +6628,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -7263,6 +7296,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -7273,16 +7309,19 @@
       "TelemetryBar": {
         "type": "object",
         "properties": {
-          "startMs": {
+          "startUs": {
             "type": "integer",
             "format": "int64"
           },
-          "endMs": {
+          "endUs": {
             "type": "integer",
             "format": "int64"
           },
           "label": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "incomplete": {
             "type": "boolean"
@@ -7291,17 +7330,29 @@
             "type": "boolean"
           },
           "vadPhase": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "turn": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int32"
           },
           "tooltipPayload": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "ttfaMs": {
-            "type": "integer",
+          "ttfaUs": {
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           },
           "gaps": {
@@ -7310,39 +7361,90 @@
               "$ref": "#/components/schemas/TelemetryGap"
             }
           },
+          "ducks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryDuck"
+            }
+          },
           "rtf": {
-            "type": "number",
+            "type": [
+              "number",
+              "null"
+            ],
             "format": "double"
+          },
+          "toolCallId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "endMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ttfaMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
           }
         },
         "required": [
+          "ducks",
           "endMs",
+          "endUs",
           "gaps",
           "incomplete",
           "interrupted",
-          "startMs"
+          "startMs",
+          "startUs"
         ]
       },
       "TelemetryConnector": {
         "type": "object",
         "properties": {
-          "genEndMs": {
+          "genEndUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "audioStartUs": {
             "type": "integer",
             "format": "int64"
           },
           "audioStartMs": {
             "type": "integer",
             "format": "int64"
+          },
+          "genEndMs": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
           "audioStartMs",
-          "genEndMs"
+          "audioStartUs",
+          "genEndMs",
+          "genEndUs"
         ]
       },
       "TelemetryGap": {
         "type": "object",
         "properties": {
+          "startUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "endUs": {
+            "type": "integer",
+            "format": "int64"
+          },
           "startMs": {
             "type": "integer",
             "format": "int64"
@@ -7354,19 +7456,26 @@
         },
         "required": [
           "endMs",
-          "startMs"
+          "endUs",
+          "startMs",
+          "startUs"
         ]
       },
       "TelemetryInterruption": {
         "type": "object",
         "properties": {
+          "atUs": {
+            "type": "integer",
+            "format": "int64"
+          },
           "atMs": {
             "type": "integer",
             "format": "int64"
           }
         },
         "required": [
-          "atMs"
+          "atMs",
+          "atUs"
         ]
       },
       "TelemetryLane": {
@@ -7393,7 +7502,7 @@
       "TelemetryMarker": {
         "type": "object",
         "properties": {
-          "atMs": {
+          "atUs": {
             "type": "integer",
             "format": "int64"
           },
@@ -7404,14 +7513,25 @@
             "type": "string"
           },
           "text": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "payload": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "atMs": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
           "atMs",
+          "atUs",
           "category",
           "shape"
         ]
@@ -7419,15 +7539,41 @@
       "TelemetryMetrics": {
         "type": "object",
         "properties": {
-          "durationMs": {
+          "durationUs": {
             "type": "integer",
+            "format": "int64"
+          },
+          "userTalkUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "aiGenerationUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "aiPlaybackUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "avgTtfaUs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "turnCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "avgTtfaMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64"
           },
           "userTalkMs": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "aiGenerationMs": {
             "type": "integer",
             "format": "int64"
           },
@@ -7435,25 +7581,30 @@
             "type": "integer",
             "format": "int64"
           },
-          "avgTtfaMs": {
+          "aiGenerationMs": {
             "type": "integer",
             "format": "int64"
           },
-          "turnCount": {
+          "durationMs": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64"
           }
         },
         "required": [
           "aiGenerationMs",
+          "aiGenerationUs",
           "aiPlaybackMs",
+          "aiPlaybackUs",
           "durationMs",
+          "durationUs",
           "turnCount",
-          "userTalkMs"
+          "userTalkMs",
+          "userTalkUs"
         ]
       },
       "TelemetrySpanResult": {
         "type": "object",
+        "description": "Timeline of a session. A field ending in Us is in microseconds, and the field of the same name ending in Ms is that value in whole milliseconds, rounded down. Points in time count from the start of the session.",
         "properties": {
           "rows": {
             "type": "object",
@@ -7476,11 +7627,37 @@
           "metrics": {
             "$ref": "#/components/schemas/TelemetryMetrics"
           },
-          "preCallMs": {
+          "preCallUs": {
             "type": "integer",
             "format": "int64"
           },
+          "recordingStartedUs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "toolUpdates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryToolUpdate"
+            }
+          },
+          "promptUpdates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelemetryPromptUpdate"
+            }
+          },
           "recordingStartedMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "preCallMs": {
             "type": "integer",
             "format": "int64"
           }
@@ -7490,7 +7667,10 @@
           "interruptions",
           "metrics",
           "preCallMs",
-          "rows"
+          "preCallUs",
+          "promptUpdates",
+          "rows",
+          "toolUpdates"
         ]
       },
       "TelemetrySpanResultResponse": {
@@ -7519,6 +7699,9 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
@@ -8458,12 +8641,105 @@
           "traceId": {
             "type": "string",
             "description": "Correlation or trace ID"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/EndpointErrorDetail"
           }
         },
         "required": [
           "success",
           "timestamp"
         ]
+      },
+      "TelemetryDuck": {
+        "type": "object",
+        "properties": {
+          "startUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "endUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "startMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "endMs": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "endMs",
+          "endUs",
+          "startMs",
+          "startUs"
+        ]
+      },
+      "TelemetryPromptUpdate": {
+        "type": "object",
+        "properties": {
+          "atUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payload": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "atMs": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "atMs",
+          "atUs"
+        ]
+      },
+      "TelemetryToolUpdate": {
+        "type": "object",
+        "properties": {
+          "atUs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payload": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "atMs": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "atMs",
+          "atUs"
+        ]
+      },
+      "EndpointErrorDetail": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "code",
+          "data"
+        ],
+        "description": "Machine-readable error code and its parameters."
       }
     },
     "securitySchemes": {
