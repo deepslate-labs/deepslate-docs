@@ -22,7 +22,7 @@ keywords:
 
 import CallConcludedFailsForLongCalls from "/snippets/troubleshooting/call-concluded-fails-for-long-calls.mdx";
 
-An event hook on a voice agent sends an HTTP request to your URL when one of its calls starts and when it ends. Hooks fire for phone calls and test calls from the dashboard, not for Realtime API sessions.
+Event hooks send call events from your voice agent to your server.
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ An event hook on a voice agent sends an HTTP request to your URL when one of its
 
 ## Add an event hook
 
-Each hook has one event type, so add two hooks to receive both events.
+Choose which [call events](/api-reference/call-event-hooks#hook-types) your endpoint needs. Add a hook for each event.
 
 <Tabs>
   <Tab title="Dashboard">
@@ -44,7 +44,10 @@ Each hook has one event type, so add two hooks to receive both events.
         Go to the **Event Hooks** section. Click **Add Hook**. Pick the event as the **Hook Type**.
       </Step>
       <Step title="Enter the target">
-        Enter the **URL**. Keep `POST` as the **HTTP Method** unless your server expects another.
+        Enter the **URL** and select the **HTTP Method** your endpoint expects. To test locally, expose your server through a tunnel with a public URL. See [hook configuration](/api-reference/call-event-hooks#hook-configuration) for rejected hosts.
+      </Step>
+      <Step title="Choose whether to include audio">
+        For a `call_concluded` hook, leave **Include Audio** off if your receiver can download the recording separately. See [recording fields](/api-reference/call-event-hooks#call_concluded).
       </Step>
       <Step title="Add a secret header and save">
         Click **Add Header**. Enter a header name and a secret value your server checks. Click **Apply**, then click **Save** on the voice agent.
@@ -57,14 +60,14 @@ Each hook has one event type, so add two hooks to receive both events.
         For an inbound voice agent (the `assistants` resource), use [Get Inbound Voice Agent](/api-reference/assistants/get). For an outbound voice agent (the `agents` resource), use [Get Outbound Voice Agent](/api-reference/agents/get).
       </Step>
       <Step title="Add entries to callEventHooks">
-        Add one entry per event without an `id`, as below. Keep the `id` of every hook you want to keep.
+        Add one entry per event, as in the example below. See [hook configuration](/api-reference/call-event-hooks#hook-configuration) for the fields and defaults.
       </Step>
       <Step title="Write the whole voice agent back">
-        Send the complete object with `PUT`. A field you leave out is reset to its default, and a hook you leave out is deleted. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
+        Send the complete voice agent object. The update deletes any hooks you omit. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
       </Step>
     </Steps>
 
-    Send `headers` as a list of name and value pairs, as below. Every update replaces the list, so send it again each time.
+    This example adds both event hooks. Merge the entries into your existing `callEventHooks` list before you send the update.
 
     ```json
     {
@@ -92,70 +95,7 @@ Each hook has one event type, so add two hooks to receive both events.
   </Tab>
 </Tabs>
 
-The platform rejects a hook URL with one of these hosts. To test locally, expose your server through a tunnel with a public URL.
-
-```text
-localhost
-127.0.0.0/8
-0.0.0.0
-::1
-```
-
-## call_started
-
-`call_started` fires when an inbound call connects, and for an outbound call once the callee answers. An outbound call that nobody answers sends no event.
-
-```json
-{
-  "type": "call_started",
-  "callId": "b2d2cb40-5154-4852-ad2c-62bf0b93978a",
-  "sessionId": "b2d2cb40-5154-4852-ad2c-62bf0b93978a",
-  "startedAt": 1740571200000,
-  "transport": {
-    "type": "sip",
-    "calledNumber": "004930123456",
-    "callingNumber": "00491761234567"
-  }
-}
-```
-
-`callId` is the session id for inbound calls and the planned call id for outbound calls. Fields without a value are left out, and times are Unix milliseconds.
-
-Both phone numbers in `transport` arrive exactly as your telephony provider sends them, with no conversion to one format. On outbound calls, `callingNumber` is the voice agent's number. A test call from the dashboard has `"transport": { "type": "websocket" }`.
-
-## call_concluded
-
-`call_concluded` fires after an answered call ends. It carries the transcript in `messages` and two summaries.
-
-```json
-{
-  "type": "call_concluded",
-  "callId": "b2d2cb40-5154-4852-ad2c-62bf0b93978a",
-  "sessionId": "b2d2cb40-5154-4852-ad2c-62bf0b93978a",
-  "startedAt": 1740571200000,
-  "endedAt": 1740571500000,
-  "shortSummary": "Caller asked about opening hours.",
-  "summary": "The caller asked when the store opens on Saturday. The voice agent said 9:00 to 14:00.",
-  "stereoRecordingUrl": "{{restApiBaseUrl}}/vendors/YOUR_VENDOR_ID/organizations/YOUR_ORGANIZATION_ID/sessions/b2d2cb40-5154-4852-ad2c-62bf0b93978a/recording/stereo",
-  "transport": { "type": "websocket" },
-  "messages": [
-    { "type": "text", "role": "ASSISTANT", "timestamp": 1740571201000, "text": "Hello, how can I help?" },
-    { "type": "text", "role": "USER", "timestamp": 1740571204000, "text": "When do you open on Saturday?" }
-  ]
-}
-```
-
-`stereoRecordingUrl` is present only when a stereo recording exists. Fetch it with your API key, as described in [Transcripts and Recordings](/platform/sessions#download-the-recording). Every field and message type is listed in the [call event hooks reference](/api-reference/call-event-hooks).
-
-## Include Audio
-
-**Include Audio** adds the call recording to each `call_concluded` request as Base64. It is off for new hooks, and its REST field is `includeAudio`.
-
-Keep it off and download the recording from `stereoRecordingUrl` instead.
-
-## Delivery rules
-
-Answer with a 2xx status within {{hookResponseTimeoutSeconds}} seconds and do slow work afterwards. The platform retries failed deliveries, so your endpoint can receive the same event twice. Retry schedule, redirects and duplicate handling are in the [call event hooks reference](/api-reference/call-event-hooks#delivery-rules).
+Use the [payload reference](/api-reference/call-event-hooks#shared-fields) to read events and the [delivery rules](/api-reference/call-event-hooks#delivery-rules) to handle retries.
 
 ## Check the result
 

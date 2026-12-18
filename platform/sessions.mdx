@@ -71,7 +71,7 @@ The session detail page shows the call from top to bottom. Click **ID** in the h
 
 After a phone call ends, a separate model writes a short and a long summary from the transcript. Then the session switches to finished, and `call_concluded` carries the transcript with both summaries. A call in which the caller said nothing gets no summaries.
 
-To process a call as soon as it is complete, use the [`call_concluded` event](/platform/call-events#call_concluded). The recording upload starts only after the session has switched to finished.
+To process a call as soon as it is complete, use the [`call_concluded` event](/api-reference/call-event-hooks#call_concluded). The recording upload starts only after the session has switched to finished.
 
 The default summary prompts are in English, so the summaries are in English. To get summaries in another language, write custom summary prompts in that language and name the language in them.
 

@@ -48,27 +48,13 @@ Hooks are the `callEventHooks` list of an inbound voice agent (the `assistants` 
 | `parameters.headers` | array | `name` and `value` pairs |
 | `parameters.includeAudio` | boolean | `call_concluded` only |
 
-This `call_concluded` hook sends a secret header and leaves the audio out:
-
-```json
-{
-  "type": "call_concluded",
-  "parameters": {
-    "url": "https://example.com/hooks/call-concluded",
-    "method": "POST",
-    "headers": [{ "name": "X-Hook-Secret", "value": "YOUR_SECRET" }],
-    "includeAudio": false
-  }
-}
-```
-
 <AccordionGroup>
   <Accordion title="Defaults on create and update" icon="rotate">
     A new hook uses `POST` and `includeAudio: false`. On an update, an omitted `method` or `includeAudio` keeps the stored value, while `headers` is always replaced. Hooks that existed before `includeAudio` was introduced have it set to `true`.
   </Accordion>
 
   <Accordion title="Rejected values" icon="ban">
-    The platform answers `400` when the URL host is one of these, or when a header name or value is not valid HTTP.
+    An invalid HTTP header name or value triggers a `400` response. The following URL hosts also trigger that response.
 
     ```text
     localhost
@@ -119,6 +105,8 @@ Both numbers arrive exactly as the SIP provider sends them, without conversion t
 | --- | --- | --- |
 | `startedAt` | number | Start time, Unix milliseconds |
 
+This payload shows the start of an inbound SIP call.
+
 ```json
 {
   "type": "call_started",
@@ -147,7 +135,11 @@ Both numbers arrive exactly as the SIP provider sends them, without conversion t
 | `stereoRecordingUrl` | string | Stereo recording; see below |
 | `messages` | array | Conversation in order |
 
-`callRecording` is present only with `includeAudio: true` on a voice agent that records calls (`recordCalls`). `stereoRecordingUrl` is present when a stereo recording exists; fetch it with your API key, like [Get Stereo Session Recording](/api-reference/sessions/recording-stereo).
+The payload includes `callRecording` only if audio is enabled on the hook and the voice agent records calls. The configuration fields are `includeAudio` and `recordCalls`.
+
+If a stereo recording exists, the payload includes `stereoRecordingUrl`. Fetch the URL with your API key as described in [Get Stereo Session Recording](/api-reference/sessions/recording-stereo).
+
+This payload shows the end of the same inbound SIP call.
 
 ```json
 {
@@ -159,12 +151,17 @@ Both numbers arrive exactly as the SIP provider sends them, without conversion t
   "shortSummary": "Caller asked about opening hours.",
   "summary": "The caller asked when the store opens on Saturday. The voice agent said 9:00 to 14:00.",
   "stereoRecordingUrl": "{{restApiBaseUrl}}/vendors/YOUR_VENDOR_ID/organizations/YOUR_ORGANIZATION_ID/sessions/b2d2cb40-5154-4852-ad2c-62bf0b93978a/recording/stereo",
-  "transport": { "type": "websocket" },
+  "transport": {
+    "type": "sip",
+    "calledNumber": "004930123456",
+    "callingNumber": "00491761234567"
+  },
   "messages": [
     { "type": "text", "role": "ASSISTANT", "timestamp": 1740571201000, "text": "Hello, how can I help?" },
     { "type": "text", "role": "USER", "timestamp": 1740571204000, "text": "When do you open on Saturday?" },
     { "type": "tool_call", "role": "TOOL_CALL", "timestamp": 1740571206000, "callId": "tool-abc-123", "toolName": "get_opening_hours", "parameters": { "day": "saturday" } },
-    { "type": "tool_result", "role": "TOOL_CALL_RESULT", "timestamp": 1740571207000, "callId": "tool-abc-123", "toolName": "get_opening_hours", "text": "9:00-14:00" }
+    { "type": "tool_result", "role": "TOOL_CALL_RESULT", "timestamp": 1740571207000, "callId": "tool-abc-123", "toolName": "get_opening_hours", "text": "9:00-14:00" },
+    { "type": "text", "role": "ASSISTANT", "timestamp": 1740571208000, "text": "We open at 9:00 and close at 14:00 on Saturday." }
   ]
 }
 ```
@@ -202,7 +199,9 @@ The platform sends the payload as a JSON body with `Content-Type: application/js
 | Signature | None |
 | Duplicates | Possible; key on `type` and `callId` |
 
-A redirect status such as `302` counts as delivered. The first retry waits {{hookRetryFirstDelayMinutes}} minute, and the wait doubles up to {{hookRetryMaxDelayHours}} hours. All waits, in minutes, add up to about {{hookRetryWindowDays}} days:
+Return a 2xx response within the response timeout, then run slower work. The platform also counts a redirect such as `302` as delivered.
+
+The first retry waits {{hookRetryFirstDelayMinutes}} minute, and the wait doubles up to {{hookRetryMaxDelayHours}} hours. All waits, in minutes, add up to about {{hookRetryWindowDays}} days:
 
 ```text
 1, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024,
