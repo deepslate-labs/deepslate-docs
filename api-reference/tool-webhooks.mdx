@@ -38,20 +38,7 @@ A webhook tool is an item in the `extensions` list of an inbound voice agent (th
 | `parameters.headers` | array | `name` and `value` pairs |
 | `parameters.holdSound` | object | `id` and `loop` of a hold sound |
 
-This item adds a tool with an authorization header:
-
-```json
-{
-  "type": "tool_webhook",
-  "parameters": {
-    "name": "book_appointment",
-    "serverUrl": "https://api.example.com/appointments",
-    "method": "POST",
-    "schema": "{\"name\":\"book_appointment\",\"description\":\"Book an appointment once the caller has confirmed date and time.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\"},\"time\":{\"type\":\"string\"}},\"required\":[\"date\",\"time\"]}}",
-    "headers": [{ "name": "Authorization", "value": "Bearer YOUR_TOKEN" }]
-  }
-}
-```
+See the [webhook configuration example](/platform/tools#add-a-webhook-tool).
 
 <AccordionGroup>
   <Accordion title="schema" icon="file-code">
@@ -63,7 +50,7 @@ This item adds a tool with an authorization header:
   </Accordion>
 
   <Accordion title="headers" icon="key">
-    Send a list of `name` and `value` pairs, as in the example. An object such as `{"Authorization": "..."}` is accepted with status `200` but not stored. An update without `headers` deletes the stored headers, and a repeated name keeps only its last value.
+    Send headers as a list of name and value pairs. An object such as `{"Authorization": "..."}` is accepted with status `200` but not stored. An update without `headers` deletes the stored headers, and a repeated name keeps only its last value.
   </Accordion>
 
   <Accordion title="holdSound" icon="music">
@@ -84,20 +71,22 @@ This item adds a tool with an authorization header:
 
 ## Request body
 
-The platform sends this body with `Content-Type: application/json` and your headers.
+The platform sends the request as JSON with your configured headers.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `type` | string | Always `tool_webhook` |
 | `name` | string | Name of the called tool |
-| `callId` | string | Random id per call; matches no other payload |
+| `callId` | string | Tool invocation ID |
 | `sessionId` | string | Session of the call |
 | `transport` | object | `null` without transport information |
 | `parameters` | object | Arguments from the speech model |
 
 `transport` has the same fields as the [transport object of call event hooks](/api-reference/call-event-hooks#transport-object). Phone numbers arrive exactly as your SIP provider sends them.
 
-To match a tool request with the call events of the same call, use `sessionId`. It holds the same id as in [call event hooks](/api-reference/call-event-hooks#shared-fields). The two `callId` fields hold different ids.
+To match a tool request with the call events of the same call, use `sessionId`. It holds the same id as in [call event hooks](/api-reference/call-event-hooks#shared-fields). The webhook tool and call event hooks use separate call IDs.
+
+This request invokes the appointment booking tool.
 
 ```http
 POST /appointments HTTP/1.1
@@ -131,7 +120,7 @@ The response body becomes the tool result as text, so plain text and JSON both w
 
 ## Failure behaviour
 
-After an error result the call continues, and the voice agent decides how to go on. These rules apply on the current platform version:
+After an error result, the call continues.
 
 | Rule | Value |
 | --- | --- |
@@ -140,4 +129,4 @@ After an error result the call continues, and the voice agent decides how to go 
 | Retries | None; each call is sent once |
 | Signature | None; check a secret header |
 
-If the connection cannot be opened within {{toolWebhookConnectTimeoutSeconds}} seconds, the tool result is `Error executing tool <name>`. Once connected, the platform waits for the answer without a limit. Meanwhile the voice agent stays silent and does not answer the caller. Later tool calls of the same session wait until this one has its result. If your endpoint never answers, the call stays open until the caller hangs up.
+Once connected, the platform waits for your endpoint to respond. Meanwhile the voice agent stays silent and does not answer the caller. Later tool calls of the same session wait until this one has its result. If your endpoint never answers, the call stays open until the caller hangs up.

@@ -105,7 +105,7 @@ Inbound voice agents replace variables on inbound calls and dashboard test calls
   </Accordion>
 
   <Accordion title="Caller number" icon="phone">
-    No variable holds the caller's number. A webhook tool receives it in `transport.callingNumber`, as shown in [the request your endpoint receives](/platform/tools#request-your-endpoint-receives).
+    No variable holds the caller's number. A webhook tool receives it in `transport.callingNumber`, as shown in [the webhook request body](/api-reference/tool-webhooks#request-body).
 
     To address known customers by name, add a lookup tool that returns the customer record for that number. Tell the voice agent in the system prompt to call the tool before it answers the first question.
   </Accordion>
