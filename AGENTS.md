@@ -25,8 +25,8 @@ One term per concept. There is no glossary page or glossary table; a term must b
 | voice agent; inbound voice agent, outbound voice agent | the thing that answers or places calls | bot, assistant, voicebot; bare `assistant` or `agent` for the REST resources outside code font |
 | speech model | an Opal model id such as `opal-v2.1` | LLM, model (alone) |
 | Opal | the model family | |
-| generation strategy | the reusable call configuration; on first mention per page, explain in a sentence that the dashboard calls it **Model** | model, strategy |
-| tool | anything the bot can call; on first mention on platform pages, explain in a sentence that tools appear under **LLM Extensions** in the dashboard | extension, function |
+| generation strategy | the reusable call configuration | model, strategy |
+| tool | anything the voice agent can call | extension, function |
 | Realtime API | the realtime interface; WebSocket is its transport | Opal WebSocket Protocol, Deepslate Realtime |
 | platform | the product at app.deepslate.eu | phone-bot, console |
 | dashboard | the web UI of the platform | UI, web app |
@@ -42,7 +42,7 @@ Rules for "agent":
 - The dashboard still says **Bots**, with **Inbound** and **Outbound** as the choice when creating one. Quote these labels exactly and in bold where the reader has to click them; do not use "bot" otherwise.
 - Put "Voicebot", "Telefonbot", "KI-Telefonassistent" and "bot" into `keywords` so searches land.
 
-Quote dashboard labels exactly and in bold. Name pages, headings and URLs after tasks ("Answer calls", "Place calls"), not after the REST resources.
+Quote dashboard labels exactly and in bold. Name a label when it helps the reader find a control or connect a product term to what they see in the dashboard. Name pages, headings and URLs after tasks ("Answer calls", "Place calls"), not after the REST resources.
 
 ## Facts
 

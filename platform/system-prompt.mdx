@@ -28,7 +28,7 @@ The system prompt tells the voice agent who it is, what to do on the call and ho
 
 - A voice agent on the platform, or a Realtime API client.
 - On the Realtime API, the system prompt goes into `inference_configuration.system_prompt`.
-- The speech model and voice of the agent's generation strategy, called a **Model** in the dashboard. Some rules below depend on them.
+- The speech model and voice of the voice agent's generation strategy. Some rules below depend on them.
 
 | Voice agent | System prompt | Greeting |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ Then look up the appointment.
 
 ## Tell the agent when to use tools
 
-A tool runs only when the speech model decides to call it. In the dashboard, tools appear under **LLM Extensions**. Name each tool in the system prompt and say when to call it.
+A tool runs only when the speech model decides to call it. Name each tool in the system prompt and say when to call it.
 
 ```text
 When the caller has no more questions,
