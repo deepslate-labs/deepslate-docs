@@ -148,7 +148,7 @@ This guide walks you through opening a Realtime API session with the Python or N
 
     Both clients exchange the same messages:
 
-    - The first message is an `InitializeSessionRequest` with `input_audio_line`, `output_audio_line`, `vad_configuration` and `inference_configuration`. Without `tts_configuration`, the reply is text only.
+    - The SDK configures the session with an `InitializeSessionRequest` with `input_audio_line`, `output_audio_line`, `vad_configuration` and `inference_configuration`. Without `tts_configuration`, the reply is text only.
     - The server answers with `SessionReady`. Only then does the client send a `UserInput` with `text_data`.
     - The reply streams as `ModelTextFragment` messages and ends with `ResponseEnd`.
   </Step>
@@ -179,8 +179,6 @@ This guide walks you through opening a Realtime API session with the Python or N
         ```
       </Tab>
     </Tabs>
-
-    The server closes a session that receives nothing but audio for its idle timeout. The SDKs have no method to send a ping message yet, so a session stays open only while the caller speaks or your client sends requests. The values per speech model are in [Limits](/intro/limits#realtime-api-sessions).
   </Step>
 </Steps>
 

@@ -18,7 +18,7 @@ keywords:
   - "bot"
 ---
 
-A Realtime API session is one conversation on one WebSocket. Your client opens it, configures it with the first message, then streams audio in and plays replies out until either side closes it. Deepslate has no standalone text-to-speech or speech-to-text endpoint. To speak a fixed text, send [DirectSpeech](/realtime/control-conversation#speak-exact-text) in a running session.
+A Realtime API session is one conversation on one WebSocket. Your client opens it, sends the session configuration, then streams audio in and plays replies out until either side closes it. Deepslate has no standalone text-to-speech or speech-to-text endpoint. To speak a fixed text, send [DirectSpeech](/realtime/control-conversation#speak-exact-text) in a running session.
 
 ```mermaid
 sequenceDiagram

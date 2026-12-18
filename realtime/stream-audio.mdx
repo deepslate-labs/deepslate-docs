@@ -28,7 +28,7 @@ import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handsha
 import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
 import RealtimeSessionIdleTimeout from "/snippets/troubleshooting/realtime-session-idle-timeout.mdx";
 
-Your client streams the caller's audio over one WebSocket and plays the replies as they arrive. How a session runs as a whole is in [How a Session Works](/realtime/sessions); every message and field is in the [Realtime API reference](/api-reference/realtime).
+For a raw WebSocket client, the steps below take a session from connection to audio playback. If you use an SDK, start with the [recorded audio example](#send-audio-instead-of-text).
 
 ## Prerequisites
 
@@ -63,7 +63,7 @@ The examples on this page show messages in the protobuf JSON form for readabilit
 
 ## Configure the session
 
-The first message is an `InitializeSessionRequest`. It needs four parts: the input audio format, the output audio format, voice activity detection (VAD) and the system prompt. If one is missing, the session ends with a configuration error. A voice is optional.
+Send an `InitializeSessionRequest` to configure the session. The input and output audio formats describe what you send and what you will play back. Set the voice activity detection (VAD) options and the system prompt in the same request. The server ends the session with a configuration error if any of the four required fields is missing.
 
 This message sets 16 kHz mono audio in both directions, the VAD values from [Turn Taking](/platform/turn-taking) and a hosted voice:
 
@@ -89,7 +89,7 @@ This message sets 16 kHz mono audio in both directions, the VAD values from [Tur
 }
 ```
 
-Without `tts_configuration`, replies are text only; [Choose a Voice](/platform/voices) lists the voice ids. The server answers with `SessionReady`, and your client waits for it before it sends audio, text or tools.
+For spoken replies, set the voice in `tts_configuration`. See [Choose a Voice](/platform/voices) for voice IDs. Wait for `SessionReady` before sending audio, text or tools.
 
 ## Send audio
 
@@ -109,7 +109,7 @@ The service accepts these formats:
 | Sample rate | Any rate above 0 Hz |
 | Channels | 1 or more, interleaved |
 
-No packet size is required, and a packet may end in the middle of a sample. Packets of 20 ms are a common choice. Audio does not count as activity for the idle timeout, so a pause in the audio, for example while the caller is muted, needs [ping messages](#keep-the-session-alive-and-end-it) like any other quiet stretch.
+No packet size is required, and a packet may end in the middle of a sample. Packets of 20 ms are a common choice.
 
 Send audio no faster than real time. The service accepts a burst of up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice. If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error. The service resamples all input to 16 kHz mono before it processes it.
 
@@ -123,18 +123,6 @@ A reply streams as a sequence of messages. Play the audio chunks in the order th
 | `ModelTextFragment` | Reply text, as the speech model writes it |
 | `ModelAudioChunk` | Reply audio, only with a voice configured |
 | `ResponseEnd` | No more audio for this reply |
-
-## Report playback
-
-If your client buffers audio before it plays it, report the bytes it has played. The service then cuts the conversation history to what the caller heard when the caller interrupts. Without reports, the service estimates playback itself and assumes real time.
-
-Send a `PlaybackPositionReport` with the `turn_id` from `ResponseBegin` and the bytes of that turn played so far:
-
-```json inline
-{ "playbackPositionReport": { "bytesPlayed": "64000", "turnId": 42 } }
-```
-
-In the Python SDK, the method is `report_playback_position(bytes_played, turn_id)`. The Node.js SDK method `reportPlaybackPosition(bytesPlayed)` takes no turn id.
 
 ## Stop playback when the caller interrupts
 
@@ -160,15 +148,27 @@ PlaybackDuck playback_duck = 23;
 
 A client built from the unchanged file receives field 23 with an empty payload and must skip it. The other preview-only messages are in [the protocol reference](/api-reference/realtime#new-server-messages).
 
+## Report playback
+
+If your client buffers audio before it plays it, report the bytes it has played. The service then cuts the conversation history to what the caller heard when the caller interrupts. Without reports, the service estimates playback itself and assumes real time.
+
+Send a `PlaybackPositionReport` with the `turn_id` from `ResponseBegin` and the bytes of that turn played so far:
+
+```json inline
+{ "playbackPositionReport": { "bytesPlayed": "64000", "turnId": 42 } }
+```
+
+In the Python SDK, the method is `report_playback_position(bytes_played, turn_id)`. The Node.js SDK method `reportPlaybackPosition(bytesPlayed)` takes no turn id.
+
 ## Keep the session alive and end it
 
-A session ends when your client sends no request other than audio for the idle timeout. Streamed audio does not count as activity, and neither does a WebSocket ping frame. Send a ping message every {{pingIntervalSeconds}} seconds for the whole session; the server answers each one with a pong.
+To keep an idle session open, send a protobuf `Ping` every {{pingIntervalSeconds}} seconds. The server answers with `Pong`. Use a Realtime API message because a WebSocket ping frame does not reset the idle timeout.
 
 ```json inline
 { "ping": {} }
 ```
 
-The SDKs and the LiveKit and Pipecat plugins have no method to send a ping yet. A session through them stays open while the caller speaks and ends once the caller stays silent for the idle timeout.
+The SDKs and the LiveKit and Pipecat plugins have no method to send a Realtime API ping. Handle idle closure as described in [Realtime API session limits](/intro/limits#realtime-api-sessions).
 
 To end a session, close the WebSocket. When the service ends it, the two speech models report it differently:
 

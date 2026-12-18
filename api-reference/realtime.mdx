@@ -76,7 +76,7 @@ Your client wraps every message in `ServiceBoundMessage`, whose `oneof payload` 
 
 ### InitializeSessionRequest
 
-The first message of every session. If one of the four required fields is missing, the session ends with `ERROR_CONFIGURATION`.
+The first configuration message in a session. [Ping](#ping) can precede it. If one of the four required fields is missing, the session ends with `ERROR_CONFIGURATION`.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ The first message of every session. If one of the four required fields is missin
 | `enable_vad_frame_telemetry` | bool | Sends `VadAnalysisFrame`; experimental |
 | `experiments` | `map<string, Value>` | Experiment keys; no stability guarantee |
 
-Experiment keys and their defaults are in [Experiments](/realtime/experiments). A complete first message is in [Configure the session](/realtime/stream-audio#configure-the-session).
+Experiment keys and their defaults are in [Experiments](/realtime/experiments). A complete configuration example is in [Configure the session](/realtime/stream-audio#configure-the-session).
 
 ```json
 {

@@ -61,7 +61,7 @@ The OpenAI events a typical client uses map to Deepslate messages. Your client s
 
 | OpenAI event | Deepslate message | Note |
 | --- | --- | --- |
-| `session.update` (first) | `InitializeSessionRequest` | must be the first message |
+| `session.update` (first) | `InitializeSessionRequest` | first configuration message |
 | `session.update` (later) | `ReconfigureSessionRequest` | prompt and input audio only |
 | `session.update` with `tools` | `UpdateToolDefinitionsRequest` | replaces all tools |
 | `input_audio_buffer.append` | `UserInput` with `audio_data` | raw PCM bytes |

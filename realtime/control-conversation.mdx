@@ -32,7 +32,7 @@ Besides caller audio, your client can steer a running session: start a reply, sp
 
 ## Start a reply yourself
 
-`TriggerInference` makes the speech model reply without waiting for the caller, for example to greet the caller. Use it at the start of a session; right after a reply, the result is unpredictable.
+`TriggerInference` makes the speech model reply without waiting for the caller, for example to greet the caller. Use it at the start of a session. The result can vary if you trigger it immediately after another reply. In an initialized session, the greeting starts without any caller input.
 
 <CodeGroup>
 
@@ -48,7 +48,7 @@ await session.triggerInference("Greet the caller and ask how you can help.");
 
 ## Send text instead of audio
 
-A `UserInput` can carry text in place of audio, for example for a chat window next to the call. The reply starts at once and interrupts a reply in progress.
+A `UserInput` can carry text in place of audio, for example for a chat window next to the call. Send the question below in an initialized session. The new reply starts immediately and interrupts any reply in progress.
 
 <CodeGroup>
 
@@ -66,7 +66,7 @@ await session.sendText("Can I come in on 27 December?");
 
 Send a `DirectSpeech` message to have the voice agent speak a text exactly as written through its voice, without the speech model generating it. Use it for a legal notice, for example. On `{{defaultSpeechModel}}`, it first cancels the current reply and clears buffered audio.
 
-DirectSpeech needs a voice; without one, the text only comes back as a text fragment. Up to 10 requests wait in order, and a further request drops the oldest unspoken. Deepslate has no separate text-to-speech endpoint, so DirectSpeech inside a session is the way to speak a fixed text.
+If the session has a voice, you hear the sentence below verbatim. Without a voice, the session returns the sentence as a text fragment. Up to 10 requests wait in order, and a further request drops the oldest unspoken. Deepslate has no separate text-to-speech endpoint, so DirectSpeech inside a session is the way to speak a fixed text.
 
 <CodeGroup>
 
@@ -89,7 +89,7 @@ The two options change how the sentence behaves:
 
 ## Change the system prompt
 
-`ReconfigureSessionRequest` replaces the system prompt for the rest of the session, for example when the caller reaches a new step. The new prompt replaces the old one as a whole, so send the complete text.
+`ReconfigureSessionRequest` replaces the system prompt for the rest of the session, for example when the caller reaches a new step. Send the full prompt. Subsequent replies use the new instructions, such as the closure dates below.
 
 <CodeGroup>
 
@@ -122,143 +122,113 @@ await session.sendConversationQuery("summary", undefined, "Summarize the convers
 
 </CodeGroup>
 
-The answer to the query arrives as `ConversationQueryResult`: `on_conversation_query_result` in Python, the `conversationQueryResult` event in Node.js. In Node.js, the history arrives as the `chatHistory` event.
+In Python, the export call returns the history. In Node.js, read it from the `chatHistory` event. Read the summary in the Python callback `on_conversation_query_result` or the Node.js event `conversationQueryResult`.
 
-## Complete example
+## Run a greeting example
 
-This client opens a session with a notice, greets, answers a question, changes the prompt, then asks for a summary and the history. It prints each reply as text, because it configures no voice. Set the credentials as in the quickstart, then run it:
+This client initializes a session and requests a greeting before it sends any caller input. With no voice configured, the greeting appears as text. Install the SDK and export your credentials as in the [Realtime API Quickstart](/intro/quickstart-realtime-api).
 
 <Tabs>
   <Tab title="Python">
-    ```python receptionist.py
+    Save the client as `greeting.py`.
+
+    ```python greeting.py
     import asyncio
-    
+
     from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
-    
-    
-    class Receptionist(DeepslateSessionListener):
+
+
+    class PrintReply(DeepslateSessionListener):
         def __init__(self):
-            self.text = ""
-            self.replies = asyncio.Queue()
-            self.summaries = asyncio.Queue()
-    
+            self.done = asyncio.Event()
+
+        async def on_session_initialized(self):
+            print("Session ready")
+
         async def on_text_fragment(self, text, turn_id=None):
-            self.text += text
-    
+            print(text, end="", flush=True)
+
         async def on_response_end(self, turn_id=0):
-            await self.replies.put(self.text.strip())
-            self.text = ""
-    
-        async def on_conversation_query_result(self, query_id, text):
-            await self.summaries.put(text.strip())
-    
+            print()
+            self.done.set()
+
         async def on_error(self, category, message, trace_id):
             print(f"{category}: {message}")
-    
-    
+            self.done.set()
+
+        async def on_fatal_error(self, e):
+            print(e)
+            self.done.set()
+
+
     async def main():
-        listener = Receptionist()
+        listener = PrintReply()
         session = DeepslateSession.create(
             DeepslateOptions.from_env(
-                system_prompt="You are the receptionist of a dental practice. Answer in English, in one sentence."
+                system_prompt="You are the receptionist at Example Dental. Keep replies to one sentence."
             ),
             listener=listener,
         )
         session.start()
-    
-        await session.send_direct_speech("This call is answered by an AI assistant.")
-        print("Agent:", await listener.replies.get())
-    
+        await session.initialize()
         await session.trigger_inference("Greet the caller and ask how you can help.")
-        print("Agent:", await listener.replies.get())
-    
-        await session.send_text("Can I come in on 27 December?")
-        print("Agent:", await listener.replies.get())
-    
-        await session.reconfigure(
-            system_prompt="You are the receptionist of a dental practice. Answer in English, in one sentence. "
-            "The practice is closed from 23 December to 2 January."
-        )
-        await session.send_text("And on 27 December?")
-        print("Agent:", await listener.replies.get())
-    
-        await session.send_conversation_query("summary", instructions="Summarize the conversation in one sentence.")
-        print("Summary:", await listener.summaries.get())
-    
-        history = await session.export_chat_history(exclude_audio=True)
-        print("History:", len(history), "messages")
-    
+        await listener.done.wait()
         await session.close()
-    
-    
+
+
     asyncio.run(main())
+    ```
+
+    Run the client.
+
+    ```bash
+    python greeting.py
     ```
   </Tab>
   <Tab title="Node.js">
-    ```javascript receptionist.mjs
+    Save the client as `greeting.mjs`.
+
+    ```javascript greeting.mjs
     import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
-    
+
     const session = DeepslateSession.create(
-      optionsFromEnv({
-        systemPrompt: "You are the receptionist of a dental practice. Answer in English, in one sentence.",
-      }),
+      optionsFromEnv({ systemPrompt: "You are the receptionist at Example Dental. Keep replies to one sentence." }),
     );
-    
-    let text = "";
-    const waiting = [];
-    session.on("textFragment", (fragment) => (text += fragment));
-    session.on("responseEnd", () => {
-      waiting.shift()?.(text.trim());
-      text = "";
+
+    session.on("sessionInitialized", () => console.log("Session ready"));
+    session.on("textFragment", (text) => process.stdout.write(text));
+    session.on("responseEnd", async () => {
+      process.stdout.write("\n");
+      await session.close();
     });
-    session.on("error", (category, message) => console.error(`${category}: ${message}`));
-    const nextReply = () => new Promise((resolve) => waiting.push(resolve));
-    
+    session.on("error", async (category, message) => {
+      console.error(`${category}: ${message}`);
+      await session.close();
+    });
+    session.on("fatalError", (err) => {
+      console.error(err.message);
+      process.exitCode = 1;
+    });
+
     session.start();
-    
-    await session.sendDirectSpeech("This call is answered by an AI assistant.");
-    console.log("Agent:", await nextReply());
-    
+    await session.initialize();
     await session.triggerInference("Greet the caller and ask how you can help.");
-    console.log("Agent:", await nextReply());
-    
-    await session.sendText("Can I come in on 27 December?");
-    console.log("Agent:", await nextReply());
-    
-    await session.reconfigure(
-      "You are the receptionist of a dental practice. Answer in English, in one sentence. " +
-        "The practice is closed from 23 December to 2 January.",
-    );
-    await session.sendText("And on 27 December?");
-    console.log("Agent:", await nextReply());
-    
-    const summary = new Promise((resolve) => session.once("conversationQueryResult", (id, result) => resolve(result)));
-    await session.sendConversationQuery("summary", undefined, "Summarize the conversation in one sentence.");
-    console.log("Summary:", (await summary).trim());
-    
-    const history = new Promise((resolve) => session.once("chatHistory", resolve));
-    await session.exportChatHistory(false, true);
-    console.log("History:", (await history).length, "messages");
-    
-    await session.close();
+    ```
+
+    Run the client.
+
+    ```bash
+    node greeting.mjs
     ```
   </Tab>
 </Tabs>
 
-## Check the result
-
-The run prints one line per reply; the wording varies:
+The client prints the greeting and closes the session. The wording can vary.
 
 ```text Output
-Agent: This call is answered by an AI assistant.
-Agent: Hello, thank you for calling our dental office, how can I help you today?
-Agent: Let me just check our appointment book for December twenty-seventh for you.
-Agent: I'm very sorry, but we are closed from December twenty-third until January second, so we won't be open on the twenty-seventh.
-Summary: The caller inquired about an appointment on December twenty-seventh, and I informed them that the practice is closed from December twenty-third until January second.
-History: 8 messages
+Session ready
+Hello, thanks for calling Example Dental. How can I help?
 ```
-
-The fourth reply shows the new system prompt at work.
 
 ## Troubleshooting
 
