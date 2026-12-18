@@ -467,12 +467,12 @@ html.dark [data-layout-item="page-actions"] > button {
 
 /* 6. Article text. The engine draws link underlines as a border on link-label. */
 @media (min-width: 1024px) {
-  :is([data-layout-item="article"], [data-layout-item="page-footer"], [data-layout-item="footer"]) {
+  :is([data-layout-item="article"], [data-layout-item="page-footer"]) {
     --container-column: 39.5rem;
   }
 }
 @media (max-width: 1023.98px) {
-  :is([data-layout-item="article"], [data-layout-item="page-footer"], [data-layout-item="footer"]) {
+  :is([data-layout-item="article"], [data-layout-item="page-footer"]) {
     --container-column: 48rem;
   }
 }
@@ -1386,33 +1386,86 @@ html.dark [data-layout-item="footer"]::before {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* Once the table of contents shows (the engine's 82.75rem breakpoint), the footer spans content and rail: from the
-   article's left edge to the rail's padding. Pages with a code panel in the rail keep the footer in the content column. */
+/* The footer spans the whole layout, under the sidebar and the rail, with its top rule running to the viewport edges. */
+body {
+  overflow-x: clip;
+}
+[data-layout-item="layout"] {
+  overflow-x: visible !important;
+}
+[data-layout-item="footer"] {
+  position: relative;
+  border-top: 0;
+  grid-column: 1 / -1;
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 2rem;
+}
+@media (max-width: 751.98px) {
+  [data-layout-item="footer"] {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* The sidebar and the rail stick inside their own grid area, so both scroll away once the footer comes into view. */
+[data-layout-item="sidebar"] {
+  position: static;
+  height: auto;
+  align-self: stretch;
+  grid-row: 1 / 4;
+}
+[data-layout-item="sidebar"] > :first-child {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100dvh - var(--header-height));
+  flex: none;
+}
 @media (width >= 82.75rem) {
-  body:has([data-layout-item="right-rail"][data-rail="toc"]) [data-layout-item="footer"] {
-    grid-column: 2 / -1;
-    width: auto;
-    margin-left: var(--ds-footer-start, calc((100% - var(--rail-width) - 39.5rem) / 2));
-    margin-right: var(--ds-footer-end, 1.875rem);
+  [data-layout-item="right-rail"] {
+    position: static !important;
+    max-height: none !important;
+    align-self: stretch !important;
+    grid-row: 1 / 4 !important;
+  }
+  [data-layout-item="right-rail"] > :first-child {
+    position: sticky !important;
+    top: var(--header-height);
+    max-height: calc(100dvh - var(--header-height));
+    flex: none;
+  }
+}
+[data-layout-item="footer"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc((100% - 100vw) / 2 - 8px);
+  width: calc(100vw + 16px);
+  height: 1px;
+  background: var(--ds-stroke);
+}
+@media (width >= 64rem) {
+  [data-layout-item="footer"] {
+    padding-inline: 0 1.25rem;
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-columns: 18rem minmax(0, 1fr);
     padding-top: 5rem;
   }
-  body:has([data-layout-item="right-rail"][data-rail="toc"]) [data-layout-item="footer"]::before {
+  [data-layout-item="footer"]::before {
     grid-area: 1 / 1;
   }
-  body:has([data-layout-item="right-rail"][data-rail="toc"]) [data-layout-item="footer"] > div:first-child {
+  [data-layout-item="footer"] > div:first-child {
     grid-area: 1 / 2;
     grid-template-columns: 1.4fr 1fr 1fr 1fr;
   }
-  body:has([data-layout-item="right-rail"][data-rail="toc"]) [data-layout-item="footer"] > div:last-child {
+  [data-layout-item="footer"] > div:last-child {
     display: contents;
   }
-  body:has([data-layout-item="right-rail"][data-rail="toc"]) [data-layout-item="footer-socials"] {
+  [data-layout-item="footer-socials"] {
     grid-area: 1 / 1;
     align-self: end;
   }
-  body:has([data-layout-item="right-rail"][data-rail="toc"]) [data-layout-item="powered-by"] {
+  [data-layout-item="powered-by"] {
     grid-column: 1 / -1;
     width: 100%;
     margin-top: 3.5rem;
@@ -1420,12 +1473,17 @@ html.dark [data-layout-item="footer"]::before {
     border-top: 1px solid var(--ds-stroke);
   }
 }
+@container ds-footer (width < 48rem) {
+  [data-layout-item="footer"] > div:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* 11. Landing page, marked by .ds-landing in intro/overview.mdx. */
 body:has(.ds-landing) [data-layout-item="layout"] {
   --rail-width: 0px;
 }
-body:has(.ds-landing) :is([data-layout-item="layout"], [data-layout-item="article"], [data-layout-item="footer"]) {
+body:has(.ds-landing) :is([data-layout-item="layout"], [data-layout-item="article"]) {
   --container-column: 100%;
 }
 body:has(.ds-landing) :is([data-layout-item="right-rail"], [data-layout-item="eyebrow"], [data-layout-item="page-actions"], [data-layout-item="pagination"]) {
@@ -1436,10 +1494,6 @@ body:has(.ds-landing) [data-layout-item="page-header"] {
 }
 body:has(.ds-landing) [data-layout-item="page-footer"]:not(:has(> :not([data-layout-item="pagination"]))) {
   display: none;
-}
-body:has(.ds-landing) [data-layout-item="footer"] {
-  --ds-footer-start: var(--spacing-gutter);
-  --ds-footer-end: var(--spacing-gutter);
 }
 body:has(.ds-landing) [data-layout-item="page-title"] {
   font-size: 3rem;
