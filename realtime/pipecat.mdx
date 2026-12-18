@@ -69,29 +69,9 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
 
 ## Service options
 
-`DeepslateOptions` holds the prompt, the speech model and the connection. Pass any option as a keyword argument to `DeepslateOptions.from_env()`.
+`DeepslateOptions` holds the prompt, the speech model and the connection. Pass configuration as keyword arguments to `DeepslateOptions.from_env()`. The [package configuration table](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/pipecat#deepslateoptions) lists the available options. See [Choose a Speech Model](/intro/choose-speech-model) and [Experiments](/realtime/experiments) for supported values.
 
 <AccordionGroup>
-  <Accordion title="System prompt" icon="message">
-    The instructions for the voice agent, set with `system_prompt`.
-
-    - Default: `"You are a helpful assistant."`
-    - Writing guidance: [Prompting](/platform/system-prompt).
-  </Accordion>
-
-  <Accordion title="Temperature" icon="temperature-half">
-    How varied the replies are, set with `temperature`.
-
-    - Default: {{pluginTemperatureDefault}}.
-  </Accordion>
-
-  <Accordion title="Speech model" icon="microchip">
-    The Opal version, set with `model`. The environment variable `DEEPSLATE_MODEL` sets it as well.
-
-    - Default: none, so the session uses `{{defaultSpeechModel}}`.
-    - Available ids and how to enable a preview model: [Choose a Speech Model](/intro/choose-speech-model).
-  </Accordion>
-
   <Accordion title="Reconnection" icon="rotate">
     How often the service reconnects after the connection drops, set with `max_retries`.
 
@@ -99,24 +79,15 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
     - After the last attempt, the service pushes an `ErrorFrame`.
     - The service does not retry if the platform refuses the handshake, except for HTTP 408 and 429.
     - After every reconnect, the service pushes `DeepslateSessionInitializedFrame` again.
-    - A reconnect opens a new session that starts with an empty conversation; the voice agent no longer knows what was said before.
+    - A reconnect opens a session with an empty conversation.
   </Accordion>
 
   <Accordion title="Idle timeout" icon="hourglass-end">
-    The service has no option or method to send a ping message. If the caller stays silent for the idle timeout, the session ends.
-
-    - `{{defaultSpeechModel}}`: {{idleTimeoutSeconds}} seconds.
-    - `{{previewSpeechModel}}`: {{previewIdleTimeoutSeconds}} seconds.
-    - Details: [Keep the session alive](/realtime/stream-audio#keep-the-session-alive-and-end-it).
-  </Accordion>
-
-  <Accordion title="Experiments" icon="flask">
-    Server-side experiments, set with `experiments` as a dictionary of names and values.
-
-    - Default: none.
-    - Names and their stability: [Realtime API experiments](/realtime/experiments).
+    The service has no API for sending a Realtime API ping. See [session limits](/intro/limits#realtime-api-sessions) for idle timeouts and how sessions close.
   </Accordion>
 </AccordionGroup>
+
+Set the prompt when you create the service, as in this example.
 
 ```python
 from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService

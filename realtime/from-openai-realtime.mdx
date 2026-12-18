@@ -22,7 +22,7 @@ keywords:
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
 import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
 
-A voice agent on OpenAI Realtime keeps its shape on Deepslate: server-side turn detection, streamed reply audio and tool calls answered by id. Pick the section for the code you have today.
+Choose the path that matches your current client. For a WebSocket client, map your events to Deepslate messages. For LiveKit or Pipecat, replace the plugin or service in your existing code.
 
 <Columns cols={3}>
   <Card title="Realtime API client" icon="code" href="#move-a-realtime-api-client">
@@ -70,7 +70,9 @@ The OpenAI events a typical client uses map to Deepslate messages. Your client s
 | `conversation.item.truncate` | `PlaybackPositionReport` | optional |
 | `response.create` | `TriggerInference` | meant for the greeting |
 
-The protocol has no message for `response.cancel`. OpenAI's 24 kHz `pcm16` audio works unchanged if `input_audio_line` declares a `sample_rate` of 24000 and `SIGNED_16_BIT`.
+The protocol has no message for `response.cancel`. To send OpenAI's 24 kHz PCM audio, declare a sample rate of 24000 Hz and the signed 16-bit format in the input audio line.
+
+Replace image or video inputs with supported audio or text inputs. If your client uses an MCP server, register the functions with [Realtime API tools](/realtime/tools) and have your client run each call.
 
 The server sends these in return:
 
@@ -213,7 +215,7 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
   </Tab>
 </Tabs>
 
-Beyond the model line, these settings move:
+Update these settings when you replace the LiveKit plugin.
 
 | OpenAI | Deepslate |
 | --- | --- |
@@ -223,7 +225,7 @@ Beyond the model line, these settings move:
 
 Without a TTS configuration, the model replies with text only.
 
-For a complete agent, see [LiveKit](/realtime/livekit).
+For a complete agent, see [LiveKit Quickstart](/intro/quickstart-livekit).
 
 ## Swap the Pipecat service
 
@@ -278,7 +280,7 @@ await worker.queue_frame(LLMSetToolsFrame(tools=TOOLS))
 await runner.add_workers(worker)
 ```
 
-Beyond the service line, these settings move:
+Update these settings when you replace the Pipecat service.
 
 | OpenAI | Deepslate |
 | --- | --- |
@@ -290,7 +292,7 @@ Beyond the service line, these settings move:
 
 Without `tts_config`, the service replies with text only.
 
-For a complete pipeline, see [Pipecat](/realtime/pipecat).
+For a complete pipeline, see [Pipecat Quickstart](/intro/quickstart-pipecat).
 
 ## Check the result
 
@@ -303,13 +305,6 @@ Start a session and say something to the agent. The reply arrives as audio in th
 
   <ElevenLabsVoiceFailsOnRealtimeApi />
 </AccordionGroup>
-
-## Not available on Deepslate
-
-- A WebRTC endpoint for the Realtime API.
-- Short-lived keys that a browser or app uses to connect directly.
-- Image and video input: `UserInput` carries audio or text.
-- MCP servers as tools: a `ToolDefinition` names a function your client runs.
 
 ## Next steps
 

@@ -74,48 +74,47 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
 
 ## Plugin options
 
-Pass these options to `RealtimeModel` when you create it.
+Pass configuration to `RealtimeModel`. The plugin reads credentials and the speech model from the environment if you omit those options. The instructions of your LiveKit agent replace the constructor prompt when the session starts.
 
-<Tabs>
-  <Tab title="Node.js">
-    <AccordionGroup>
-      <Accordion title="Credentials" icon="key">
-        - Options: `vendorId`, `organizationId`, `apiKey`.
-        - Default: the matching `DEEPSLATE_` environment variable.
-      </Accordion>
+<AccordionGroup>
+  <Accordion title="Voice" icon="microphone">
+    Configure a voice for spoken replies. Without a voice the session replies with text. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api) for voice IDs.
 
-      <Accordion title="Speech model" icon="microchip">
-        - Option: `model`, a speech model id.
-        - Default: `{{defaultSpeechModel}}`.
-        - The `DEEPSLATE_MODEL` environment variable overrides the default.
-      </Accordion>
-
-      <Accordion title="System prompt" icon="file-lines">
-        - Option: `systemPrompt`.
-        - Default: `You are a helpful assistant.`
-        - The `instructions` of your LiveKit agent replace it when the session starts.
-      </Accordion>
-
-      <Accordion title="Temperature" icon="temperature-half">
-        - Option: `temperature`.
-        - Default: {{pluginTemperatureDefault}}.
-      </Accordion>
-
-      <Accordion title="Voice" icon="microphone">
-        - Option: `ttsConfig`, in one of the forms below.
-        - Default: none. Opal then replies with text only.
+    <Tabs>
+      <Tab title="Node.js">
+        Use one of these objects for `ttsConfig`.
 
         ```javascript
-        { provider: "hosted", voiceId: "YOUR_VOICE_ID" }
-        { provider: "eleven_labs", apiKey: "YOUR_ELEVENLABS_API_KEY", voiceId: "YOUR_ELEVENLABS_VOICE_ID" }
+        const hostedVoice = { provider: "hosted", voiceId: "YOUR_VOICE_ID" };
+        const elevenLabsVoice = {
+          provider: "eleven_labs",
+          apiKey: "YOUR_ELEVENLABS_API_KEY",
+          voiceId: "YOUR_ELEVENLABS_VOICE_ID",
+        };
         ```
 
         The first form takes a Deepslate voice or your clone. `elevenLabsConfigFromEnv()` builds the second form from your ElevenLabs environment variables.
-      </Accordion>
+      </Tab>
+      <Tab title="Python">
+        Set `tts_config` to an instance of one of these classes.
 
-      <Accordion title="Turn taking" icon="comments">
-        - Option: `vad`, with the fields below.
-        - Defaults: the values in this example.
+        | Class | Voice |
+        | --- | --- |
+        | `HostedTtsConfig` | Deepslate voice or your clone |
+        | `HostedVoiceCloneConfig` | clone from a recording, per session |
+        | `ElevenLabsTtsConfig` | ElevenLabs, with your own key |
+
+        For the recording, see [Clone a voice inline](/platform/voice-cloning#clone-a-voice-inline-on-the-realtime-api). `ElevenLabsTtsConfig.from_env()` reads your ElevenLabs environment variables.
+      </Tab>
+    </Tabs>
+  </Accordion>
+
+  <Accordion title="Turn taking" icon="comments">
+    Deepslate detects speech on the server. Use the plugin's [VAD settings](/platform/turn-taking#vad-settings) to tune detection.
+
+    <Tabs>
+      <Tab title="Node.js">
+        The example shows the defaults for `vad`.
 
         ```javascript
         vad: {
@@ -126,70 +125,13 @@ Pass these options to `RealtimeModel` when you create it.
           backbufferDurationMs: {{pluginVadBackbufferDurationMs}},
         }
         ```
-      </Accordion>
-
-      <Accordion title="Reply timeout" icon="stopwatch">
-        - Option: `generateReplyTimeout`, in seconds.
-        - Default: 30. Set 0 to wait without a limit.
-      </Accordion>
-
-      <Accordion title="Reconnection" icon="rotate">
-        - Option: `maxRetries`, the reconnect attempts after the connection drops.
-        - Default: 3. The waits between attempts double from 2 seconds, up to 30 seconds.
-        - A reconnect opens a new session that starts with an empty conversation.
-      </Accordion>
-
-      <Accordion title="Experiments" icon="flask">
-        - Option: `experiments`, an object of names and values.
-        - Default: none.
-        - Names: [Realtime API experiments](/realtime/experiments).
-      </Accordion>
-    </AccordionGroup>
-  </Tab>
-  <Tab title="Python">
-    <AccordionGroup>
-      <Accordion title="Credentials" icon="key">
-        - Options: `vendor_id`, `organization_id`, `api_key`.
-        - Default: the matching `DEEPSLATE_` environment variable.
-      </Accordion>
-
-      <Accordion title="Speech model" icon="microchip">
-        - Option: `model`, a speech model id.
-        - Default: `{{defaultSpeechModel}}`.
-        - The `DEEPSLATE_MODEL` environment variable overrides the default.
-      </Accordion>
-
-      <Accordion title="System prompt" icon="file-lines">
-        - Option: `system_prompt`.
-        - Default: `You are a helpful assistant.`
-        - The `instructions` of your LiveKit agent replace it when the session starts.
-      </Accordion>
-
-      <Accordion title="Temperature" icon="temperature-half">
-        - Option: `temperature`.
-        - Default: {{pluginTemperatureDefault}}.
-      </Accordion>
-
-      <Accordion title="Voice" icon="microphone">
-        - Option: `tts_config`, one of the classes below.
-        - Default: `None`. Opal then replies with text only.
-
-        | Class | Voice |
-        | --- | --- |
-        | `HostedTtsConfig` | Deepslate voice or your clone |
-        | `HostedVoiceCloneConfig` | clone from a recording, per session |
-        | `ElevenLabsTtsConfig` | ElevenLabs, with your own key |
-
-        For the recording, see [Clone a voice inline](/platform/voice-cloning#clone-a-voice-inline-on-the-realtime-api). `ElevenLabsTtsConfig.from_env()` reads your ElevenLabs environment variables.
-      </Accordion>
-
-      <Accordion title="Turn taking" icon="comments">
-        - Option: `vad_config`.
-        - Defaults: the values in this example.
+      </Tab>
+      <Tab title="Python">
+        The example shows the defaults for `vad_config`.
 
         ```python
         from deepslate.livekit import VadConfig
-        
+
         vad_config = VadConfig(
             confidence_threshold={{pluginVadConfidenceThreshold}},
             min_volume={{pluginVadMinVolume}},
@@ -198,33 +140,30 @@ Pass these options to `RealtimeModel` when you create it.
             backbuffer_duration_ms={{pluginVadBackbufferDurationMs}},
         )
         ```
-      </Accordion>
+      </Tab>
+    </Tabs>
+  </Accordion>
 
-      <Accordion title="Reply timeout" icon="stopwatch">
-        - Option: `generate_reply_timeout`, in seconds.
-        - Default: 30.0. Set 0 to wait without a limit.
-      </Accordion>
+  <Accordion title="Reply timeout" icon="stopwatch">
+    The plugin waits up to 30 seconds for a reply. Set the timeout to 0 to wait without a limit.
 
-      <Accordion title="Reconnection" icon="rotate">
-        - Option: `max_retries`, the reconnect attempts after the connection drops.
-        - Default: 3. The waits between attempts double from 2 seconds, up to 30 seconds.
-        - A reconnect opens a new session that starts with an empty conversation.
-      </Accordion>
+    | Python | Node.js |
+    | --- | --- |
+    | `generate_reply_timeout` | `generateReplyTimeout` |
+  </Accordion>
 
-      <Accordion title="Experiments" icon="flask">
-        - Option: `experiments`, a dictionary of names and values.
-        - Default: none.
-        - Names: [Realtime API experiments](/realtime/experiments).
-      </Accordion>
-    </AccordionGroup>
-  </Tab>
-</Tabs>
+  <Accordion title="Reconnection" icon="rotate">
+    Reconnecting opens a session with an empty conversation. By default, the plugin makes 3 attempts with backoff from 2 seconds up to 30 seconds.
 
-## Tools, voice and turn taking
+    | Python | Node.js |
+    | --- | --- |
+    | `max_retries` | `maxRetries` |
+  </Accordion>
 
-On this path, your LiveKit agent sets tools, voice and turn taking in code.
+  <Accordion title="Idle timeout" icon="hourglass-end">
+    The plugin has no API for sending a Realtime API ping. See [session limits](/intro/limits#realtime-api-sessions) for idle timeouts and how sessions close.
+  </Accordion>
 
-<AccordionGroup>
   <Accordion title="Tools" icon="wrench">
     Define tools as LiveKit function tools on your LiveKit agent. The plugin sends their definitions to Opal, your LiveKit agent runs each call, and Opal continues its reply with the result.
 
@@ -232,26 +171,6 @@ On this path, your LiveKit agent sets tools, voice and turn taking in code.
     - Python: decorate a method of your LiveKit agent class with `@function_tool()`.
 
     See [Tools on the Realtime API](/realtime/tools) for the messages underneath.
-  </Accordion>
-
-  <Accordion title="Voice" icon="microphone">
-    Set the voice with the voice option above. Deepslate voices and your clones need only their voice id. ElevenLabs voices need your own ElevenLabs API key.
-
-    See [Choose a voice on the Realtime API](/platform/voices#choose-a-voice-on-the-realtime-api) for where to find the ids.
-  </Accordion>
-
-  <Accordion title="Turn taking" icon="comments">
-    Deepslate detects speech on its server, so your LiveKit agent needs no voice activity detection or turn detector of its own. Tune detection with the turn taking option above.
-
-    See [VAD settings](/platform/turn-taking#vad-settings) for what each value changes.
-  </Accordion>
-
-  <Accordion title="Idle timeout" icon="hourglass-end">
-    The plugin has no option or method to send a ping message. If the user stays silent for the idle timeout, the session ends.
-
-    - `{{defaultSpeechModel}}`: {{idleTimeoutSeconds}} seconds.
-    - `{{previewSpeechModel}}`: {{previewIdleTimeoutSeconds}} seconds.
-    - Details: [Keep the session alive](/realtime/stream-audio#keep-the-session-alive-and-end-it).
   </Accordion>
 </AccordionGroup>
 
@@ -263,9 +182,9 @@ Your app joins a LiveKit room with a LiveKit client SDK, and your LiveKit agent 
 
 Talk to your LiveKit agent, then open **Sessions** in the dashboard. The conversation appears as a session of the type **Realtime**. Its **Details** panel names the speech model it ran on.
 
-## Full plugin reference
+## Package documentation
 
-The plugin READMEs list every option, event and method, such as direct speech and chat history export.
+The package READMEs list constructor options and examples for each language. See [Experiments](/realtime/experiments) for experiment keys and defaults.
 
 <div className="ds-link-grid">
   <div>
