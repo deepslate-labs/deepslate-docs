@@ -39,31 +39,29 @@ Open **Sessions** in the sidebar. Filter the list by type, state, voice agent, A
 | Outbound | `AGENT` | Outbound call from a planned call |
 | Realtime | `REALTIME` | Realtime API session |
 
-In the REST API, [List Sessions](/api-reference/sessions/list) takes the same filters as query parameters.
+In the REST API, [List Sessions](/api-reference/sessions/list) takes the same filters as query parameters. For live lifecycle events, [subscribe to session events](/api-reference/sessions/events).
+
+[Deleting a session](/api-reference/sessions/delete) hides it from the list. Requests for the deleted session return `404`.
 
 ## Read a session
 
-The session detail page shows the call from top to bottom. Click **ID** in the header to copy the full session id, which support asks for.
+Click **ID** in the session header to copy the full session ID for support or an API request. If you process a call event, use its `sessionId`.
 
 <AccordionGroup>
-  <Accordion title="Timeline" icon="chart-gantt">
-    One row per participant and event source, such as **User** for the caller, **Bot** for the voice agent, **Tools** and **SIP**. Hover over a bar to see its details.
+  <Accordion title="Find a tool call or result" icon="comments">
+    Open **Chat history** to see the transcript with tool calls and results in order. With [List Session Messages](/api-reference/sessions/messages), messages arrive newest first. Add `sort=createdAt,asc` to read them in conversation order.
   </Accordion>
 
-  <Accordion title="Chat history" icon="comments">
-    The transcript of both sides, with each tool call and its result in place.
+  <Accordion title="Investigate a phone call" icon="chart-gantt">
+    Open **Timeline** and inspect the **SIP** row for signaling events. To investigate a failed outbound call, check the last SIP response in **Logs**. The REST API offers the [SIP timeline](/api-reference/sessions/sip-timeline) and [session telemetry](/api-reference/sessions/telemetry).
   </Accordion>
 
-  <Accordion title="Details" icon="sliders">
-    Duration, start and end time, the recording, the audio codec and the settings the session ran with.
+  <Accordion title="Investigate a webhook delivery" icon="paper-plane">
+    Open **Webhooks** and inspect the delivery status and your server's response. See [Call Event Hooks](/api-reference/call-event-hooks#delivery-rules) for the statuses the platform retries.
   </Accordion>
 
-  <Accordion title="Logs" icon="list">
-    Log lines from the session's telemetry, with a filter.
-  </Accordion>
-
-  <Accordion title="Webhooks" icon="paper-plane">
-    Each event hook delivery with its status and your server's response. See [Call Events](/platform/call-events).
+  <Accordion title="Check which speech model ran" icon="sliders">
+    Open **Details** to see the speech model and audio codec the session used. To read session metadata through the REST API, use [Get Session](/api-reference/sessions/get).
   </Accordion>
 </AccordionGroup>
 
@@ -92,7 +90,9 @@ In the session header, open **Downloads**. It offers these files:
 - the chat history as a Markdown file
 - the SIP log, for phone calls
 
-The REST API serves a mono MP3 and a stereo MP3 with the caller on the left channel and the voice agent on the right. Both accept HTTP `Range` requests.
+The REST API serves [mono MP3](/api-reference/sessions/recording) and [stereo MP3](/api-reference/sessions/recording-stereo) recordings. Stereo puts the caller on the left and the voice agent on the right. Both endpoints accept HTTP `Range` requests.
+
+This command downloads the stereo recording.
 
 ```bash
 curl -o call.mp3 \
@@ -101,24 +101,6 @@ curl -o call.mp3 \
 ```
 
 If **Record calls** is off on the voice agent, the session has no recording and both recording endpoints return `404`.
-
-## Read sessions through the REST API
-
-Every endpoint takes the session id from the dashboard or from `sessionId` in a call event. Messages come newest first; add `sort=createdAt,asc` to read the transcript in order.
-
-| Need | Endpoint |
-| --- | --- |
-| Sessions with filters | [List Sessions](/api-reference/sessions/list) |
-| Summaries, model, times | [Get Session](/api-reference/sessions/get) |
-| Transcript | [List Session Messages](/api-reference/sessions/messages) |
-| Mono recording | [Get Session Recording](/api-reference/sessions/recording) |
-| Stereo recording | [Get Stereo Session Recording](/api-reference/sessions/recording-stereo) |
-| Timeline data | [Get Session Telemetry](/api-reference/sessions/telemetry) |
-| SIP signaling | [Get Session SIP Timeline](/api-reference/sessions/sip-timeline) |
-| Live start and end events | [Subscribe to Session Events](/api-reference/sessions/events) |
-| Hide a session | [Delete Session](/api-reference/sessions/delete) |
-
-Deleting a session hides it from the list and the API, which then returns `404` for it.
 
 ## Sessions with zero data retention
 
