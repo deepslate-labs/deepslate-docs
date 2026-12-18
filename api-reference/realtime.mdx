@@ -529,7 +529,7 @@ The state machine is drawn on [VAD API Protocol](/api-reference/vad#vadstate).
 | `system_prompt` | string | System prompt |
 | `temperature` | double | Sampling temperature; unset is 0.0 |
 
-The preview model ignores `temperature` by default, as described in [Preview Model Changes](/intro/opal-v3).
+The preview model ignores `temperature` by default. See [experiment keys on the preview model](/realtime/experiments#experiment-keys-on-the-preview-model).
 
 ### InferenceTriggerMode
 
@@ -723,7 +723,7 @@ Audio with its own format. Read `format` every time, because a reconfiguration c
 ## Preview model additions
 
 <Warning>
-  `{{previewSpeechModel}}` sends and accepts the messages and fields below. They are not in the public proto file yet, so a client built from it receives these messages with an empty payload and must skip them. See [Preview Model Changes](/intro/opal-v3).
+  The public protobuf file omits these preview additions. If your client receives an unrecognized message with an empty payload, skip it.
 </Warning>
 
 ### New client messages
@@ -738,6 +738,8 @@ Both new client messages belong to experiments that are off by default.
 ### New server messages
 
 With the experiments the preview model turns on by default, a client receives messages 20, 22, 23, 31 and 32.
+
+One caller turn can produce multiple responses, such as a lead-in and a short reply while a tool runs. Each response starts with `ResponseBegin` and has its own turn ID. It ends with `ResponseEnd`.
 
 | No. | Message | Purpose |
 | --- | --- | --- |
