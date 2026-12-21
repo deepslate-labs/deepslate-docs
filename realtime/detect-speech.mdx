@@ -13,7 +13,6 @@ keywords:
   - "vad_configuration"
   - "stop_duration"
   - "confidence_threshold"
-  - "firered-vad:1"
   - "Sprachaktivitätserkennung"
   - "Spracherkennung"
   - "Voicebot"
@@ -168,42 +167,6 @@ Session ready
 
 `SPEECH_ENDING` back to `SPEECH` means a short pause inside the speech, shorter than `stop_duration`. Every field is in the [VAD API reference](/api-reference/vad).
 
-## VAD values on the Realtime API
+## VAD values
 
-The Realtime API takes the same `vad_configuration` in `InitializeSessionRequest` as the VAD API. It applies no defaults there: a missing field is 0, and a `confidence_threshold` of 0 treats every sound as speech. Send all five fields, with durations as protobuf `Duration` messages:
-
-```json
-{
-  "vadConfiguration": {
-    "confidenceThreshold": 0.5,
-    "minVolume": 0,
-    "startDuration": { "seconds": 0, "nanos": 300000000 },
-    "stopDuration": { "seconds": 0, "nanos": 400000000 },
-    "backbufferDuration": { "seconds": 1, "nanos": 0 }
-  }
-}
-```
-
-Each field matches one dashboard setting. What each setting changes and which value to try first is in [Turn Taking](/platform/turn-taking#vad-settings).
-
-| Field | Dashboard setting |
-| --- | --- |
-| `confidence_threshold` | **Confidence Threshold** |
-| `min_volume` | **Minimum Volume** |
-| `start_duration` | **Speech Start Duration (s)** |
-| `stop_duration` | **Silence Until Speech End (s)** |
-| `backbuffer_duration` | **Pre-speech Buffer Duration (s)** |
-
-On `{{defaultSpeechModel}}`, `SPEECH_STARTING` becomes `SPEECH` after `start_duration`, and `SPEECH_ENDING` becomes `SILENCE` after `stop_duration`.
-
-## VAD on the preview model
-
-On `{{previewSpeechModel}}`, the service runs its own detector with its own values by default, although `vad_configuration` is still required. On the platform, no setting changes this. On the Realtime API, this experiment makes the preview model use your `vad_configuration`:
-
-```json
-{
-  "experiments": { "firered-vad:1": true }
-}
-```
-
-Experiments have no stability guarantee and may change or be removed without notice. The other keys are in [Experiments](/realtime/experiments).
+The VAD API takes the same five `vad_configuration` values as a voice agent. What each value changes and which value to try first is in [Turn Taking](/platform/turn-taking#vad-settings).

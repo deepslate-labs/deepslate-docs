@@ -10,6 +10,8 @@ keywords:
   - "interruption"
   - "stop_duration"
   - "confidence_threshold"
+  - "vad_configuration"
+  - "firered-vad:1"
   - "Sprachaktivitätserkennung"
   - "Stille bis Sprachende"
   - "ins Wort fallen"
@@ -19,24 +21,24 @@ keywords:
 import AgentInterruptsCaller from "/snippets/troubleshooting/agent-interrupts-caller.mdx";
 import AgentReactsToNoise from "/snippets/troubleshooting/agent-reacts-to-noise.mdx";
 import { Endpoint } from "/snippets/endpoint.jsx";
+import Experimental from "/snippets/experimental.mdx";
 
-Voice activity detection (VAD) decides when the caller starts and stops speaking. On `{{defaultSpeechModel}}`, it starts and ends the caller's turn, so it controls when the voice agent answers and how easily it is interrupted. The protobuf form of these values for the Realtime API is in [Detect Speech](/realtime/detect-speech#vad-values-on-the-realtime-api).
+Voice activity detection (VAD) decides when the caller starts and stops speaking. On `{{defaultSpeechModel}}`, it starts and ends the caller's turn, so it controls when the voice agent answers and how easily it is interrupted.
 
 ## Prerequisites
 
-- A [generation strategy](/platform/generation-strategies).
-- The speech model `{{defaultSpeechModel}}`. On `{{previewSpeechModel}}`, the service uses its own VAD values and these settings have no effect.
+- A [generation strategy](/platform/generation-strategies), or a Realtime API client.
+- The speech model `{{defaultSpeechModel}}`. On `{{previewSpeechModel}}`, see [VAD on the preview model](#vad-on-the-preview-model).
 
 ## VAD settings
 
-Change one setting at a time and test after each change. The dashboard and the REST API take seconds.
+Change one setting at a time and test after each change. Durations are in seconds.
 
 <AccordionGroup>
   <Accordion title="Confidence Threshold" icon="gauge">
     How sure the detector must be that a sound is speech, from 0.0 to 1.0.
 
     - Default: 0.4. Start with {{vadConfidenceThresholdStart}}.
-    - REST: `parameters.vad.confidenceThreshold`.
     - Raise it if noise counts as speech. Lower it if quiet callers are missed.
   </Accordion>
 
@@ -44,7 +46,6 @@ Change one setting at a time and test after each change. The dashboard and the R
     The volume below which sound never counts as speech, from 0.0 to 1.0.
 
     - Default: 0.0. Start with 0.0.
-    - REST: `parameters.vad.minVolume`.
     - Raise it if quiet background sound counts as speech.
   </Accordion>
 
@@ -52,7 +53,6 @@ Change one setting at a time and test after each change. The dashboard and the R
     How long speech must last before it counts as speech. On `{{defaultSpeechModel}}`, the agent stops talking as soon as speech counts, so this also sets how easily the agent is interrupted.
 
     - Default: 0.15 s. Start with {{vadStartDurationStartSeconds}} s.
-    - REST: `parameters.vad.startDuration`.
     - Raise it if short sounds start a turn or cut the agent off.
   </Accordion>
 
@@ -60,7 +60,6 @@ Change one setting at a time and test after each change. The dashboard and the R
     How long the caller must be silent before the turn ends and the agent answers.
 
     - Default: {{vadStopDurationDefaultSeconds}} s. Start with {{vadStopDurationDefaultSeconds}} s.
-    - REST: `parameters.vad.stopDuration`.
     - Raise it if the agent answers while the caller pauses. Lower it if the agent waits too long.
   </Accordion>
 
@@ -68,13 +67,12 @@ Change one setting at a time and test after each change. The dashboard and the R
     How much audio from before the start of speech the agent still hears.
 
     - Default: 1.0 s. Keep 1.0 s, the value the protocol recommends.
-    - REST: `parameters.vad.backbufferDuration`.
   </Accordion>
 </AccordionGroup>
 
 ## Change the settings
 
-Every voice agent that uses the generation strategy gets the new values from its next call.
+On the platform, every voice agent that uses the generation strategy gets the new values from its next call. On the Realtime API, the values apply to the session you open with them.
 
 <Tabs>
   <Tab title="Dashboard">
@@ -100,8 +98,55 @@ Every voice agent that uses the generation strategy gets the new values from its
         <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
       </Step>
     </Steps>
+
+    | Setting | REST field |
+    | --- | --- |
+    | **Confidence Threshold** | `confidenceThreshold` |
+    | **Minimum Volume** | `minVolume` |
+    | **Speech Start Duration (s)** | `startDuration` |
+    | **Silence Until Speech End (s)** | `stopDuration` |
+    | **Pre-speech Buffer Duration (s)** | `backbufferDuration` |
+  </Tab>
+  <Tab title="Realtime API">
+    Send the values as `vad_configuration` in `InitializeSessionRequest`. The Realtime API applies no defaults there: a missing field is 0, and a `confidence_threshold` of 0 treats every sound as speech. Send all five fields, with durations as protobuf `Duration` messages:
+
+    ```json
+    {
+      "vadConfiguration": {
+        "confidenceThreshold": 0.5,
+        "minVolume": 0,
+        "startDuration": { "seconds": 0, "nanos": 300000000 },
+        "stopDuration": { "seconds": 0, "nanos": 400000000 },
+        "backbufferDuration": { "seconds": 1, "nanos": 0 }
+      }
+    }
+    ```
+
+    | Setting | Protobuf field |
+    | --- | --- |
+    | **Confidence Threshold** | `confidence_threshold` |
+    | **Minimum Volume** | `min_volume` |
+    | **Speech Start Duration (s)** | `start_duration` |
+    | **Silence Until Speech End (s)** | `stop_duration` |
+    | **Pre-speech Buffer Duration (s)** | `backbuffer_duration` |
+
+    On `{{defaultSpeechModel}}`, `SPEECH_STARTING` becomes `SPEECH` after `start_duration`, and `SPEECH_ENDING` becomes `SILENCE` after `stop_duration`.
   </Tab>
 </Tabs>
+
+## VAD on the preview model
+
+<Experimental />
+
+On `{{previewSpeechModel}}`, the service runs its own detector with its own values by default, so the settings above have no effect. On the platform, no setting changes this. On the Realtime API, `vad_configuration` is still required, and this experiment makes the preview model use it:
+
+```json
+{
+  "experiments": { "firered-vad:1": true }
+}
+```
+
+Experiments have no stability guarantee and may change or be removed without notice. The other keys are in [Experiments](/realtime/experiments).
 
 ## Interruptions on the two speech models
 

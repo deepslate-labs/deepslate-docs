@@ -132,11 +132,12 @@ The owner approved this design on 2026-12-15. New pages follow it; do not change
 
 ## Mintlify
 
-- Steps of a procedure stay in the page flow. Tabs only for language, SDK or coding agent variants, for "Dashboard" and "REST API" variants of a step on platform how-to pages, and for one tab per speech model where the two speech models differ. Accordions for items the reader picks from (settings, options, symptoms); never for a required step.
+- Steps of a procedure stay in the page flow. Tabs only for language, SDK or coding agent variants, for "Dashboard", "REST API" and "Realtime API" variants of a step, and for one tab per speech model where the two speech models differ. Accordions for items the reader picks from (settings, options, symptoms); never for a required step.
 - `<Steps>` for procedures. Cards only for links.
 - Mark an experimental option. If it is a whole accordion, add `className="ds-experimental"` to the `<Accordion>` and put `<ExperimentalNote />` (import from `/snippets/experimental-note.mdx`) as the first line of its body. Otherwise put `<Experimental />` (import from `/snippets/experimental.mdx`) as the first line of its section.
 - Callouts sparingly and never back to back: `<Note>` for skippable information, `<Warning>` for data loss, cost or security.
-- On platform how-to pages, a step with a dashboard click path and a REST equivalent gets a `<Tabs>` pair titled "Dashboard" and "REST API", so both readers see both. Use `<Visibility>` only for content that one audience does not need.
+- Explain a concept or setting once, on one page, for every integration path. Tabs per path ("Dashboard", "REST API", "Realtime API") hold only where and how to set it: a click path, a REST field, a protobuf field. They never explain the meaning again, and no second page explains it for another path.
+- On platform how-to pages, a step with a dashboard click path and a REST equivalent gets a `<Tabs>` pair titled "Dashboard" and "REST API", so both readers see both. Add a "Realtime API" tab when the same setting exists there. Use `<Visibility>` only for content that one audience does not need.
 - A REST method and path is an `<Endpoint method="GET" path="/api/v1/..." href="/api-reference/..." />` (import from `/snippets/endpoint.jsx`), never inline code. `href` is the endpoint's API reference page, so add no separate sentence linking to the reference. Place it below the sentence that introduces the request.
 - Internal links are root-relative (`/platform/sip-setup`). Link text says where the link goes. Generated files (`/llms.txt`, `/llms-full.txt`, `.md` pages) are not pages: write them as full URLs.
 - Every code block has a language tag and one introducing sentence. Samples are complete and runnable: imports, initialization, named placeholders such as `YOUR_API_KEY`, expected output. Use `example.com` for example URLs. Test every sample before publishing.
