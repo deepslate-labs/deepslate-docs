@@ -60,7 +60,7 @@ Every page declares one type in frontmatter (`type:`) and follows its skeleton. 
 | `overview` | route the reader | one tagline; card grids with icons and one-line subtitles (paths, coding agents, SDKs, trust); no table, no paragraphs |
 | `quickstart` | first working result on one path | prerequisites; numbered steps with one action each; complete runnable sample; expected output; "Next steps" with 2 to 4 links |
 | `how-to` | finish one task | prerequisites; steps; constraints at the step they affect; verification; troubleshooting snippets |
-| `concept` | explain how something works | a diagram first; then at most 3 short sections of 2 to 3 sentences, keeping "because" and "so"; links to the how-to pages |
+| `concept` | explain how something works | a diagram first; then at most 3 short sections of 2 to 3 sentences, keeping "because" and "so"; "See also" with links to the how-to pages |
 | `reference` | look up a fact | tables and field lists; no narrative; every row complete on its own |
 | `troubleshooting` | get unstuck | accordion groups by area; each entry is one collapsed accordion whose title is the symptom, included from `snippets/troubleshooting/` |
 | `agent-entry` | set up a coding agent | copyable prompt; docs MCP URL; `AGENTS.md` snippet for the reader's repo; under 400 words |
@@ -103,7 +103,12 @@ Readers skim. Design every page for scanning first; put detail behind an expand.
 - Facts as labels and values go into a two-column table, never into a text block aligned with spaces. Code blocks are for what the reader copies: URLs, headers, commands, payloads.
 - Options, settings and choices with explanations: one `<Accordion>` per item with an `icon`, title of a few words, explanation inside. Group them with `<AccordionGroup>`.
 - Links to other pages that matter: `<Card>` with `icon` and a one-line subtitle, in `<Columns>`.
-- How parts relate: a Mermaid diagram, not prose. Lay it out top to bottom with at most about 8 nodes, and check that it is legible in the preview.
+- Link cards that close a page go under their own H2: `## Next steps` on quickstart and how-to pages, `## See also` on concept and reference pages. That heading does not count toward a page type's section limit.
+- Use the simplest element that carries the point: a sentence, then a list, then a table, then a diagram. Explain complex things simply; never dress a simple thing up.
+- Diagrams: add one only for what prose shows badly: messages between several actors over time, branching with different consequences, or how components connect. A diagram that restates a list, a linear flow or the surrounding prose is cut.
+- Pick the Mermaid type by purpose: `sequenceDiagram` for exchanges over time, `stateDiagram-v2` for lifecycles, `flowchart` for branching or components. Lay flowcharts out top to bottom with at most about 8 nodes.
+- One question per diagram. Every node is named in the reader's terms, every arrow is labelled unless the direction alone says it, and colour or shape never carries meaning (Mintlify ignores theme overrides). If it would need a legend, split it.
+- Introduce every diagram with a sentence. Inside it, set `accTitle` and an `accDescr` that states what the diagram conveys, not that a diagram exists. Check it in the preview in light and dark mode.
 - Show an example instead of describing a format. Put the example value in a code block, not in a table header.
 - Keep sentences readable: at most one code span and one bold label per sentence. A dashboard click path may name its labels in one sentence ("click **Bots**, then **New Bot**"). When a sentence would need several field names or values, move them into a two-column table below it, or into a small code block if the reader copies them.
 - Icons are Font Awesome names (`phone`, `wave-square`, `robot`). Use one per card or accordion; pick icons that tell items apart.

@@ -22,34 +22,61 @@ keywords:
   - "bot"
 ---
 
-Opal is Deepslate's family of speech-to-speech models. A chained voice agent passes the caller's audio through a transcription model before a text model decides what to say; Opal listens to the audio itself.
+Opal is Deepslate's family of speech-to-speech models. Most voice agents chain three models. Speech-to-text (STT) writes down what the caller said, a large language model (LLM) answers that transcript, and text-to-speech (TTS) reads the answer out. Opal does the first two jobs in one model that listens to the audio.
 
 ```mermaid
 flowchart TB
-    subgraph chain["Chained voice agent"]
-        a1(["Caller audio"]) --> stt["Transcription model"]
-        stt -->|transcript| llm["Text model"]
-        llm -->|reply text| v1["Voice"]
+    accTitle: Cascading pipeline and Opal
+    accDescr: A cascade turns caller audio into a transcript with STT, answers it with an LLM and speaks the reply with TTS. Opal takes the caller audio directly and hands its reply text to TTS.
+    subgraph cascade["Cascading pipeline"]
+        a1(["Caller audio"]) --> stt["STT"]
+        stt -->|transcript| llm["LLM"]
+        llm -->|reply text| tts1["TTS"]
     end
     subgraph s2s["Opal"]
-        a2(["Caller audio"]) --> opal["Opal<br/>hears the caller, decides what to say"]
-        opal -->|reply text| v2["Voice"]
+        a2(["Caller audio"]) --> opal["Opal"]
+        opal -->|reply text| tts2["TTS"]
     end
 ```
 
-In both, the voice you choose speaks the reply: a Deepslate voice, your own cloned voice or an ElevenLabs voice. On the [Artificial Analysis speech-to-speech leaderboard](https://artificialanalysis.ai/speech-to-speech), Opal has the shortest time to first audio of any model from a European provider.
+On the [Artificial Analysis speech-to-speech leaderboard](https://artificialanalysis.ai/speech-to-speech), Opal has the shortest time to first audio of any model from a European provider.
 
-## What Opal hears
+## Compared with a cascade
 
-A transcript keeps the words and drops how they were said. Because Opal listens to the audio, it hears tone, hesitation and emphasis, so its reply can react to a caller who sounds unsure. Opal does not classify, score or store emotions, and it does not identify people by their voice.
+| | Cascading pipeline | Opal |
+|---|---|---|
+| Model input | Transcript | Caller audio |
+| Models before TTS | 2 | 1 |
+| Tone and hesitation | Dropped | Heard |
+| Misheard word | Passed to the LLM | No transcript |
+| Interruptions | Voice activity detection | Opal decides on preview |
 
-## Where a misheard word goes
+Because Opal hears how something is said, its replies can react to a caller who sounds unsure. It doesn't classify, score or store emotions, and it doesn't identify people by their voice. [Compliance](/intro/compliance) covers what that means under the EU AI Act.
 
-In a chain, the text model sees only the transcript, so a word the transcription model gets wrong becomes part of the question the text model answers. Opal has no transcript in that path, so its reply rests on the audio it heard. The transcript under **Sessions** comes from a separate transcription model for your records and can differ from what Opal understood.
+<Note>
+The transcript under **Sessions** comes from a separate transcription model that runs alongside Opal. It can differ from what Opal understood.
+</Note>
 
 ## Interruptions
 
-In a chain, the model that decides what to say never hears the audio, so voice activity detection alone decides whether the caller interrupts. On `{{previewSpeechModel}}`, Opal hears the caller talk over the agent and decides itself whether the agent stops, answers right away, answers after its sentence or carries on.
+A cascade leaves interruptions to voice activity detection, because its LLM never hears the caller. On `{{previewSpeechModel}}`, Opal turns the agent's voice down while it listens, then reacts to what the caller said:
+
+| Caller | Agent |
+|---|---|
+| "Mhm", "yeah", a laugh | Keeps going |
+| Needs a reply, little of the reply left | Finishes, then answers |
+| Needs a reply, much of the reply left | Stops and answers |
+| "Wait", or keeps talking | Stops and listens |
+| Was still finishing their own sentence | Stops at once |
+
+## Voices
+
+Opal replies in text and TTS speaks it, which is what lets you pick any voice: a Deepslate voice, your own clone or ElevenLabs. Because the voice runs through Deepslate, you get two things a separate TTS can't give you:
+
+- The service knows which word the caller is hearing, so the conversation history ends where the caller cut in.
+- On `{{previewSpeechModel}}`, a Deepslate voice or your clone reads [numbers, dates and prices](/platform/system-prompt#write-numbers-for-the-voice) the way Opal meant them.
+
+## See also
 
 <Columns cols={2}>
   <Card title="Speech Models" icon="code-branch" href="/intro/models">
