@@ -1,0 +1,95 @@
+---
+title: "Building Blocks"
+description: "How voice agents, phone numbers and generation strategies fit together."
+type: "concept"
+keywords:
+  - "voice agent"
+  - "inbound voice agent"
+  - "outbound voice agent"
+  - "generation strategy"
+  - "Model"
+  - "LLM Extensions"
+  - "planned call"
+  - "assistants"
+  - "agents"
+  - "llm-generation-strategies"
+  - "sessions-planned"
+  - "bot"
+  - "inbound bot"
+  - "outbound bot"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+---
+
+A voice agent answers or places phone calls on the platform. It uses a phone number from your SIP credentials and a [generation strategy](/platform/generation-strategies) for its speech model and voice.
+
+```mermaid
+flowchart TB
+    accTitle: How voice agents, phone numbers and generation strategies connect
+    accDescr: Phone numbers belong to SIP credentials. A phone number routes inbound calls to an inbound voice agent, and outbound voice agents place their calls from one, one per planned call. Each voice agent has its own prompt, tools and event hooks and uses a generation strategy, which holds the speech model and speaks with a voice.
+    sip["SIP credentials"]
+    num["Phone number"]
+    plan["Planned call"]
+    inb["Inbound voice agent<br/><i>prompt, tools, event hooks</i>"]
+    outb["Outbound voice agent<br/><i>prompt, tools, event hooks</i>"]
+    gs["Generation strategy<br/><i>speech model</i>"]
+    voice["Voice"]
+    sip -->|holds| num
+    num -->|inbound calls| inb
+    num ---|outbound calls| outb
+    plan -->|is dialed by| outb
+    inb -->|uses| gs
+    outb -->|uses| gs
+    gs -->|speaks with| voice
+```
+
+## Inbound and outbound voice agents
+
+A voice agent is either inbound or outbound, and you choose the direction when you create it. In the REST API, inbound voice agents are the `assistants` resource and outbound voice agents the `agents` resource.
+
+<Columns cols={2}>
+  <Card title="Inbound" icon="phone-arrow-down-left" href="/platform/answer-calls">
+    Answers every call to its phone number.
+  </Card>
+
+  <Card title="Outbound" icon="phone-arrow-up-right" href="/platform/place-calls">
+    Places one call per planned call, with per-call parameters.
+  </Card>
+</Columns>
+
+## Shared and own parts
+
+Prompt, tools and event hooks belong to one voice agent. Phone numbers and generation strategies are shared, so one change can reach several voice agents.
+
+- A phone number rings at most one inbound voice agent. Any number of outbound voice agents can call from it.
+- An inbound voice agent without a phone number takes only browser test calls.
+- A change to a generation strategy reaches every voice agent that uses it from its next call.
+
+## See also
+
+<Columns cols={3}>
+  <Card title="System Prompt" icon="pen-to-square" href="/platform/system-prompt">
+    Write the prompt and the greeting.
+  </Card>
+
+  <Card title="Generation Strategies" icon="sliders" href="/platform/generation-strategies">
+    Speech model, voice and turn taking.
+  </Card>
+
+  <Card title="Choose a Voice" icon="waveform-lines" href="/platform/voices">
+    Pick or clone the voice.
+  </Card>
+
+  <Card title="Custom Tools" icon="screwdriver-wrench" href="/platform/tools">
+    Let the voice agent call your API.
+  </Card>
+
+  <Card title="Call Events" icon="bell" href="/platform/call-events">
+    Get call events on your server.
+  </Card>
+
+  <Card title="Connect a Phone Number" icon="phone" href="/platform/sip-setup">
+    Connect a number from your SIP provider.
+  </Card>
+</Columns>

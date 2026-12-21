@@ -88,7 +88,7 @@
           {
             "group": "Voice agents",
             "pages": [
-              "platform/voice-agents",
+              "platform/building-blocks",
               "platform/generation-strategies",
               "platform/system-prompt",
               "platform/prompt-variables",
@@ -514,6 +514,10 @@
     {
       "source": "/intro/opal-v3",
       "destination": "/intro/models"
+    },
+    {
+      "source": "/platform/voice-agents",
+      "destination": "/platform/building-blocks"
     },
     {
       "source": "/",
