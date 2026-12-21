@@ -15,6 +15,13 @@
     }
   },
   "favicon": "/favicon.svg",
+  "errors": {
+    "404": {
+      "redirect": false,
+      "title": "Page not found",
+      "description": "Check the URL or search the Deepslate docs."
+    }
+  },
   "seo": {
     "organization": {
       "name": "Deepslate",

@@ -14,9 +14,8 @@ keywords:
   - "bot"
 ---
 
-import Experimental from "/snippets/experimental.mdx";
-
 The `experiments` map in `InitializeSessionRequest` turns experimental features on or off by key. In the SDKs, it is the `experiments` option. Experiments may change or disappear without notice.
+
 On the preview model, the value `false` switches an experiment off. This message turns off the lowered volume on interruptions:
 
 ```json inline
@@ -24,8 +23,6 @@ On the preview model, the value `false` switches an experiment off. This message
 ```
 
 ## Defaults on the preview model
-
-<Experimental />
 
 The preview model turns these experiments on when the `experiments` map leaves them out, unless the deployment sets its own list:
 
@@ -47,8 +44,6 @@ split-first-chunk:1
 On by default, `firered-vad:1` runs with the service's own VAD values. Sent as `true`, it runs with your VAD values instead. [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model) shows the message.
 
 ## Experiment keys on the preview model
-
-<Experimental />
 
 | Key | Preview behavior |
 | --- | --- |

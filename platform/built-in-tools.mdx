@@ -25,7 +25,7 @@ keywords:
 
 import BuiltInToolNeverTriggers from "/snippets/troubleshooting/built-in-tool-never-triggers.mdx";
 import TransferFails from "/snippets/troubleshooting/transfer-fails.mdx";
-import ExperimentalNote from "/snippets/experimental-note.mdx";
+import Experimental from "/snippets/experimental.mdx";
 
 Built-in tools run inside the platform, so no endpoint of yours is involved. Under **LLM Extensions**, click **Add Extension** and pick the tool type. On the REST API, add an item to `extensions`:
 
@@ -131,7 +131,7 @@ The **Tool Description** (`description`) tells the speech model when to use the 
   </Accordion>
 
   <Accordion title="stt_query: read the last caller message" icon="flask" className="ds-experimental">
-    <ExperimentalNote />
+    <Experimental />
 
     Lets the voice agent read a speech-to-text transcript of the caller's last message, for example to check a spelled name.
 
@@ -144,7 +144,7 @@ The **Tool Description** (`description`) tells the speech model when to use the 
   </Accordion>
 
   <Accordion title="think: reason before answering" icon="brain" className="ds-experimental">
-    <ExperimentalNote />
+    <Experimental />
 
     Lets the voice agent run a hidden reasoning step before it answers. The caller does not hear it.
 
