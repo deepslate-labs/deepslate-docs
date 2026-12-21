@@ -22,17 +22,26 @@ keywords:
   - "KI-Telefonassistent"
 ---
 
-A voice agent answers or places phone calls on the platform. It combines a phone number and a [generation strategy](/platform/generation-strategies) with its own prompt, tools and event hooks.
+A voice agent answers or places phone calls on the platform. Its prompt, tools and event hooks are its own, while several voice agents can share one [generation strategy](/platform/generation-strategies).
 
 ```mermaid
 flowchart TB
-    num["Phone number"] --> va["Voice agent"]
-    va --> prompt["Prompt and greeting"]
-    va --> tools["Tools"]
-    va --> hooks["Event hooks"]
-    va --> gs["Generation strategy"]
-    gs --> model["Speech model"]
-    gs --> voice["Voice"]
+    accTitle: How the platform pieces connect
+    accDescr: SIP credentials hold phone numbers. A phone number routes its calls to one inbound voice agent, and outbound voice agents call from a phone number. Each voice agent has its own prompt, tools and event hooks and uses a generation strategy, which holds the speech model and a voice. An outbound voice agent dials one call per planned call.
+    sip["fa:fa-server SIP credentials"]
+    num["fa:fa-phone Phone number"]
+    inb["fa:fa-phone-arrow-down-left Inbound voice agent<br/>prompt, tools, event hooks"]
+    outb["fa:fa-phone-arrow-up-right Outbound voice agent<br/>prompt, tools, event hooks"]
+    plan["fa:fa-calendar Planned call"]
+    gs["fa:fa-sliders Generation strategy<br/>speech model"]
+    voice["fa:fa-waveform-lines Voice"]
+    sip -->|holds| num
+    num -->|routes calls to one| inb
+    outb -->|calls from| num
+    plan -->|is dialed by| outb
+    inb -->|uses| gs
+    outb -->|uses| gs
+    gs -->|speaks with| voice
 ```
 
 ## Inbound and outbound voice agents
@@ -51,7 +60,7 @@ A voice agent is either inbound or outbound, and you choose the direction when y
 
 ## What one voice agent owns
 
-Prompt, tools and event hooks belong to one voice agent. Several voice agents can share one generation strategy, so a change to the strategy reaches all of them from their next call.
+A change to a shared generation strategy reaches every voice agent that uses it from its next call.
 
 <Columns cols={3}>
   <Card title="Prompt and Greeting" icon="pen-to-square" href="/platform/system-prompt">

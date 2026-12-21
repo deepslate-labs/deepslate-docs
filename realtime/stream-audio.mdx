@@ -126,16 +126,28 @@ A reply streams as a sequence of messages. Play the audio chunks in the order th
 
 ## Stop playback when the caller interrupts
 
-When the caller speaks over a reply, the service tells your client what to do with playback. The two speech models differ at this step.
+When the caller speaks over a reply, the service tells your client what to do with playback. On `{{defaultSpeechModel}}`, it sends `PlaybackClearBuffer` and your client drops the queued audio.
 
-| Speech model | Message | Your client |
-| --- | --- | --- |
-| `{{defaultSpeechModel}}` | `PlaybackClearBuffer` | drops queued audio |
-| `{{previewSpeechModel}}` | `PlaybackDuck`, `ducked: true` | lowers the volume |
-| `{{previewSpeechModel}}` | `PlaybackClearBuffer` | drops queued audio |
-| `{{previewSpeechModel}}` | `PlaybackDuck`, `ducked: false` | restores the volume |
+On `{{previewSpeechModel}}`, the service turns the reply down first and cuts it only if it decides to:
 
-On `{{previewSpeechModel}}`, the clear only follows if the service decides to cut the reply, and the volume restore always follows. The public protobuf file describes the default speech model and does not contain `PlaybackDuck` yet. To decode it, add the message to your copy of the file as field 23 of `ClientBoundMessage`:
+```mermaid
+sequenceDiagram
+    accTitle: Interruption messages on the preview speech model
+    accDescr: When the caller speaks over a reply, the service sends PlaybackDuck with ducked true and the client lowers the volume. If the service cuts the reply, PlaybackClearBuffer follows and the client drops queued audio. PlaybackDuck with ducked false always follows, and the client restores the volume.
+    participant S as Realtime API
+    participant C as Your client
+    Note over S,C: Caller speaks over the reply
+    S->>C: PlaybackDuck, ducked true
+    Note over C: Lowers the volume
+    opt Service cuts the reply
+        S->>C: PlaybackClearBuffer
+        Note over C: Drops queued audio
+    end
+    S->>C: PlaybackDuck, ducked false
+    Note over C: Restores the volume
+```
+
+The public protobuf file describes the default speech model and does not contain `PlaybackDuck` yet. To decode it, add the message to your copy of the file as field 23 of `ClientBoundMessage`:
 
 ```protobuf
 message PlaybackDuck {

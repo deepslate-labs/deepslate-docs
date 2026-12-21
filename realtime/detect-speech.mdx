@@ -21,17 +21,6 @@ keywords:
 
 The VAD API detects speech in an audio stream and reports when it starts and stops. It runs no speech model, no voice and no transcription, so you can drive your own pipeline from its events.
 
-```mermaid
-sequenceDiagram
-    participant C as Your client
-    participant S as VAD API
-    C->>S: InitializeSessionRequest
-    S-->>C: SessionReady
-    C->>S: Audio as UserInput, in real time
-    S-->>C: VadStateEvent on every state change
-    C->>S: Close the WebSocket
-```
-
 ## Prerequisites
 
 - An API key, your vendor id and your organization id, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api).

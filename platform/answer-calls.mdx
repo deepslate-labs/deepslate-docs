@@ -77,6 +77,8 @@ The platform answers only after the speech model is ready. Until then, the calle
 
 ```mermaid
 flowchart TD
+    accTitle: When the platform answers a call
+    accDescr: A call is answered only if its number has an inbound voice agent, the balance is above zero, the organization is below its concurrency limit and the speech model is ready in time. Otherwise it rings out or is rejected.
     A["Call to your number"] --> B["Number assigned to an inbound voice agent?"]
     B -- No --> N["Not answered, ends after about {{ringTimeMinutes}} minutes"]
     B -- Yes --> C["Balance above zero?"]

@@ -32,6 +32,25 @@ Voice activity detection (VAD) decides when the caller starts and stops speaking
 
 ## VAD settings
 
+The detector moves the caller between four states. The settings below decide when a sound counts as speech and how long each step waits.
+
+```mermaid
+stateDiagram-v2
+    accTitle: VAD states and the settings that move them
+    accDescr: Sound that counts as speech moves Silence to Speech starting. If it lasts the Speech Start Duration it becomes Speech, otherwise it falls back to Silence. When the caller goes quiet, Speech becomes Speech ending, which returns to Speech if the caller speaks again or to Silence after the Silence Until Speech End duration, which ends the turn.
+    state "Silence" as Q
+    state "Speech starting" as S
+    state "Speech" as P
+    state "Speech ending" as E
+    [*] --> Q
+    Q --> S: sound counts as speech
+    S --> Q: stops too early
+    S --> P: lasts Speech Start Duration
+    P --> E: caller goes quiet
+    E --> P: caller speaks again
+    E --> Q: quiet for Silence Until Speech End, turn ends
+```
+
 Change one setting at a time and test after each change. Durations are in seconds.
 
 <AccordionGroup>

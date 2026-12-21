@@ -68,15 +68,31 @@ The **Tool Description** (`description`) tells the speech model when to use the 
 
     - Without a description, the tool is not loaded and the call runs without it.
     - `sipTarget` is fixed per tool, and the speech model cannot choose another one. For several destinations, add one tool each.
-    - A plain number in `sipTarget` is dialed through your SIP trunk. A full SIP address such as `sip:support@example.com` is used as is.
-    - The platform places a second call through the same SIP credentials and keeps both calls open until the end. Your trunk carries two calls for the rest of the conversation.
-    - The transferred party sees the voice agent's number on sipgate trunks, and never the original caller's number.
-    - `redirectTimeoutSeconds` is the answer timeout, from {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds.
-    - The transfer completes when the target answers. The voice agent then leaves the call, the session ends and billing stops. The bridged call no longer counts against the organization limit or the per-credentials limit.
-    - The platform dials a plain number in `sipTarget` as given and converts nothing, as for planned calls.
-    - If nobody answers in time, or the target declines or cannot be reached, the voice agent stays on the call.
-    - While the target rings, the caller hears the voice agent or the hold sound.
+    - A plain number in `sipTarget` is dialed through your SIP trunk as given, with no conversion, as for planned calls. A full SIP address such as `sip:support@example.com` is used as is.
     - The tool works only on calls through a SIP number.
+
+    The platform transfers the caller by placing a second call through the same SIP credentials:
+
+    ```mermaid
+    sequenceDiagram
+        accTitle: Call transfer with redirect_sip
+        accDescr: The voice agent places a second call to the target while the caller hears the agent or the hold sound. If the target answers in time, the agent leaves, the session ends and the caller talks to the target. Otherwise the agent stays on the call.
+        participant C as Caller
+        participant A as Voice agent
+        participant T as Transfer target
+        A->>T: Second call through your SIP trunk
+        A-->>C: Voice agent or hold sound while it rings
+        alt Target answers within redirectTimeoutSeconds
+            Note over A: Leaves the call, session ends, billing stops
+            Note over C,T: Calls bridged, caller talks to the target
+        else No answer, declined or unreachable
+            A-->>C: Voice agent stays on the call
+        end
+    ```
+
+    - `redirectTimeoutSeconds` is the answer timeout, from {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds.
+    - Both calls stay open until the end, so your trunk carries two calls for the rest of the conversation. The bridged call no longer counts against the organization limit or the per-credentials limit.
+    - The transferred party sees the voice agent's number on sipgate trunks, and never the original caller's number.
   </Accordion>
 
   <Accordion title="number_availability: check the caller number" icon="id-card">

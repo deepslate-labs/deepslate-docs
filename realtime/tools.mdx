@@ -27,15 +27,19 @@ On the Realtime API, your client defines the tools and runs them; the speech mod
 
 ## How a tool call runs
 
-Three messages carry a tool call:
+Your client sends its tools once with `UpdateToolDefinitionsRequest`. When the speech model calls one, the exchange looks like this:
 
-| Message | Direction | Carries |
-| --- | --- | --- |
-| `UpdateToolDefinitionsRequest` | To the service | Name, description and JSON Schema per tool |
-| `ToolCallRequest` | To your client | A tool call with a call id |
-| `ToolCallResponse` | To the service | The result, with the same call id |
-
-The reply that contains the call can carry a short sentence, such as "Let me check that for you." The answer that uses the result comes in a new reply.
+```mermaid
+sequenceDiagram
+    accTitle: A tool call on the Realtime API
+    accDescr: The service may speak a short lead-in, then sends ToolCallRequest with an id. Your client runs the tool and sends ToolCallResponse with the same id, and the speech model answers in a new reply.
+    participant C as Your client
+    participant S as Realtime API
+    S-->>C: Optional lead-in, such as "Let me check that"
+    S->>C: ToolCallRequest with an id
+    C->>S: ToolCallResponse with the same id
+    S-->>C: New reply that uses the result
+```
 
 ## Define the tools
 

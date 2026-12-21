@@ -182,6 +182,8 @@ The diagram shows how the plan and its linked session change state.
 
 ```mermaid
 stateDiagram-v2
+    accTitle: Planned call states
+    accDescr: A planned call goes from Unplanned to Planned, waits for its dialing conditions, is dialed once, and its session ends as Finished if answered or Failed if busy, declined or unanswered.
     state "Unplanned" as U
     state "Planned" as P
     state "Executed, session Running" as R

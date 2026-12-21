@@ -28,7 +28,18 @@ keywords:
 
 import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
 
-Phone calls and Realtime API sessions both appear under **Sessions**. Phone calls follow the voice agent's **Record calls** setting; Realtime API sessions follow the organization's **Data retention** settings.
+Phone calls and Realtime API sessions both appear under **Sessions**. Which setting decides what a session keeps depends on its speech model and on how it started.
+
+```mermaid
+flowchart TB
+    accTitle: Which setting decides what a session keeps
+    accDescr: Sessions on the preview speech model keep their full data for training, whatever else is set. Phone calls through a voice agent keep chat history and timeline and record only if Record calls is on. Realtime API sessions follow the organization's Data retention settings, which retention headers override per session.
+    s["New session"] --> p["On {{previewSpeechModel}}?"]
+    p -->|yes| full["Full data kept and used for training"]
+    p -->|no| c["Phone call through a voice agent?"]
+    c -->|yes| rec["Chat history and timeline kept<br/>recording only with Record calls"]
+    c -->|no| org["Organization settings<br/>retention headers override them"]
+```
 
 ## Prerequisites
 

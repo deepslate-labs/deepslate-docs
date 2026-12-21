@@ -23,6 +23,8 @@ A browser or app never connects to the Realtime API directly. The API key has ad
 
 ```mermaid
 flowchart TB
+  accTitle: Where the API key lives
+  accDescr: The browser or app sends audio to your server, which holds the API key and talks to Opal. The app never reaches the Realtime API directly.
   app["Browser or mobile app"]
   server["Your server<br/>holds the API key"]
   opal["Opal on the Realtime API"]

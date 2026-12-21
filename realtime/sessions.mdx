@@ -22,6 +22,8 @@ A Realtime API session is one conversation on one WebSocket. Your client opens i
 
 ```mermaid
 sequenceDiagram
+    accTitle: Realtime API session lifecycle
+    accDescr: Your client connects and initializes the session, streams caller audio, receives replies and tool call requests, answers tool calls, and closes the WebSocket to end the session.
     participant C as Your client
     participant S as Realtime API
     C->>S: Connect and send InitializeSessionRequest
