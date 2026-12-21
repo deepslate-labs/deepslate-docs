@@ -36,8 +36,7 @@
             "group": "Start",
             "pages": [
               "intro/overview",
-              "intro/coding-agents",
-              "intro/agent-setup"
+              "intro/coding-agents"
             ]
           },
           {
