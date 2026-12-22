@@ -1,77 +1,136 @@
 ---
-title: 'API Reference'
-description: 'Deepslate REST API for managing voice AI assistants and agents'
+title: "REST API Conventions"
+description: "Base URL, authentication and conventions of the Deepslate REST API."
+type: "reference"
+keywords:
+  - "REST API"
+  - "API reference"
+  - "base URL"
+  - "authentication"
+  - "bearer token"
+  - "API key"
+  - "API token"
+  - "vendor id"
+  - "organization id"
+  - "pagination"
+  - "sort"
+  - "assistants"
+  - "agents"
+  - "Schnittstelle"
+  - "API-Schlüssel"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
 ---
+
+The REST API manages voice agents, generation strategies, voices, planned calls, sessions and telephony on the platform. Conversations themselves stream over the [Realtime API](/api-reference/realtime).
 
 ## Base URL
 
-```
-https://app.deepslate.eu
+Use this base URL for endpoints under `/api/v1`. Generation strategy endpoints exist under both `/api/v1` and `/api/v2`. Use the version shown in the endpoint reference.
+
+```text inline
+{{restApiBaseUrl}}
 ```
 
 ## Authentication
 
-All API endpoints require Bearer token authentication:
+Send an API key as a bearer token with every request. You create API keys on the **API Keys** page of the dashboard, as described in [API Keys](/intro/api-keys).
 
-```bash
-curl -X GET "https://app.deepslate.eu/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants" \
-  -H "Authorization: Bearer YOUR_API_TOKEN"
+```bash wrap
+curl "{{restApiBaseUrl}}/vendors/YOUR_VENDOR_ID/organizations/YOUR_ORGANIZATION_ID/assistants" \
+  -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-## Response format
+An API key has admin access to its organization and has no scopes.
 
-JSON responses follow a consistent structure. Some endpoints return other content: the recording endpoints return `audio/mpeg`, the session event endpoint streams `text/event-stream`, and the delete endpoints for sessions and planned sessions return `204` with no body.
+## Vendor and organization ids
+
+Most REST resource paths include a vendor ID and an organization ID. The **API Keys** page shows both IDs.
+
+```text inline wrap
+{{restApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/...
+```
+
+[List Organizations](/api-reference/organizations/list) takes the vendor ID alone and returns the organizations you can access within that vendor.
+
+## Resources
+
+An inbound voice agent is the `assistants` resource, and an outbound voice agent is the `agents` resource. Each resource takes its own id parameter in the path.
+
+| Path segment | Resource | Id parameter |
+| --- | --- | --- |
+| `assistants` | Inbound voice agent | `assistantId` |
+| `agents` | Outbound voice agent | `agentId` |
+| `llm-generation-strategies` | Generation strategy | `strategyId` |
+| `voices` | Voice | `voiceId` |
+| `sessions-planned` | Planned call | `planId` |
+| `sessions` | Session | `sessionId` |
+| `sip/credentials` | SIP credentials | `sipCredentialsId` |
+| `phone-numbers` | SIP phone number | `phoneNumberId` |
+| `agents/{agentId}/tasks` | Task, deprecated | `taskId` |
+
+A generation strategy is what the dashboard calls a **Model**.
+
+## Pagination and sorting
+
+List endpoints take three query parameters. Pages count from `0`, and a page holds 20 items by default.
+
+```text inline
+?page=0&size=20&sort=name,asc
+```
+
+`sort` takes `property,asc` or `property,desc` and accepts several criteria. The default depends on the endpoint.
+
+| List endpoint | Default sort |
+| --- | --- |
+| Voice agents, generation strategies, organizations | `name,asc` |
+| SIP credentials | `hostname,asc` |
+| SIP phone numbers | `telephoneNumber,asc` |
+| Sessions, session messages, planned calls, deprecated tasks | `createdAt,desc` |
+| Voices | none |
+
+## Response envelope
+
+JSON responses wrap the result in `data`. A list response adds the page fields, as in this response shape for the request above.
 
 ```json
 {
   "success": true,
   "message": "Human-readable message",
-  "data": { },
+  "data": [],
+  "page": 0,
+  "size": 20,
+  "totalElements": 0,
+  "totalPages": 0,
   "timestamp": "2025-04-17T14:23:30Z",
   "traceId": "correlation-id"
 }
 ```
 
-### Paginated responses
+`message` and `traceId` are optional. Errors with a machine-readable code also include `detail`, which holds the code and its parameters. Some endpoints answer without the envelope.
 
-List endpoints return paginated data:
+| Endpoint | Response |
+| --- | --- |
+| Session recordings | `audio/mpeg`, ranges with `206` |
+| Session events | `text/event-stream` |
+| Delete session, delete planned call | `204`, no body |
+| Delete SIP credentials, delete SIP phone number | `200`, no body |
 
-```json
-{
-  "success": true,
-  "data": [],
-  "page": 0,
-  "size": 20,
-  "totalElements": 100,
-  "totalPages": 5,
-  "timestamp": "2025-04-17T14:23:30Z"
-}
-```
+## HTTP statuses
 
-## Pagination parameters
+Each endpoint page lists the statuses it returns. The causes of error statuses are in [Errors](/intro/errors#rest-api-errors).
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `page` | integer | 0 | Page number (0-indexed) |
-| `size` | integer | 20 | Items per page |
-| `sort` | string | Depends on the endpoint | Sort criteria, for example `name,desc` |
-
-## Path parameters
-
-All resource endpoints use UUID identifiers:
-- `vendorId` - Vendor identifier
-- `organizationId` - Organization identifier
-- `assistantId` - Assistant identifier
-- `agentId` - Agent identifier
-- `sessionId` - Session identifier
-- `planId` - Planned session identifier
-
-## Error responses
-
-| Status | Description                                                       |
-|--------|-------------------------------------------------------------------|
-| 400    | Bad Request - Invalid input data                                  |
-| 401    | Unauthorized - Invalid or missing token                           |
-| 403    | Forbidden - Insufficient permissions                              |
-| 404    | Not Found - Resource does not exist                               |
-| 409    | Conflict - Resource cannot be modified (e.g., dependencies exist) |
+| Status | Meaning |
+| --- | --- |
+| `200` | Success |
+| `201` | Planned call created |
+| `204` | Deleted, no body |
+| `206` | Part of a recording |
+| `400` | Invalid input |
+| `401` | Missing or invalid API key |
+| `403` | No permission |
+| `404` | Resource not found |
+| `409` | Planned call already dialed |
+| `416` | Recording range invalid |

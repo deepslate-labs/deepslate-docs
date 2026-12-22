@@ -1,0 +1,382 @@
+---
+title: "Errors"
+description: "Look up a handshake status, error code or close code."
+type: "reference"
+keywords:
+  - "errors"
+  - "error codes"
+  - "close codes"
+  - "SessionErrorNotification"
+  - "SessionErrorCode"
+  - "ERROR_CONFIGURATION"
+  - "1008"
+  - "1011"
+  - "400"
+  - "401"
+  - "402"
+  - "403"
+  - "404"
+  - "429"
+  - "Fehler"
+  - "Fehlercode"
+  - "Voicebot"
+  - "bot"
+---
+
+A Realtime API connection fails in one of two places: at the HTTP handshake, or inside the session with an error message and a WebSocket close code.
+
+## Realtime API handshake
+
+The platform refuses the WebSocket upgrade with one of these HTTP statuses. The response has no body.
+
+<AccordionGroup>
+  <Accordion title="400 Bad Request" icon="file-circle-xmark" id="handshake-400">
+    A data retention header is invalid. One of these is true:
+
+    - A header has a value other than `true` or `false`.
+    - Zero data retention is on, and the request also keeps audio or chat history.
+    - The request limits retention on `{{previewSpeechModel}}`.
+
+    ```text
+    X-Deepslate-Retain-Zero-Data
+    X-Deepslate-Retain-Audio
+    X-Deepslate-Retain-Chat-History
+    ```
+
+    Fix the headers before you retry. To keep audio or chat history, send `X-Deepslate-Retain-Zero-Data: false`.
+  </Accordion>
+
+  <Accordion title="401 Unauthorized" icon="key" id="handshake-401">
+    The API key is missing or invalid. Create a new key on **API Keys** and send it as `Authorization: Bearer YOUR_API_KEY`.
+  </Accordion>
+
+  <Accordion title="402 Payment Required" icon="wallet" id="handshake-402">
+    Your organization's balance is at or below zero. Top up on the **Billing** tab, then retry. See [Billing](/intro/billing#balance-at-zero).
+  </Accordion>
+
+  <Accordion title="403 Forbidden" icon="lock" id="handshake-403">
+    The platform does not allow this session. One of these is true:
+
+    - The URL asks for `{{previewSpeechModel}}`, which your organization has not enabled.
+    - A zero data retention or chat history header was sent without the zero data retention grant.
+    - Your organization is blocked.
+
+    To enable the preview model, open the organization's **General** tab. Enable it on the **Experiments** card. For the other two causes, email {{supportEmail}}.
+  </Accordion>
+
+  <Accordion title="404 Not Found" icon="circle-question" id="handshake-404">
+    The speech model at the end of the URL does not exist. Use one of these paths; without a model, the session uses the default speech model.
+
+    ```text
+    .../realtime
+    .../realtime/{{defaultSpeechModel}}
+    .../realtime/{{previewSpeechModel}}
+    ```
+  </Accordion>
+
+  <Accordion title="429 Too Many Requests" icon="users-slash" id="handshake-429">
+    Your organization reached its limit of concurrent sessions. Phone calls and Realtime API sessions count against the same limit.
+
+    Retry once a session has ended, or ask for a higher limit. See [Limits](/intro/limits#concurrent-sessions).
+  </Accordion>
+</AccordionGroup>
+
+## Errors inside a session
+
+Inside a session, the server sends `SessionErrorNotification` and then closes the WebSocket. No session continues after an error; to retry, open a new session.
+
+```json
+{
+  "error": {
+    "category": "ERROR_AUDIO",
+    "message": "audio input exceeded its rate limit",
+    "code": "SESSION_ERROR_CODE_AUDIO_THROTTLED"
+  }
+}
+```
+
+Message texts differ between the speech models and can change. Handle errors by category, and on the preview model also by code. Pick the speech model your session runs on:
+
+<Tabs>
+<Tab title="{{defaultSpeechModel}}">
+
+## Default speech model errors
+
+On `{{defaultSpeechModel}}`, the notification has a category and a message, and no `code` field.
+
+<AccordionGroup>
+  <Accordion title="ERROR_SESSION" icon="clock-rotate-left" id="v2-error-session">
+    - A request other than a ping arrived before `InitializeSessionRequest`. Close code `1008` follows.
+    - A second `InitializeSessionRequest` arrived. Close code `1008` follows.
+    - The idle timeout of {{idleTimeoutSeconds}} seconds ran out. The message is `session idle timeout`, and close code `1000` follows.
+
+    To avoid the idle timeout, send a ping every {{pingIntervalSeconds}} seconds. A ping before `InitializeSessionRequest` gets a pong and no error.
+  </Accordion>
+
+  <Accordion title="ERROR_CONFIGURATION" icon="sliders" id="v2-error-configuration">
+    `InitializeSessionRequest` is missing a required part or has an invalid value: audio line, VAD, inference settings, voice id or experiment.
+
+    - A missing field or a value out of range closes the session with `1007`.
+    - A hosted voice id the service does not know closes the session with `1008`.
+
+    Retry after fixing the configuration.
+  </Accordion>
+
+  <Accordion title="ERROR_PROTOCOL" icon="file-code" id="v2-error-protocol">
+    - A binary frame did not decode. Close code `1007` follows.
+    - The client sent a text frame. Close code `1003` follows.
+    - A tool response named an unknown call id or arrived while no tool call was open. Close code `1008` follows.
+
+    Retry after fixing the client.
+  </Accordion>
+
+  <Accordion title="ERROR_INFERENCE" icon="brain" id="v2-error-inference">
+    - The model run failed. Retry in a new session.
+    - The system prompt and the tools alone exceed the context window. Every reply fails, and close code `1011` follows. Shorten them; see [Limits](/intro/limits#realtime-api-sessions).
+  </Accordion>
+
+  <Accordion title="ERROR_AUDIO" icon="waveform-lines" id="v2-error-audio">
+    - Audio arrived faster than real time for too long. Close code `1008` follows. Fix the client; see [Limits](/intro/limits#realtime-api-sessions).
+    - The audio pipeline failed. Retry in a new session.
+  </Accordion>
+
+  <Accordion title="ERROR_TTS" icon="volume-xmark" id="v2-error-tts">
+    - Speech synthesis with a Deepslate voice failed. Retry in a new session.
+    - ElevenLabs refused the session before `SessionReady`. The message names the HTTP status ElevenLabs answered with, such as `403 Forbidden`. Fix the key, voice or account, then open a new session. Close code `1008` follows.
+  </Accordion>
+
+  <Accordion title="ERROR_INTERNAL" icon="server" id="v2-error-internal">
+    A failure inside the service, such as a worker that keeps failing. Close code `1011` follows. Retry in a new session.
+  </Accordion>
+</AccordionGroup>
+
+The close code and its reason tell what ended a session on `{{defaultSpeechModel}}`:
+
+| Close code | Reason | Cause |
+| --- | --- | --- |
+| `1000` | `session terminating` | Idle timeout |
+| `1003` | `text messages are not supported` | Text frame |
+| `1007` | `malformed frame` | Bad field or frame |
+| `1008` | `session failed` | Client fault |
+| `1011` | `session failed` | Service fault, context overflow |
+
+On `{{defaultSpeechModel}}`, a `UserInput` of 5 MiB gets no error. The server cuts it from the context, and the voice agent still replies.
+
+</Tab>
+<Tab title="{{previewSpeechModel}}">
+
+## Preview speech model errors
+
+On `{{previewSpeechModel}}`, every error also carries a stable code, finer than its category. New codes may be added; if your client does not know a code, act on its category.
+
+Each code below is written without its prefix `SESSION_ERROR_CODE_`.
+
+### Caused by your client
+
+Retrying the same request fails again. Fix the cause first.
+
+<AccordionGroup>
+  <Accordion title="NOT_INITIALIZED" icon="play" id="code-not-initialized">
+    A request arrived before `InitializeSessionRequest`.
+
+    - Category: `ERROR_SESSION`
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="ALREADY_INITIALIZED" icon="clone" id="code-already-initialized">
+    A second `InitializeSessionRequest` arrived.
+
+    - Category: `ERROR_SESSION`
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="BAD_PACKET" icon="box-open" id="code-bad-packet">
+    A request is out of place at this point, such as a tool response for an unknown call id.
+
+    - Category: `ERROR_PROTOCOL`
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="DESYNC" icon="code-compare" id="code-desync">
+    A request disagrees with the session's state, such as a tool response while no tool call is open.
+
+    - Category: `ERROR_PROTOCOL`
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="INVALID_CONFIGURATION" icon="sliders" id="code-invalid-configuration">
+    The session cannot run with this configuration, for example a missing required field or a sample rate of 0.
+
+    - Category: `ERROR_CONFIGURATION`
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="AUDIO_THROTTLED" icon="gauge-high" id="code-audio-throttled">
+    Audio arrived faster than real time for too long. See [Limits](/intro/limits#realtime-api-sessions).
+
+    - Category: `ERROR_AUDIO`
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="MALFORMED_FRAME" icon="file-circle-exclamation" id="code-malformed-frame">
+    A binary frame does not decode to a valid request.
+
+    - Category: `ERROR_PROTOCOL`
+    - Close code: `1007`
+  </Accordion>
+
+  <Accordion title="TEXT_FRAME" icon="font" id="code-text-frame">
+    The client sent a text frame. The protocol uses binary frames only.
+
+    - Category: `ERROR_PROTOCOL`
+    - Close code: `1003`
+  </Accordion>
+
+  <Accordion title="MESSAGE_TOO_LARGE" icon="weight-hanging" id="code-message-too-large">
+    A message is larger than the limit for its type. See [Limits](/intro/limits#preview-model-limits).
+
+    - Close code: `1009`
+  </Accordion>
+
+  <Accordion title="CLIENT_TOO_SLOW" icon="hourglass-half" id="code-client-too-slow">
+    More than {{previewSendBufferMaxMib}} MiB of server messages waited for your client to read them.
+
+    - Close code: `1008`
+
+    The close reason is `client too slow`.
+  </Accordion>
+
+  <Accordion title="CONFIGURATION_REJECTED" icon="ban" id="code-configuration-rejected">
+    The service cannot serve this configuration, such as a voice it does not know.
+
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="CREDENTIALS_REJECTED" icon="id-card" id="code-credentials-rejected">
+    A provider such as ElevenLabs rejected the credentials you sent.
+
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="VOICE_REJECTED" icon="microphone-slash" id="code-voice-rejected">
+    A provider rejected the voice, the voice model or the voice settings.
+
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="QUOTA_EXCEEDED" icon="coins" id="code-quota-exceeded">
+    The provider account behind your credentials ran out of credits or lacks the subscription.
+
+    - Close code: `1008`
+  </Accordion>
+
+  <Accordion title="FORMAT_REJECTED" icon="file-audio" id="code-format-rejected">
+    A provider cannot produce the requested output audio format.
+
+    - Close code: `1008`
+  </Accordion>
+</AccordionGroup>
+
+### Caused by the service
+
+Retrying in a new session can succeed. The message is a fixed text per code.
+
+<AccordionGroup>
+  <Accordion title="INFERENCE_FAILED" icon="brain" id="code-inference-failed">
+    The model run failed. If the system prompt and the tools alone exceed the context window, every reply fails this way.
+
+    - Category: `ERROR_INFERENCE`
+    - Close code: `1011`
+  </Accordion>
+
+  <Accordion title="TTS_FAILED" icon="volume-xmark" id="code-tts-failed">
+    Speech synthesis failed.
+
+    - Category: `ERROR_TTS`
+    - Close code: `1011`
+  </Accordion>
+
+  <Accordion title="WORKER_UNAVAILABLE" icon="plug-circle-xmark" id="code-worker-unavailable">
+    A worker of the service cannot be reached.
+
+    - Close code: `1011`
+  </Accordion>
+
+  <Accordion title="SERVICE_FAILED" icon="server" id="code-service-failed">
+    A service the session depends on failed.
+
+    - Close code: `1011`
+  </Accordion>
+
+  <Accordion title="INTERNAL" icon="bug" id="code-internal">
+    A failure inside the service.
+
+    - Category: `ERROR_INTERNAL`
+    - Close code: `1011`
+  </Accordion>
+</AccordionGroup>
+
+### Close codes on the preview model
+
+The close code tells which side ended the session.
+
+| Close code | Meaning |
+| --- | --- |
+| `1000` | Normal end |
+| `1002` | Socket read failed |
+| `1003` | Text frame |
+| `1007` | Frame not decodable |
+| `1008` | Client fault |
+| `1009` | Message too large |
+| `1011` | Service fault |
+
+A normal end follows `SessionEnded` with its reason: the idle timeout, a session limit or the end of the inactivity schedule. A close by your client is also answered with `1000`.
+
+<Accordion title="Message texts on the preview model" icon="message-lines" id="v3-messages">
+  Errors your client caused describe your input; values in braces stand for that part. Service errors carry a fixed text.
+
+  ```text lines
+  NOT_INITIALIZED          session is not initialized
+  ALREADY_INITIALIZED      session is already initialized
+  BAD_PACKET               bad packet: {detail}
+  DESYNC                   session desynchronized: {detail}
+  INVALID_CONFIGURATION    configuration error: {detail}
+                           missing field {path}
+                           unknown value {n} in field {path}
+                           value out of range in field {path}
+  AUDIO_THROTTLED          audio input exceeded its rate limit
+  MALFORMED_FRAME          malformed frame: {detail}
+  TEXT_FRAME               text messages are not supported
+  INFERENCE_FAILED         inference failed
+  TTS_FAILED               speech synthesis failed
+  WORKER_UNAVAILABLE       a worker of the service is unavailable
+  SERVICE_FAILED           a service the session depends on failed
+  INTERNAL                 internal error
+  ```
+
+  Provider refusals carry the provider's description of your input.
+</Accordion>
+
+</Tab>
+</Tabs>
+
+## REST API errors
+
+The REST API reports errors with an HTTP status. The OpenAPI spec defines no error body, so handle errors by status.
+
+| Status | Meaning |
+| --- | --- |
+| `400` | Invalid input |
+| `401` | Missing or invalid API key |
+| `403` | No permission |
+| `404` | Resource not found |
+| `409` | Planned call already dialed |
+| `416` | Recording range invalid |
+
+A `400` also comes back when the vendor id in the path does not own the organization, or when you delete a generation strategy that a voice agent still uses. A `409` means you tried to delete a planned call that was already dialed.
+
+## Find a session
+
+Support needs the session id to look up what happened. On the **Sessions** page, open the session and click its ID in the header to copy it.
+
+On `{{previewSpeechModel}}`, the Realtime API also sends the id in `SessionReady.session_id`. Log it when the session starts. To contact support, see [Get help](/intro/troubleshooting#get-help).

@@ -1,0 +1,181 @@
+---
+title: "Detect Speech"
+description: "Get speech start and stop events without a speech model."
+type: "how-to"
+keywords:
+  - "VAD"
+  - "VAD API"
+  - "voice activity detection"
+  - "speech detection"
+  - "VadStateEvent"
+  - "vad.proto"
+  - "turn detection"
+  - "vad_configuration"
+  - "stop_duration"
+  - "confidence_threshold"
+  - "Sprachaktivitätserkennung"
+  - "Spracherkennung"
+  - "Voicebot"
+  - "bot"
+---
+
+The VAD API detects speech in an audio stream and reports when it starts and stops. It runs no speech model, no voice and no transcription, so you can drive your own pipeline from its events.
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- Python 3.10 or later. The SDKs do not cover the VAD API, so the client uses protobuf bindings directly. {/* facts-ok */}
+- A WAV file with speech, 16 kHz mono 16-bit, saved as `speech.wav`.
+
+An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time, separate from its other sessions.
+
+## Set up the client
+
+<Steps>
+  <Step title="Install the packages">
+    Run these commands in an empty directory:
+
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install websockets protobuf grpcio-tools
+    ```
+  </Step>
+  <Step title="Generate the bindings">
+    Download the [VAD API protobuf file](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/vad.proto) into the directory, then generate `vad_pb2.py`:
+
+    ```bash
+    python -m grpc_tools.protoc -I. --python_out=. vad.proto
+    ```
+  </Step>
+  <Step title="Set your credentials">
+    ```bash
+    export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+    export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+    export DEEPSLATE_API_KEY="YOUR_API_KEY"
+    ```
+  </Step>
+  <Step title="Write the client">
+    Save this code as `detect.py`. It streams the file in 20 ms chunks at real time and prints every state change:
+
+    ```python detect.py lines wrap
+    import asyncio
+    import os
+    import wave
+    
+    import websockets
+    
+    import vad_pb2 as vad
+    
+    URL = (
+        "{{realtimeApiBaseUrl}}"
+        f"/vendors/{os.environ['DEEPSLATE_VENDOR_ID']}"
+        f"/organizations/{os.environ['DEEPSLATE_ORGANIZATION_ID']}/realtime/vad"
+    )
+    CHUNK_MS = 20
+    
+    
+    async def send_audio(ws, path):
+        with wave.open(path, "rb") as wav:
+            chunk_bytes = (
+                wav.getframerate() * CHUNK_MS // 1000 * wav.getsampwidth()
+            )
+            audio = wav.readframes(wav.getnframes())
+        audio += bytes(16000 * 2)
+        for packet_id, start in enumerate(
+            range(0, len(audio), chunk_bytes), start=1
+        ):
+            message = vad.ServiceBoundMessage(
+                user_input=vad.UserInput(
+                    packet_id=packet_id,
+                    audio_data=vad.AudioData(
+                        data=audio[start : start + chunk_bytes]
+                    ),
+                )
+            )
+            await ws.send(message.SerializeToString())
+            await asyncio.sleep(CHUNK_MS / 1000)
+        await ws.close()
+    
+    
+    async def main():
+        headers = {
+            "Authorization": f"Bearer {os.environ['DEEPSLATE_API_KEY']}"
+        }
+        audio_line = vad.AudioLineConfiguration(
+            sample_rate=16000,
+            channel_count=1,
+            sample_format=vad.SIGNED_16_BIT,
+        )
+        async with websockets.connect(
+            URL, additional_headers=headers
+        ) as ws:
+            init = vad.ServiceBoundMessage(
+                initialize_session_request=vad.InitializeSessionRequest(
+                    input_audio_line=audio_line,
+                    output_audio_line=audio_line,
+                    vad_configuration=vad.VadConfiguration(
+                        confidence_threshold=0.5,
+                        min_volume=0,
+                        start_duration=vad.Duration(nanos=300_000_000),
+                        stop_duration=vad.Duration(nanos=400_000_000),
+                        backbuffer_duration=vad.Duration(seconds=1),
+                    ),
+                )
+            )
+            await ws.send(init.SerializeToString())
+    
+            async for frame in ws:
+                message = vad.ClientBoundMessage()
+                message.ParseFromString(frame)
+                kind = message.WhichOneof("payload")
+                if kind == "session_ready":
+                    print("Session ready")
+                    asyncio.create_task(send_audio(ws, "speech.wav"))
+                elif kind == "vad_state_event":
+                    event = message.vad_state_event
+                    seconds = (
+                        event.session_time.seconds
+                        + event.session_time.nanos / 1e9
+                    )
+                    print(
+                        f"{seconds:6.2f}s  {vad.VadState.Name(event.from_state)} -> {vad.VadState.Name(event.to_state)}"
+                    )
+                elif kind == "error":
+                    print(
+                        f"{vad.SessionErrorCategory.Name(message.error.category)}: {message.error.message}"
+                    )
+    
+    
+    asyncio.run(main())
+    ```
+  </Step>
+</Steps>
+
+The client follows three rules of the VAD API:
+
+- The first message needs both `input_audio_line` and `output_audio_line`, although the VAD API sends no audio back. Without `output_audio_line`, the session ends with `ERROR_CONFIGURATION`.
+- The detector only moves on while audio arrives. To get the last change back to `SILENCE`, keep sending audio, or silence, after the speech ends.
+- Audio goes no faster than real time, as on the Realtime API.
+
+## Check the result
+
+Run `python detect.py`. Each line shows the session time and a state change; the times depend on your file:
+
+```text Output
+Session ready
+  0.27s  SILENCE -> SPEECH_STARTING
+  0.71s  SPEECH_STARTING -> SPEECH
+  0.77s  SPEECH -> SPEECH_ENDING
+  1.00s  SPEECH_ENDING -> SPEECH
+  3.76s  SPEECH -> SPEECH_ENDING
+  3.99s  SPEECH_ENDING -> SPEECH
+  4.46s  SPEECH -> SPEECH_ENDING
+  4.93s  SPEECH_ENDING -> SILENCE
+```
+
+`SPEECH_ENDING` back to `SPEECH` means a short pause inside the speech, shorter than `stop_duration`. Every field is in the [VAD API reference](/api-reference/vad).
+
+## VAD values
+
+The VAD API takes the same five `vad_configuration` values as a voice agent. What each value changes and which value to try first is in [Turn Taking](/platform/turn-taking#vad-settings).

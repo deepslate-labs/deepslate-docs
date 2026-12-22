@@ -1,0 +1,133 @@
+---
+title: "Compliance"
+description: "Answers for your security and data protection review of Deepslate."
+type: "reference"
+keywords:
+  - "compliance"
+  - "ISO 27001"
+  - "BSI C5"
+  - "certification"
+  - "DPA"
+  - "data processing agreement"
+  - "GDPR"
+  - "EU AI Act"
+  - "emotion recognition"
+  - "training"
+  - "security"
+  - "trust center"
+  - "hosting"
+  - "EU hosting"
+  - "data location"
+  - "subprocessors"
+  - "sub-processors"
+  - "ElevenLabs"
+  - "SIP provider"
+  - "Deepslate GmbH"
+  - "Rooms Technology GmbH"
+  - "AVV"
+  - "Auftragsverarbeitungsvertrag"
+  - "Unterauftragsverarbeiter"
+  - "Serverstandort"
+  - "Hosting in der EU"
+  - "DSGVO"
+  - "TOM"
+  - "Zertifizierung"
+  - "KI-Verordnung"
+  - "Emotionserkennung"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+Deepslate keeps its certificates, its subprocessor list and its published compliance documents in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566).
+
+## Certifications and documents
+
+<AccordionGroup>
+  <Accordion title="Is Deepslate ISO 27001 certified?" icon="certificate">
+    Yes, Deepslate is ISO 27001 certified. For your security review, download the certificate and check its scope in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566).
+  </Accordion>
+
+  <Accordion title="Does Deepslate have a BSI C5 attestation?" icon="file-circle-xmark">
+    No, Deepslate holds no BSI C5 attestation. Deepslate is ISO 27001 certified, and the certificate is in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566).
+  </Accordion>
+
+  <Accordion title="How do I get a data processing agreement?" icon="file-signature">
+    Email {{contactEmail}} and ask for the data processing agreement (German: AVV). You find Deepslate's published compliance documents in the [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566).
+
+    Under the agreement, Deepslate:
+
+    - reports a personal data breach to you without undue delay.
+    - announces a new or replaced subprocessor at least 14 days in advance.
+  </Accordion>
+
+  <Accordion title="Which company signs the contract?" icon="building">
+    Deepslate GmbH signs both your contract and the data processing agreement. The company was formerly named Rooms Technology GmbH. Agreements and invoices under that name belong to the same company.
+  </Accordion>
+</AccordionGroup>
+
+## Data location and subprocessors
+
+<AccordionGroup>
+  <Accordion title="Where is my data processed?" icon="earth-europe">
+    Deepslate processes your data in the EU. The platform runs on servers in Germany, and the Opal speech models run on servers in Finland.
+
+    Services you connect yourself, such as your SIP provider or your own ElevenLabs account, process data under your contract with them.
+  </Accordion>
+
+  <Accordion title="Who are the subprocessors?" icon="sitemap">
+    The [Deepslate trust center](https://app.secfix.com/trust/deepslate/f207a99194a140f7afef056e5f481566) lists every current subprocessor. Under the data processing agreement, you hear about a new or replaced subprocessor at least 14 days in advance.
+  </Accordion>
+
+  <Accordion title="What does my own ElevenLabs key share?" icon="cloud">
+    On the Realtime API, Deepslate sends the text your voice agent speaks to ElevenLabs, under your ElevenLabs account. Your ElevenLabs terms therefore apply to that text. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api).
+  </Accordion>
+
+  <Accordion title="Does my SIP provider handle calls?" icon="phone">
+    Yes, your phone calls run through the SIP provider you connect to the platform. Your contract with that provider covers its handling of the calls. See [Connect a Phone Number](/platform/sip-setup).
+  </Accordion>
+
+  <Accordion title="Can I stop Deepslate from storing call content?" icon="shield-halved">
+    The answer depends on how the call reaches Deepslate:
+
+    - **Realtime API sessions:** yes, with zero data retention, which Deepslate enables for your organization on request.
+    - **Phone calls through a voice agent:** you can switch off the recording, but the chat history is always kept.
+
+    Sessions on the preview speech model are always stored. See [Data Retention](/intro/data-retention).
+  </Accordion>
+</AccordionGroup>
+
+## Speech model
+
+<AccordionGroup>
+  <Accordion title="Does Deepslate train on my calls?" icon="graduation-cap">
+    No, Deepslate does not train on your calls.
+
+    The one exception is the preview speech model `{{previewSpeechModel}}`. Deepslate stores sessions on that model and uses them for evaluation and training, even under zero data retention.
+
+    You cannot end up on the preview model by accident. An ADMIN has to enable it, and the dashboard asks them to agree to the data use first. See [Enable the preview speech model](/intro/choose-speech-model#enable-the-preview-speech-model).
+  </Accordion>
+
+  <Accordion title="Does Opal recognize emotions (EU AI Act)?" icon="face-meh">
+    Opal does not classify, score or store emotions, and it does not identify people by their voice. Opal does hear how something is said, so its replies can reflect the caller's tone.
+  </Accordion>
+</AccordionGroup>
+
+## Contact
+
+<AccordionGroup>
+  <Accordion title="How do I report a security issue?" icon="bug">
+    Write to {{contactEmail}}. Include the following in the report:
+
+    1. The affected host, endpoint or SDK version.
+    2. The steps to reproduce the issue.
+    3. What an attacker could do with it.
+
+    Test only with your own organization and its data.
+  </Accordion>
+
+  <Accordion title="Who checks my industry's legal requirements?" icon="scale-balanced">
+    Email {{contactEmail}} with your industry, your use case and the rules that apply to it, such as professional secrecy.
+  </Accordion>
+</AccordionGroup>

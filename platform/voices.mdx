@@ -1,0 +1,183 @@
+---
+title: "Choose a Voice"
+description: "Pick the voice your voice agent speaks with."
+type: "how-to"
+keywords:
+  - "voice"
+  - "voices"
+  - "TTS"
+  - "text-to-speech"
+  - "ElevenLabs"
+  - "voice id"
+  - "voiceId"
+  - "realtimeVoiceId"
+  - "voice_ref"
+  - "hosted TTS"
+  - "Stimme"
+  - "Stimmen"
+  - "Stimmen-ID"
+  - "Sprachausgabe"
+  - "accent"
+  - "language"
+  - "Akzent"
+  - "Sprache"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
+import AgentSpeaksWithAccent from "/snippets/troubleshooting/agent-speaks-with-accent.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+The speech model decides what a voice agent says, and the voice you choose speaks it. On the platform, the voice is part of the [generation strategy](/platform/generation-strategies). On the Realtime API, you set the voice per session.
+
+## Prerequisites
+
+- On the platform, a generation strategy that your voice agent uses.
+- On the Realtime API, a client that sends `InitializeSessionRequest`, as in [Realtime API Quickstart](/intro/quickstart-realtime-api).
+
+## Kinds of voice
+
+Every voice has a language, shown as its **Locale** in the dashboard. In any other language, the voice speaks with the accent of its own language, so pick a voice whose **Locale** is the language your voice agent speaks.
+
+<AccordionGroup>
+  <Accordion title="Deepslate voices" icon="waveform-lines">
+    Voices that Deepslate hosts. They speak English and German.
+
+    - Platform: no extra setup.
+    - Realtime API: no extra key; reference the voice by id.
+  </Accordion>
+
+  <Accordion title="Your cloned voice" icon="microphone">
+    A voice cloned from your own recording, hosted by Deepslate like a Deepslate voice. It speaks English and German.
+
+    - Platform: clone it under **Voices**, then pick it like any other voice. See [Clone a Voice](/platform/voice-cloning).
+    - Realtime API: reference a clone of your organization by id, or send the recording inline with the session.
+  </Accordion>
+
+  <Accordion title="ElevenLabs voices" icon="cloud">
+    Voices from ElevenLabs, which cover more languages than English and German.
+
+    - Platform: the ElevenLabs voices listed under **Voices** run on Deepslate's ElevenLabs subscription, so you need no ElevenLabs key. Only this selection is available, not the whole ElevenLabs library.
+    - Realtime API: you send your own ElevenLabs API key and a voice id that your ElevenLabs account can use.
+  </Accordion>
+</AccordionGroup>
+
+## Find a voice
+
+The dashboard lists the voices your organization can use under **Voices**, with a preview for each. The list changes over time, so look voice ids up there instead of copying them from examples.
+
+<Tabs>
+  <Tab title="Dashboard">
+    In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
+  </Tab>
+  <Tab title="REST API">
+    List the voices with this request.
+
+    <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/voices" href="/api-reference/voices/list" />
+
+    Each item has two ids:
+
+    ```text
+    id                the voice on the platform, used in a generation strategy
+    realtimeVoiceId   the voice on the Realtime API
+    ```
+
+    `search` matches a voice id or part of a name. `ownership=CUSTOM` returns only your organization's clones.
+  </Tab>
+</Tabs>
+
+## Choose a voice on the platform
+
+Every voice agent that uses the generation strategy speaks with the new voice from its next call.
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the generation strategy">
+        In the sidebar, click **Bots**. Open the **Models** tab and select the generation strategy your voice agent uses.
+      </Step>
+      <Step title="Pick the voice and save">
+        Under **Audio Settings**, open the voice picker, play the previews, select a voice and save.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the generation strategy">
+        <Endpoint method="GET" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/get" />
+      </Step>
+      <Step title="Write the whole strategy back">
+        Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back.
+
+        <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
+
+        ```json
+        {
+          "voice": { "voiceId": "YOUR_VOICE_ID" }
+        }
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Choose a voice on the Realtime API
+
+Set the voice in `tts_configuration` when you initialize the session. Without `tts_configuration`, the session replies with text only.
+
+<AccordionGroup>
+  <Accordion title="Deepslate voice or your clone" icon="waveform-lines">
+    Use the voice's `realtimeVoiceId`, shown as **Voice ID** in the dashboard. For Deepslate voices and your organization's clones, it equals the platform id.
+
+    ```json
+    {
+      "ttsConfiguration": {
+        "hosted": {
+          "voiceRef": { "voiceId": "YOUR_REALTIME_VOICE_ID" }
+        }
+      }
+    }
+    ```
+
+    To clone a voice for a single session instead, see [Clone a Voice](/platform/voice-cloning#clone-a-voice-inline-on-the-realtime-api).
+  </Accordion>
+
+  <Accordion title="ElevenLabs voice" icon="cloud">
+    Send your ElevenLabs API key and an ElevenLabs voice id. The key's ElevenLabs account must have access to that voice. The EU location of ElevenLabs requires ElevenLabs enterprise access.
+
+    ```json
+    {
+      "ttsConfiguration": {
+        "elevenLabs": {
+          "apiKey": "YOUR_ELEVENLABS_API_KEY",
+          "voiceId": "YOUR_ELEVENLABS_VOICE_ID"
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+The examples show the protobuf JSON form; the Realtime API itself takes binary protobuf. See [TtsConfiguration](/api-reference/realtime#ttsconfiguration) for every field.
+
+## Output audio format
+
+Speech audio arrives in the format you set in `output_audio_line`. Deepslate voices and cloned voices are converted to the sample rate, channel count and sample format you request there.
+
+## Check the result
+
+<Visibility for="humans">
+  Place a test call to the voice agent and open it under **Sessions**. The **Details** panel names the voice the call used.
+</Visibility>
+
+On the Realtime API, ask a question once the session is ready. The reply arrives as `ModelAudioChunk` messages in the chosen voice.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <AgentSpeaksWithAccent />
+  <ElevenLabsVoiceFailsOnRealtimeApi />
+</AccordionGroup>

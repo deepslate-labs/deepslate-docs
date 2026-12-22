@@ -1,0 +1,156 @@
+---
+title: "System Prompt"
+description: "Prompts and greetings that work in a phone conversation."
+type: "how-to"
+keywords:
+  - "system prompt"
+  - "prompt engineering"
+  - "greeting"
+  - "numbers"
+  - "language"
+  - "context window"
+  - "Systemprompt"
+  - "Begrüßung"
+  - "Zahlen ausschreiben"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import AgentGreetsCallerTwice from "/snippets/troubleshooting/agent-greets-caller-twice.mdx";
+import AgentSaysNumbersWrong from "/snippets/troubleshooting/agent-says-numbers-wrong.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+The system prompt tells the voice agent who it is, what to do on the call and how to speak. The greeting is the first sentence the caller hears.
+
+## Prerequisites
+
+- A voice agent on the platform, or a Realtime API client.
+- On the Realtime API, the system prompt goes into `inference_configuration.system_prompt`.
+- The speech model and voice of the voice agent's generation strategy. Some rules below depend on them.
+
+| Voice agent | System prompt | Greeting |
+| --- | --- | --- |
+| Inbound | **System Prompt** | **Greeting** |
+| Outbound | **System Prompt Template** | **Greeting** |
+
+## Write the greeting
+
+The platform speaks the greeting word for word and adds it to the conversation as the agent's first turn. Write the system prompt so it continues from the greeting instead of repeating it.
+
+```text Before
+You are Laura, the receptionist of Example Dental.
+Greet the caller and ask how you can help.
+```
+
+```text After
+You are Laura, the receptionist of Example Dental.
+You have already greeted the caller and asked how you can help.
+Continue with what the caller says next.
+```
+
+On an outbound voice agent, [planned call parameters](/platform/prompt-variables#planned-call-parameters) put per-call values such as the callee's name into the prompt and the greeting. An inbound voice agent gets only the date and the time, and only in the system prompt. To learn the caller's number, an inbound voice agent needs a [webhook tool](/api-reference/tool-webhooks#request-body).
+
+## Structure the system prompt
+
+Give each part of the prompt its own heading, from general to specific. This example shows the parts most voice agents need.
+
+```text lines
+# Role
+You are Laura, the receptionist of Example Dental in Berlin.
+You speak German.
+You have already greeted the caller.
+
+# Task
+Help callers book, move or cancel appointments.
+If the caller asks for a person,
+connect them with the practice team.
+
+# Style
+Answer in one or two short sentences.
+Speak in full sentences, not in lists.
+
+# Knowledge
+The practice offers checkups, cleanings and fillings.
+```
+
+## Write numbers for the voice
+
+The voice speaks the text the speech model writes. On `{{previewSpeechModel}}` with a Deepslate voice or a cloned voice, the service turns digits, dates and prices into spoken words for German and English. Write numbers as digits there and leave out rules that spell them out.
+
+On `{{defaultSpeechModel}}` and with ElevenLabs voices, the voice gets the digits unchanged. Write numbers as words in the prompt and tell the agent to do the same:
+
+```text Before
+A cleaning costs 89.50 EUR.
+We are open from 8:30 to 17:00.
+```
+
+```text After
+A cleaning costs eighty-nine euros fifty.
+We are open from half past eight in the morning
+to five in the afternoon.
+Write every number, date and price in words,
+in the language you are speaking.
+```
+
+## Have the agent read numbers back
+
+Customer numbers, dates and phone numbers decide whether a tool finds the right record. Have the agent read each one back and wait for the caller to confirm before it uses the value.
+
+```text Before
+Ask for the customer number
+and look up the appointment.
+```
+
+```text After
+Ask for the customer number.
+Read it back to the caller and wait until they confirm it.
+Then look up the appointment.
+```
+
+## Tell the agent when to use tools
+
+A tool runs only when the speech model decides to call it. Name each tool in the system prompt and say when to call it.
+
+```text
+When the caller has no more questions,
+say goodbye and call end_call.
+When the caller asks for a person,
+tell them you are connecting them and call transfer_to_team.
+```
+
+Prompt variables give the date and time, but no weekday. To answer differently outside opening hours, let a tool return whether the practice is open.
+
+## Stay within the context window
+
+The system prompt, the tools and the conversation share the context window of the speech model. It holds {{contextWindowTokens}} tokens on the default speech model and {{previewContextWindowTokens}} tokens on the preview model.
+
+- When the conversation fills the window, the speech model drops the oldest turns and keeps the system prompt.
+- If the system prompt and the tools alone exceed the window, every reply fails.
+- Put facts the agent needs for the whole call into the system prompt, and move large reference data behind a tool.
+
+What happens at the limit, error by error, is under Context window in [Limits](/intro/limits#realtime-api-sessions).
+
+## Check the result
+
+Change one part of the prompt at a time and test after each change.
+
+<Tabs>
+  <Tab title="Dashboard">
+    Open **Bots**. For an inbound voice agent, click **Test** next to it and talk to it in the browser. For an outbound voice agent, create a planned call to your own number. Then open the call under **Sessions**. The **Chat history** tab shows the conversation.
+  </Tab>
+  <Tab title="REST API">
+    Read the conversation of a finished call with this request.
+
+    <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions/{sessionId}/messages" href="/api-reference/sessions/messages" />
+  </Tab>
+</Tabs>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <AgentGreetsCallerTwice />
+
+  <AgentSaysNumbersWrong />
+</AccordionGroup>

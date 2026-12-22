@@ -1,0 +1,391 @@
+---
+title: "Stream Audio"
+description: "Send caller audio and play the speech model's replies."
+type: "how-to"
+keywords:
+  - "realtime api"
+  - "websocket"
+  - "protobuf"
+  - "InitializeSessionRequest"
+  - "SessionReady"
+  - "UserInput"
+  - "PlaybackClearBuffer"
+  - "PlaybackDuck"
+  - "SessionEnded"
+  - "ping"
+  - "PlaybackPositionReport"
+  - "audio format"
+  - "sample rate"
+  - "Echtzeit-API"
+  - "Audioformat"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import RealtimeHandshakeBadRequest from "/snippets/troubleshooting/realtime-handshake-bad-request.mdx";
+import RealtimeSessionIdleTimeout from "/snippets/troubleshooting/realtime-session-idle-timeout.mdx";
+
+For a raw WebSocket client, the steps below take a session from connection to audio playback. If you use an SDK, start with the [recorded audio example](#send-audio-instead-of-text).
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id, as in [Realtime API Quickstart](/intro/quickstart-realtime-api).
+- A WebSocket client and protobuf bindings, or one of the SDKs listed in [How a Session Works](/realtime/sessions#sdk-or-raw-protocol).
+
+## Connect
+
+Open a WebSocket with your API key as a bearer token. To choose the speech model, append its id to the path; without it, the session uses `{{defaultSpeechModel}}`.
+
+```text wrap
+{{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime[/{model}]
+```
+
+The handshake carries the API key in this header:
+
+```text
+Authorization: Bearer YOUR_API_KEY
+```
+
+These optional headers take `true` or `false` and override your organization's [data retention](/intro/data-retention) settings for this session only:
+
+```text
+X-Deepslate-Retain-Zero-Data: true
+X-Deepslate-Retain-Audio: false
+X-Deepslate-Retain-Chat-History: false
+```
+
+If the platform refuses the handshake, look up the HTTP status in [Errors](/intro/errors#realtime-api-handshake).
+
+The examples on this page show messages in the protobuf JSON form for readability; on the wire, each one is a binary protobuf frame.
+
+## Configure the session
+
+Send an `InitializeSessionRequest` to configure the session. The input and output audio formats describe what you send and what you will play back. Set the voice activity detection (VAD) options and the system prompt in the same request. The server ends the session with a configuration error if any of the four required fields is missing.
+
+This message sets 16 kHz mono audio in both directions, the VAD values from [Turn Taking](/platform/turn-taking) and a hosted voice:
+
+```json lines wrap
+{
+  "initializeSessionRequest": {
+    "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
+    "outputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
+    "vadConfiguration": {
+      "confidenceThreshold": 0.5,
+      "minVolume": 0,
+      "startDuration": { "seconds": 0, "nanos": 300000000 },
+      "stopDuration": { "seconds": 0, "nanos": 400000000 },
+      "backbufferDuration": { "seconds": 1, "nanos": 0 }
+    },
+    "inferenceConfiguration": {
+      "systemPrompt": "You are the receptionist of a dental practice. Answer in one or two sentences."
+    },
+    "ttsConfiguration": {
+      "hosted": { "voiceRef": { "voiceId": "YOUR_VOICE_ID" } }
+    }
+  }
+}
+```
+
+For spoken replies, set the voice in `tts_configuration`. See [Choose a Voice](/platform/voices) for voice IDs. Wait for `SessionReady` before sending audio, text or tools.
+
+## Send audio
+
+Stream the caller's audio as `UserInput` messages in the input format you configured. Each message carries raw PCM bytes in `audio_data`; the JSON form shows them base64-encoded:
+
+```json inline wrap
+{ "userInput": { "packetId": "1", "mode": "IMMEDIATE", "audioData": { "data": "AAABAP7/AgA=" } } }
+```
+
+The service accepts these formats:
+
+| Property | Accepted |
+| --- | --- |
+| Sample formats | `UNSIGNED_8_BIT`, `SIGNED_16_BIT`, `SIGNED_32_BIT`, `FLOAT_32_BIT`, `FLOAT_64_BIT` |
+| Byte order | Little-endian |
+| Float samples | `-1.0` to `1.0` |
+| Sample rate | Any rate above 0 Hz |
+| Channels | 1 or more, interleaved |
+
+No packet size is required, and a packet may end in the middle of a sample. Packets of 20 ms are a common choice.
+
+Send audio no faster than real time. The service accepts a burst of up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice. If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error. The service resamples all input to 16 kHz mono before it processes it.
+
+## Receive the reply
+
+A reply streams as a sequence of messages. Play the audio chunks in the order they arrive.
+
+| Message | Meaning |
+| --- | --- |
+| `ResponseBegin` | A reply starts |
+| `ModelTextFragment` | Reply text, as the speech model writes it |
+| `ModelAudioChunk` | Reply audio, only with a voice configured |
+| `ResponseEnd` | No more audio for this reply |
+
+## Stop playback when the caller interrupts
+
+When the caller speaks over a reply, the service tells your client what to do with playback. On `{{defaultSpeechModel}}`, it sends `PlaybackClearBuffer` and your client drops the queued audio.
+
+On `{{previewSpeechModel}}`, the service turns the reply down first and cuts it only if it decides to:
+
+```mermaid
+sequenceDiagram
+    accTitle: Interruption messages on the preview speech model
+    accDescr: When the caller speaks over a reply, the service sends PlaybackDuck with ducked true and the client lowers the volume. If the service cuts the reply, PlaybackClearBuffer follows and the client drops queued audio. PlaybackDuck with ducked false always follows, and the client restores the volume.
+    participant S as Realtime API
+    participant C as Your client
+    Note over S,C: Caller speaks over the reply
+    S->>C: PlaybackDuck, ducked true
+    Note over C: Lowers the volume
+    opt Service cuts the reply
+        S->>C: PlaybackClearBuffer
+        Note over C: Drops queued audio
+    end
+    S->>C: PlaybackDuck, ducked false
+    Note over C: Restores the volume
+```
+
+The public protobuf file describes the default speech model and does not contain `PlaybackDuck` yet. To decode it, add the message to your copy of the file as field 23 of `ClientBoundMessage`:
+
+```protobuf
+message PlaybackDuck {
+  bool ducked = 1;
+}
+
+// inside the payload oneof of ClientBoundMessage
+PlaybackDuck playback_duck = 23;
+```
+
+A client built from the unchanged file receives field 23 with an empty payload and must skip it. The other preview-only messages are in [the protocol reference](/api-reference/realtime#new-server-messages).
+
+## Report playback
+
+If your client buffers audio before it plays it, report the bytes it has played. The service then cuts the conversation history to what the caller heard when the caller interrupts. Without reports, the service estimates playback itself and assumes real time.
+
+Send a `PlaybackPositionReport` with the `turn_id` from `ResponseBegin` and the bytes of that turn played so far:
+
+```json inline wrap
+{ "playbackPositionReport": { "bytesPlayed": "64000", "turnId": 42 } }
+```
+
+In the Python SDK, the method is `report_playback_position(bytes_played, turn_id)`. The Node.js SDK method `reportPlaybackPosition(bytesPlayed)` takes no turn id.
+
+## Keep the session alive and end it
+
+To keep an idle session open, send a protobuf `Ping` every {{pingIntervalSeconds}} seconds. The server answers with `Pong`. Use a Realtime API message because a WebSocket ping frame does not reset the idle timeout.
+
+```json inline
+{ "ping": {} }
+```
+
+The SDKs and the LiveKit and Pipecat plugins have no method to send a Realtime API ping. Handle idle closure as described in [Realtime API session limits](/intro/limits#realtime-api-sessions).
+
+To end a session, close the WebSocket. When the service ends it, the two speech models report it differently:
+
+<Tabs>
+  <Tab title="{{defaultSpeechModel}}">
+    | Event | Session ends with |
+    | --- | --- |
+    | Idle for {{idleTimeoutSeconds}} seconds | `ERROR_SESSION`, then close code `1000` |
+    | Error | error message, then a close code |
+  </Tab>
+  <Tab title="{{previewSpeechModel}}">
+    | Event | Session ends with |
+    | --- | --- |
+    | Idle for {{previewIdleTimeoutSeconds}} seconds | `SessionEnded`, then close code `1000` |
+    | Session limit | `SessionEnded`, then close code `1000` |
+    | Error | error message, then a close code |
+  </Tab>
+</Tabs>
+
+Every error ends the session. The protocol has no way to resume a session, so your client opens a new one. Error categories and close codes are in [Errors](/intro/errors), and the session limits of the preview model are in [Limits](/intro/limits#preview-model-limits).
+
+## Send audio instead of text
+
+This client streams a recorded question and saves the spoken reply. It needs a voice id from **Voices** in the dashboard and a file `question.wav` with a short spoken question in 16 kHz mono signed 16-bit PCM. Save the code in the same directory as the WAV file and replace `YOUR_VOICE_ID`:
+
+<Tabs>
+  <Tab title="Node.js">
+    ```javascript audio.mjs lines wrap
+    import { readFileSync, writeFileSync } from "node:fs";
+    import { setTimeout as sleep } from "node:timers/promises";
+    import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
+
+    const VOICE_ID = "YOUR_VOICE_ID";
+    const SAMPLE_RATE = 16000;
+    const PACKET_BYTES = (SAMPLE_RATE * 2) / 50;
+
+    function readPcm(path) {
+      const wav = readFileSync(path);
+      const data = wav.indexOf("data");
+      return wav.subarray(data + 8, data + 8 + wav.readUInt32LE(data + 4));
+    }
+
+    function writeWav(path, pcm, sampleRate, channels) {
+      const header = Buffer.alloc(44);
+      header.write("RIFF", 0);
+      header.writeUInt32LE(36 + pcm.length, 4);
+      header.write("WAVEfmt ", 8);
+      header.writeUInt32LE(16, 16);
+      header.writeUInt16LE(1, 20);
+      header.writeUInt16LE(channels, 22);
+      header.writeUInt32LE(sampleRate, 24);
+      header.writeUInt32LE(sampleRate * channels * 2, 28);
+      header.writeUInt16LE(channels * 2, 32);
+      header.writeUInt16LE(16, 34);
+      header.write("data", 36);
+      header.writeUInt32LE(pcm.length, 40);
+      writeFileSync(path, Buffer.concat([header, pcm]));
+    }
+
+    const session = DeepslateSession.create(
+      optionsFromEnv({
+        systemPrompt: "You are a helpful assistant. Answer in one sentence.",
+      }),
+      { ttsConfig: { provider: "hosted", voiceId: VOICE_ID } },
+    );
+
+    const reply = [];
+    let replyFormat;
+    session.on("audioChunk", (pcm, sampleRate, channels) => {
+      reply.push(pcm);
+      replyFormat = [sampleRate, channels];
+    });
+    session.on("textFragment", (text) => process.stdout.write(text));
+    session.on("responseEnd", async () => {
+      writeWav("reply.wav", Buffer.concat(reply), ...replyFormat);
+      console.log("\nSaved reply.wav");
+      await session.close();
+    });
+    session.on("error", async (category, message) => {
+      console.error(`${category}: ${message}`);
+      await session.close();
+    });
+    session.on("fatalError", (err) => {
+      console.error(err.message);
+      process.exitCode = 1;
+    });
+
+    session.start();
+
+    const speech = readPcm("question.wav");
+    const silence = Buffer.alloc(SAMPLE_RATE * 2);
+    for (const pcm of [speech, silence]) {
+      for (let offset = 0; offset < pcm.length; offset += PACKET_BYTES) {
+        await session.sendAudio(
+          pcm.subarray(offset, offset + PACKET_BYTES),
+          SAMPLE_RATE,
+          1,
+        );
+        await sleep(20);
+      }
+    }
+    ```
+
+    ```bash inline
+    node audio.mjs
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python audio.py lines wrap
+    import asyncio
+    import wave
+
+    from deepslate.core import (
+        DeepslateOptions,
+        DeepslateSession,
+        DeepslateSessionListener,
+        HostedTtsConfig,
+    )
+
+    VOICE_ID = "YOUR_VOICE_ID"
+    SAMPLE_RATE = 16000
+    PACKET_BYTES = SAMPLE_RATE * 2 // 50
+
+
+    class SaveReply(DeepslateSessionListener):
+        def __init__(self):
+            self.audio = bytearray()
+            self.format = None
+            self.done = asyncio.Event()
+
+        async def on_audio_chunk(
+            self, pcm_bytes, sample_rate, channels, transcript, turn_id=None
+        ):
+            self.audio += pcm_bytes
+            self.format = (sample_rate, channels)
+
+        async def on_text_fragment(self, text, turn_id=None):
+            print(text, end="", flush=True)
+
+        async def on_response_end(self, turn_id=0):
+            sample_rate, channels = self.format
+            with wave.open("reply.wav", "wb") as out:
+                out.setnchannels(channels)
+                out.setsampwidth(2)
+                out.setframerate(sample_rate)
+                out.writeframes(self.audio)
+            print("\nSaved reply.wav")
+            self.done.set()
+
+        async def on_error(self, category, message, trace_id):
+            print(f"{category}: {message}")
+            self.done.set()
+
+        async def on_fatal_error(self, e):
+            print(e)
+            self.done.set()
+
+
+    async def stream(session, pcm):
+        for offset in range(0, len(pcm), PACKET_BYTES):
+            await session.send_audio(
+                pcm[offset : offset + PACKET_BYTES], SAMPLE_RATE, 1
+            )
+            await asyncio.sleep(0.02)
+
+
+    async def main():
+        with wave.open("question.wav", "rb") as question:
+            speech = question.readframes(question.getnframes())
+
+        listener = SaveReply()
+        session = DeepslateSession.create(
+            DeepslateOptions.from_env(
+                system_prompt="You are a helpful assistant. Answer in one sentence."
+            ),
+            tts_config=HostedTtsConfig(voice_id=VOICE_ID),
+            listener=listener,
+        )
+        session.start()
+        await stream(session, speech + bytes(SAMPLE_RATE * 2))
+        await listener.done.wait()
+        await session.close()
+
+
+    asyncio.run(main())
+    ```
+
+    ```bash inline
+    python audio.py
+    ```
+  </Tab>
+</Tabs>
+
+The client sends 20 ms packets at real time, then one second of silence so that the speech model detects the end of the question. The reply audio arrives in the input format and lands in `reply.wav`:
+
+```text Output
+The capital of France is Paris.
+Saved reply.wav
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+  <RealtimeHandshakeBadRequest />
+
+  <RealtimeSessionIdleTimeout />
+</AccordionGroup>

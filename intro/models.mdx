@@ -1,0 +1,67 @@
+---
+title: "Speech Models"
+description: "Compare the Opal speech models and pick one."
+type: "reference"
+keywords:
+  - "Opal"
+  - "speech model"
+  - "opal-v2.1"
+  - "opal-v3.0-preview"
+  - "Opal 3"
+  - "preview model"
+  - "model id"
+  - "model comparison"
+  - "context window"
+  - "languages"
+  - "Sprachmodell"
+  - "Vorschaumodell"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+Each Opal version has its own speech model id. To enable the preview and switch, see [Choose a Speech Model](/intro/choose-speech-model).
+
+## Availability and data
+
+Opal 2.1 is the default for production. Opal 3 is a preview that each organization enables for testing.
+
+| | Opal 2.1 | Opal 3 |
+| --- | --- | --- |
+| Speech model id | `{{defaultSpeechModel}}` | `{{previewSpeechModel}}` |
+| Status | Generally available, default | Preview |
+| Access | Every organization | [Enabled per organization](/intro/choose-speech-model#enable-the-preview-speech-model) |
+| Use for | Production | Testing |
+| Session data | Your [retention settings](/intro/data-retention) | [Always stored, used for training](/intro/data-retention#preview-speech-model-and-training) |
+
+## Conversation
+
+These differences change what callers hear and which of your settings apply.
+
+| | Opal 2.1 | Opal 3 |
+| --- | --- | --- |
+| Context window | {{contextWindowTokens}} tokens | {{previewContextWindowTokens}} tokens |
+| [Interruptions](/intro/opal#interruptions) | Stops at once | Turns down, then decides |
+| [Speech detection](/platform/turn-taking) | Your VAD settings | Service's own values |
+| [Temperature](/platform/generation-strategies) | Your setting | Ignored |
+| Replies per caller turn | One | Can be several, such as a lead-in |
+| [Numbers](/platform/system-prompt#write-numbers-for-the-voice) | Write them as words | Digits, with a Deepslate voice or clone |
+| Silent caller | Call ends after {{idleTimeoutSeconds}} s | Call ends after {{previewIdleTimeoutSeconds}} s |
+
+## Realtime API
+
+A Realtime API client also has to handle these protocol differences.
+
+| | Opal 2.1 | Opal 3 |
+| --- | --- | --- |
+| Messages | The public protobuf file | [Adds messages](/api-reference/realtime#new-server-messages) |
+| Errors | [Category](/intro/errors) | [Category and stable code](/intro/errors#preview-speech-model-errors) |
+| Limits | [Shared limits](/intro/limits) | [Adds per-session limits](/intro/limits#preview-model-limits) |
+| Experiments | [Opt-in keys](/realtime/experiments) | [Some keys differ](/realtime/experiments#experiment-keys-on-the-preview-model) |
+
+## On both speech models
+
+Neither speech model has a language setting. The system prompt sets the language: write it in the language the voice agent speaks and name that language, as in [System Prompt](/platform/system-prompt#structure-the-system-prompt).
+
+The voice decides how the reply sounds. Deepslate voices and cloned voices speak English and German. For any other language, pick an ElevenLabs voice in that language; see [Choose a Voice](/platform/voices).

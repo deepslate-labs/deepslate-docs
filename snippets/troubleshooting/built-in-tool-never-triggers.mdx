@@ -1,0 +1,21 @@
+<Accordion title="The agent never hangs up, transfers or checks the caller number" icon="plug">
+  Several things can cause this. Open the session on the **Sessions** page and check whether it shows a tool call.
+
+  | What you see | Likely cause | Fix |
+  | --- | --- | --- |
+  | No call, empty description | Tool did not load | Add a description |
+  | No call, tool not listed | Not added to this agent | Add the tool |
+  | No call, description present | Model did not choose it | Say when to use it |
+  | Failed call on a web test | No phone call behind it | Test from a phone |
+  | Failed transfer | Target or provider problem | See the transfer entry |
+
+  A built-in tool without a description does not load. Set it in **Tool Description** under **LLM Extensions**, or as `description` in the REST tool parameters.
+
+  ```text inline
+  End the call after you have said goodbye.
+  ```
+
+  Name the same condition in the system prompt if the agent still skips the tool.
+
+  To check, call the agent's number and give it a reason to use the tool. For hang up, say goodbye: the call ends after the agent finishes speaking.
+</Accordion>

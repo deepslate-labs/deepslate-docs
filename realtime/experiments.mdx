@@ -1,0 +1,57 @@
+---
+title: "Experiments"
+description: "Experiment keys that switch preview behavior on or off per session."
+type: "reference"
+keywords:
+  - "experiments"
+  - "experiment keys"
+  - "barge-in:2"
+  - "firered-vad:1"
+  - "InitializeSessionRequest"
+  - "opal-v3.0-preview"
+  - "Experimente"
+  - "Voicebot"
+  - "bot"
+---
+
+The `experiments` map in `InitializeSessionRequest` turns experimental features on or off by key. In the SDKs, it is the `experiments` option. Experiments may change or disappear without notice.
+
+On the preview model, the value `false` switches an experiment off. This message turns off the lowered volume on interruptions:
+
+```json inline
+{ "initializeSessionRequest": { "experiments": { "barge-in:2": false } } }
+```
+
+## Defaults on the preview model
+
+The preview model turns these experiments on when the `experiments` map leaves them out, unless the deployment sets its own list:
+
+```text
+firered-vad:1
+speculative-inference:1
+turn-end:2
+unified-turn-end:1
+quick-yield:1
+playback-offset:1
+barge-in:2
+think-tool:1
+tool-keepalive:1
+prompt-rules:1
+draft-audio-reuse:1
+split-first-chunk:1
+```
+
+On by default, `firered-vad:1` runs with the service's own VAD values. Sent as `true`, it runs with your VAD values instead. [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model) shows the message.
+
+## Experiment keys on the preview model
+
+| Key | Preview behavior |
+| --- | --- |
+| `client-temperature:1` | Off by default. Set to `true` to use your configured temperature. |
+| `voice-isolation:1` | Off by default. Replaces `noise-reduction:1`. |
+| `noise-reduction:1` | Ignored |
+| `end-of-turn:1` | Retired |
+| `backchannel:1` | Retired |
+| `barge-in:1` | Retired |
+
+A retired key or an invalid value for a known key ends the session with a configuration error. The preview model ignores unknown keys.

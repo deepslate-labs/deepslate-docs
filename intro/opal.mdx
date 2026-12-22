@@ -1,0 +1,97 @@
+---
+title: "Speech-to-Speech"
+description: "Why Opal listens to the caller's audio instead of a transcript."
+type: "concept"
+keywords:
+  - "Opal"
+  - "speech-to-speech"
+  - "S2S"
+  - "end-to-end"
+  - "cascade"
+  - "pipeline"
+  - "STT"
+  - "LLM"
+  - "TTS"
+  - "transcription"
+  - "speech model"
+  - "Sprachmodell"
+  - "Spracherkennung"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+Opal is Deepslate's family of speech-to-speech models. Most voice agents chain three models. Speech-to-text (STT) writes down what the caller said, a large language model (LLM) answers that transcript, and text-to-speech (TTS) reads the answer out. Opal does the first two jobs in one model that listens to the audio.
+
+```mermaid
+flowchart TB
+    accTitle: Cascading pipeline and Opal
+    accDescr: A cascade turns caller audio into a transcript with STT, answers it with an LLM and speaks the reply with TTS. Opal takes the caller audio directly and hands its reply text to TTS.
+    subgraph cascade["Cascading pipeline"]
+        a1(["Caller audio"]) --> stt["STT"]
+        stt -->|transcript| llm["LLM"]
+        llm -->|reply text| tts1["TTS"]
+    end
+    subgraph s2s["Opal"]
+        a2(["Caller audio"]) --> opal["Opal"]
+        opal -->|reply text| tts2["TTS"]
+    end
+```
+
+On the [Artificial Analysis speech-to-speech leaderboard](https://artificialanalysis.ai/speech-to-speech), Opal has the shortest time to first audio of any model from a European provider.
+
+## Compared with a cascade
+
+| | Cascading pipeline | Opal |
+|---|---|---|
+| Model input | Transcript | Caller audio |
+| Models before TTS | 2 | 1 |
+| Tone and hesitation | Dropped | Heard |
+| Misheard word | Passed to the LLM | No transcript |
+| Interruptions | Voice activity detection | Opal decides on preview |
+
+Because Opal hears how something is said, its replies can react to a caller who sounds unsure. It doesn't classify, score or store emotions, and it doesn't identify people by their voice. [Compliance](/intro/compliance) covers what that means under the EU AI Act.
+
+<Note>
+The transcript under **Sessions** comes from a separate transcription model that runs alongside Opal. It can differ from what Opal understood.
+</Note>
+
+## Interruptions
+
+A cascade leaves interruptions to voice activity detection, because its LLM never hears the caller. On `{{previewSpeechModel}}`, Opal turns the agent's voice down while it listens, then reacts to what the caller said:
+
+| Caller | Agent |
+|---|---|
+| "Mhm", "yeah", a laugh | Keeps going |
+| Needs a reply, little of the reply left | Finishes, then answers |
+| Needs a reply, much of the reply left | Stops and answers |
+| "Wait", or keeps talking | Stops and listens |
+| Was still finishing their own sentence | Stops at once |
+
+## Voices
+
+Opal replies in text and TTS speaks it, which is what lets you pick any voice: a Deepslate voice, your own clone or ElevenLabs. Because the voice runs through Deepslate, you get two things a separate TTS can't give you:
+
+- The service knows which word the caller is hearing, so the conversation history ends where the caller cut in.
+- On `{{previewSpeechModel}}`, a Deepslate voice or your clone reads [numbers, dates and prices](/platform/system-prompt#write-numbers-for-the-voice) the way Opal meant them.
+
+## See also
+
+<Columns cols={2}>
+  <Card title="Speech Models" icon="code-branch" href="/intro/models">
+    Compare the default and preview speech models.
+  </Card>
+
+  <Card title="Choose a Speech Model" icon="sliders" href="/intro/choose-speech-model">
+    Enable the preview and select a model.
+  </Card>
+
+  <Card title="Choose a Voice" icon="waveform-lines" href="/platform/voices">
+    Deepslate, cloned and ElevenLabs voices.
+  </Card>
+
+  <Card title="Turn Taking" icon="arrows-left-right" href="/platform/turn-taking">
+    Tune when the agent starts and stops.
+  </Card>
+</Columns>

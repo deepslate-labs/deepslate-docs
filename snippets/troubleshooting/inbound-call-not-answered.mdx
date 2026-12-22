@@ -1,0 +1,22 @@
+<Accordion title="Inbound calls ring, but the agent never answers" icon="phone-slash">
+  Several things can cause this. First call the number, then look for the call on the **Sessions** page. If no session appears, work through this table.
+
+  | Check | Likely cause | Fix |
+  | --- | --- | --- |
+  | Saved number | Format differs from the provider's | Save the provider's exact format |
+  | Number's assignment | No inbound voice agent | Assign one |
+  | Balance | Not above zero | Add balance |
+  | **Test connection** | Provider registration fails | Fix the SIP credentials |
+
+  The platform compares numbers character by character, so these are three different numbers:
+
+  ```text
+  +4930123456
+  004930123456
+  4930123456
+  ```
+
+  For sipgate trunking, use the form that starts with 0049. If your SIP credentials have a **Fallback Number**, its voice agent answers unmatched calls instead.
+
+  To check, call the number. The agent answers, and the session appears as an inbound call. If all four checks pass, email {{supportEmail}} with the number and the time of the call.
+</Accordion>

@@ -1,0 +1,221 @@
+---
+title: "Custom Tools"
+description: "Let your voice agent look up and change data during a call."
+type: "how-to"
+keywords:
+  - "tools"
+  - "tool webhook"
+  - "tool_webhook"
+  - "function calling"
+  - "MCP"
+  - "Model Context Protocol"
+  - "LLM Extensions"
+  - "webhook"
+  - "Funktionsaufruf"
+  - "Werkzeuge"
+  - "Schnittstelle"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import ToolWebhookHeadersMissing from "/snippets/troubleshooting/tool-webhook-headers-missing.mdx";
+import AgentSilentAfterToolCall from "/snippets/troubleshooting/agent-silent-after-tool-call.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+A tool lets a platform voice agent call your HTTP endpoint or MCP server during a call. The speech model decides when to call it and speaks based on the result.
+
+## Prerequisites
+
+- An inbound or outbound voice agent on the platform.
+- An endpoint reachable from the internet.
+- For the REST steps, an API key.
+
+Hang up, transfer and the other built-in tools are on [Built-in Tools](/platform/built-in-tools).
+
+## Add a webhook tool
+
+The voice agent uses the tool from its next call.
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Open the voice agent">
+        In the sidebar, click **Bots** and open the voice agent.
+      </Step>
+      <Step title="Add the tool">
+        Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
+      </Step>
+      <Step title="Fill in the fields and save">
+        Fill in the [webhook tool fields](#webhook-tool-fields). Under **HTTP Headers**, add a secret header that your endpoint checks. Click **Apply**, then click **Save** on the voice agent.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the voice agent">
+        <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}" href="/api-reference/assistants/get" />
+
+        For an outbound voice agent, use the `agents` resource instead.
+      </Step>
+      <Step title="Add the tool to extensions">
+        Append an item like the one below to `extensions`. The update creates items without an `id`. Configure a secret header that your endpoint checks.
+      </Step>
+      <Step title="Write the voice agent back">
+        Send the whole body back. The list you send replaces the stored tools, so a tool you leave out is deleted.
+
+        <Endpoint method="PUT" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}" href="/api-reference/assistants/update" />
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+This `extensions` item adds a webhook tool. Send `headers` with every update because omitting them deletes the stored headers.
+
+```json wrap
+{
+  "type": "tool_webhook",
+  "parameters": {
+    "name": "book_appointment",
+    "serverUrl": "https://api.example.com/appointments",
+    "method": "POST",
+    "schema": "{\"name\":\"book_appointment\",\"description\":\"Book an appointment once the caller has confirmed date and time.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\"},\"time\":{\"type\":\"string\"}},\"required\":[\"date\",\"time\"]}}",
+    "headers": [{ "name": "Authorization", "value": "Bearer YOUR_TOKEN" }]
+  }
+}
+```
+
+### Webhook tool fields
+
+<AccordionGroup>
+  <Accordion title="Tool Specification" icon="file-code">
+    The tool in OpenAI function format, as in the example below. The description tells the speech model when to call the tool.
+
+    - Dashboard: the field opens on the **Builder** tab. To paste JSON, open the **JSON** tab and click **Edit JSON**.
+    - REST: `schema`, a string that holds the JSON.
+    - The `name` in the specification replaces **Tool Name**.
+
+    ```json wrap
+    {
+      "name": "book_appointment",
+      "description": "Book an appointment once the caller has confirmed date and time.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string", "description": "Date as YYYY-MM-DD" },
+          "time": { "type": "string", "description": "Time as HH:MM" }
+        },
+        "required": ["date", "time"]
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Tool Name" icon="tag">
+    The name the speech model sees if the specification has none.
+
+    - REST: `name`. Required.
+  </Accordion>
+
+  <Accordion title="Target URL" icon="link">
+    The URL the platform sends the request to.
+
+    - REST: `serverUrl`. Required.
+  </Accordion>
+
+  <Accordion title="HTTP Method" icon="arrow-right-arrow-left">
+    The method of the request, one of these:
+
+    ```text inline
+    GET  POST  PUT  PATCH  DELETE
+    ```
+
+    - REST: `method`. Default: `POST`.
+  </Accordion>
+
+  <Accordion title="HTTP Headers" icon="key">
+    Fixed headers the platform adds to every request, for example an access token for your endpoint.
+
+    - Dashboard: click **Add Header** and fill in name and value.
+    - See [the headers field](/api-reference/tool-webhooks#configuration-fields) for the REST format and update behavior.
+  </Accordion>
+
+  <Accordion title="Sound while this tool runs" icon="music">
+    A sound the caller hears while the tool runs. It starts once the voice agent has finished speaking and stops when the tool returns.
+
+    - WAV, AU, AIFF or MP3, at most 3 minutes.
+    - **Repeat the sound until the tool returns** loops it.
+  </Accordion>
+</AccordionGroup>
+
+Use the [Tool Webhooks reference](/api-reference/tool-webhooks#request-body) to parse requests and return results.
+
+## Connect an MCP server
+
+An MCP tool gives the voice agent every tool exposed by your MCP server. The platform lists them at the start of each call and uses their own names and descriptions.
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Add the MCP tool">
+        Open the voice agent under **Bots**. Under **LLM Extensions**, click **Add Extension** and choose `mcp` as **Extension Type**.
+      </Step>
+      <Step title="Enter the server details">
+        Enter the Streamable HTTP endpoint in **Target URL**. If the server requires authentication, add the credentials under **HTTP Headers**.
+        **Display Name** labels the entry in the dashboard.
+      </Step>
+      <Step title="Save the tool">
+        Click **Apply**, then click **Save** on the voice agent.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Read the voice agent">
+        Use the reference for an [inbound voice agent](/api-reference/assistants/get) or an [outbound voice agent](/api-reference/agents/get).
+      </Step>
+      <Step title="Add the MCP tool">
+        Append the MCP item below to `extensions`. Use the Streamable HTTP endpoint as the server URL.
+      </Step>
+      <Step title="Write the voice agent back">
+        Send the complete voice agent object to the [inbound update endpoint](/api-reference/assistants/update) or the [outbound update endpoint](/api-reference/agents/update). The update deletes any tools you omit.
+      </Step>
+    </Steps>
+
+    This item connects an MCP server that checks an authorization header.
+
+    ```json wrap
+    {
+      "type": "mcp",
+      "parameters": {
+        "name": "Booking system",
+        "serverUrl": "https://mcp.example.com/mcp",
+        "headers": [{ "name": "Authorization", "value": "Bearer YOUR_TOKEN" }]
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+The platform supports Streamable HTTP over HTTP or HTTPS. If the server URL has no path, the platform uses `/mcp`.
+
+The platform sends the configured HTTP headers with every request. MCP authentication uses fixed headers, and OAuth is unsupported.
+
+If the MCP server is unreachable at call start, the call runs without its tools. If a tool fails, the speech model receives an error result and the call continues.
+
+## Check the result
+
+Place a call and ask for something the tool does. Open the call under **Sessions**. The **Chat history** tab shows the tool call and its result.
+
+For a webhook tool, check that your endpoint received a request with the call's session ID. See [request fields](/api-reference/tool-webhooks#request-body) for how to correlate it with call events.
+
+For client-defined tools, see [Tools on the Realtime API](/realtime/tools).
+
+## Troubleshooting
+
+<AccordionGroup>
+  <ToolWebhookHeadersMissing />
+
+  <AgentSilentAfterToolCall />
+</AccordionGroup>

@@ -1,0 +1,210 @@
+---
+title: "LiveKit"
+description: "Make Opal the realtime model of your LiveKit agent."
+type: "how-to"
+keywords:
+  - "LiveKit"
+  - "LiveKit Agents"
+  - "LiveKit Cloud"
+  - "deepslate-livekit"
+  - "@deepslate-labs/livekit"
+  - "RealtimeModel"
+  - "VadConfig"
+  - "HostedTtsConfig"
+  - "WebRTC"
+  - "browser"
+  - "iOS"
+  - "Swift"
+  - "Android"
+  - "mobile app"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import RealtimeHandshakeRefused from "/snippets/troubleshooting/realtime-handshake-refused.mdx";
+import ElevenLabsVoiceFailsOnRealtimeApi from "/snippets/troubleshooting/elevenlabs-voice-fails-on-realtime-api.mdx";
+
+The Deepslate plugin for LiveKit Agents makes Opal the realtime model of your LiveKit agent, the worker code that joins LiveKit rooms. Opal hears the user's audio, decides when the turn ends and speaks the reply in the voice you choose.
+
+## When to choose LiveKit
+
+Choose this path in these cases:
+
+- Your users talk from a browser or a mobile app. See [Browser and mobile apps](#browser-and-mobile-apps).
+- You already build on LiveKit Agents, or want LiveKit Cloud to host your LiveKit agent.
+- Your own code runs the conversation logic and the tools.
+- Your LiveKit agent uses the OpenAI Realtime plugin today. See [From OpenAI Realtime](/realtime/from-openai-realtime#swap-the-livekit-plugin).
+
+For a voice agent that Deepslate hosts, with its phone calls, use the [platform](/intro/quickstart-platform). To stream audio from your own code without LiveKit, use the [Realtime API](/intro/quickstart-realtime-api).
+
+## Prerequisites
+
+- An API key, your vendor id and your organization id, as in [LiveKit Quickstart](/intro/quickstart-livekit).
+- Node.js: version {{sdkMinNodeVersion}} or later, with `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}. Later versions need `@livekit/rtc-node` 1.x, which the plugin does not support yet.
+- Python: version {{sdkMinPythonVersion}} or later, with `livekit-agents` {{livekitAgentsMinVersion}} or later.
+
+## Install the plugin
+
+Install the plugin package for your language:
+
+<Tabs>
+  <Tab title="Node.js">
+    ```bash inline wrap
+    npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install deepslate-livekit
+    ```
+  </Tab>
+</Tabs>
+
+The plugin reads your credentials from these environment variables unless you pass them as options:
+
+```bash
+export DEEPSLATE_VENDOR_ID="YOUR_VENDOR_ID"
+export DEEPSLATE_ORGANIZATION_ID="YOUR_ORGANIZATION_ID"
+export DEEPSLATE_API_KEY="YOUR_API_KEY"
+```
+
+## Plugin options
+
+Pass configuration to `RealtimeModel`. The plugin reads credentials and the speech model from the environment if you omit those options. The instructions of your LiveKit agent replace the constructor prompt when the session starts.
+
+<AccordionGroup>
+  <Accordion title="Voice" icon="microphone">
+    Configure a voice for spoken replies. Without a voice the session replies with text. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api) for voice IDs.
+
+    <Tabs>
+      <Tab title="Node.js">
+        Use one of these objects for `ttsConfig`.
+
+        ```javascript
+        const hostedVoice = {
+          provider: "hosted",
+          voiceId: "YOUR_VOICE_ID",
+        };
+        const elevenLabsVoice = {
+          provider: "eleven_labs",
+          apiKey: "YOUR_ELEVENLABS_API_KEY",
+          voiceId: "YOUR_ELEVENLABS_VOICE_ID",
+        };
+        ```
+
+        The first form takes a Deepslate voice or your clone. `elevenLabsConfigFromEnv()` builds the second form from your ElevenLabs environment variables.
+      </Tab>
+      <Tab title="Python">
+        Set `tts_config` to an instance of one of these classes.
+
+        | Class | Voice |
+        | --- | --- |
+        | `HostedTtsConfig` | Deepslate voice or your clone |
+        | `HostedVoiceCloneConfig` | clone from a recording, per session |
+        | `ElevenLabsTtsConfig` | ElevenLabs, with your own key |
+
+        For the recording, see [Clone a voice inline](/platform/voice-cloning#clone-a-voice-inline-on-the-realtime-api). `ElevenLabsTtsConfig.from_env()` reads your ElevenLabs environment variables.
+      </Tab>
+    </Tabs>
+  </Accordion>
+
+  <Accordion title="Turn taking" icon="comments">
+    Deepslate detects speech on the server. Use the plugin's [VAD settings](/platform/turn-taking#vad-settings) to tune detection.
+
+    <Tabs>
+      <Tab title="Node.js">
+        The example shows the defaults for `vad`.
+
+        ```javascript
+        vad: {
+          confidenceThreshold: {{pluginVadConfidenceThreshold}},
+          minVolume: {{pluginVadMinVolume}},
+          startDurationMs: {{pluginVadStartDurationMs}},
+          stopDurationMs: {{pluginVadStopDurationMs}},
+          backbufferDurationMs: {{pluginVadBackbufferDurationMs}},
+        }
+        ```
+      </Tab>
+      <Tab title="Python">
+        The example shows the defaults for `vad_config`.
+
+        ```python
+        from deepslate.livekit import VadConfig
+
+        vad_config = VadConfig(
+            confidence_threshold={{pluginVadConfidenceThreshold}},
+            min_volume={{pluginVadMinVolume}},
+            start_duration_ms={{pluginVadStartDurationMs}},
+            stop_duration_ms={{pluginVadStopDurationMs}},
+            backbuffer_duration_ms={{pluginVadBackbufferDurationMs}},
+        )
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+
+  <Accordion title="Reply timeout" icon="stopwatch">
+    The plugin waits up to 30 seconds for a reply. Set the timeout to 0 to wait without a limit.
+
+    | Python | Node.js |
+    | --- | --- |
+    | `generate_reply_timeout` | `generateReplyTimeout` |
+  </Accordion>
+
+  <Accordion title="Reconnection" icon="rotate">
+    Reconnecting opens a session with an empty conversation. By default, the plugin makes 3 attempts with backoff from 2 seconds up to 30 seconds.
+
+    | Python | Node.js |
+    | --- | --- |
+    | `max_retries` | `maxRetries` |
+  </Accordion>
+
+  <Accordion title="Idle timeout" icon="hourglass-end">
+    The plugin has no API for sending a Realtime API ping. See [session limits](/intro/limits#realtime-api-sessions) for idle timeouts and how sessions close.
+  </Accordion>
+
+  <Accordion title="Tools" icon="wrench">
+    Define tools as LiveKit function tools on your LiveKit agent. The plugin sends their definitions to Opal, your LiveKit agent runs each call, and Opal continues its reply with the result.
+
+    - Node.js: create each tool with `llm.tool()` and list it in the tools of your LiveKit agent.
+    - Python: decorate a method of your LiveKit agent class with `@function_tool()`.
+
+    See [Tools on the Realtime API](/realtime/tools) for the messages underneath.
+  </Accordion>
+</AccordionGroup>
+
+## Browser and mobile apps
+
+Your app joins a LiveKit room with a LiveKit client SDK, and your LiveKit agent holds the API key on your server or LiveKit Cloud. The options and the reasons are in [Browser and Mobile Apps](/realtime/browser-and-mobile).
+
+## Check the result
+
+Talk to your LiveKit agent, then open **Sessions** in the dashboard. The conversation appears as a session of the type **Realtime**. Its **Details** panel names the speech model it ran on.
+
+## Package documentation
+
+The package READMEs list constructor options and examples for each language. See [Experiments](/realtime/experiments) for experiment keys and defaults.
+
+<div className="ds-link-grid">
+  <div>
+    <p className="ds-link"><Icon icon="node-js" /> [@deepslate-labs/livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/node/packages/livekit)</p>
+  </div>
+
+  <div>
+    <p className="ds-link"><Icon icon="python" /> [deepslate-livekit](https://github.com/deepslate-labs/deepslate-sdks/tree/main/python/packages/livekit)</p>
+  </div>
+</div>
+
+## Troubleshooting
+
+If Deepslate refuses the connection, the plugin logs the HTTP status, for example `Deepslate rejected the WebSocket handshake (HTTP 401)`.
+
+<AccordionGroup>
+  <RealtimeHandshakeRefused />
+
+  <ElevenLabsVoiceFailsOnRealtimeApi />
+</AccordionGroup>

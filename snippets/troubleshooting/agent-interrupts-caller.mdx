@@ -1,0 +1,24 @@
+<Accordion title="The agent interrupts the caller" icon="comment-slash">
+  A common cause on `{{defaultSpeechModel}}` is a pause mid-sentence that ends the caller's turn. Two others look similar:
+
+  | What you see | Likely cause | Fix |
+  | --- | --- | --- |
+  | Agent starts during a pause | Turn ends too early | Steps below |
+  | Transcript holds words nobody said | Noise counts as speech | See the noise entry |
+  | Outbound greeting talks over the callee | Greeting cannot be interrupted | Skip it if the callee speaks first |
+
+  For a turn that ends too early:
+
+  1. Raise the silence that ends a turn in small steps, starting from {{vadStopDurationDefaultSeconds}} seconds.
+  2. Test after each step. A longer value delays every answer.
+
+  | Where | Setting |
+  | --- | --- |
+  | Dashboard, **Models** tab, **Advanced Settings** | **Silence Until Speech End (s)** |
+  | REST API | `parameters.vad.stopDuration` |
+  | Realtime API | `VadConfiguration.stop_duration` |
+
+  On `{{previewSpeechModel}}` this setting has no effect by default.
+
+  To check, place a test call and pause mid-sentence. The agent waits until you finish, and the session's details panel shows the new value under **Speech ends after**.
+</Accordion>

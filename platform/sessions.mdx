@@ -1,0 +1,109 @@
+---
+title: "Transcripts and Recordings"
+description: "Find a call, read its transcript and download the recording."
+type: "how-to"
+keywords:
+  - "sessions"
+  - "transcript"
+  - "chat history"
+  - "recording"
+  - "call log"
+  - "SIP log"
+  - "telemetry"
+  - "session id"
+  - "Transkript"
+  - "Aufnahme"
+  - "Gesprächsverlauf"
+  - "Anrufprotokoll"
+  - "Voicebot"
+  - "Telefonbot"
+  - "bot"
+---
+
+Every call and every Realtime API session is a session on the platform. A session holds the transcript, the recording, the summaries and a timeline of what happened.
+
+Transcripts are produced by a separate transcription model for your records. They can differ from what Opal understood.
+
+## Prerequisites
+
+- A finished call to a voice agent, or a Realtime API session.
+- For the REST API, an API key. See [API Keys](/intro/api-keys).
+
+## Find a session
+
+Open **Sessions** in the sidebar. Filter the list by type, state, voice agent, API key or date range, or search by phone number or session id.
+
+| Dashboard type | API `type` | Session |
+| --- | --- | --- |
+| Inbound | `ASSISTANT` | Inbound call or dashboard test call |
+| Outbound | `AGENT` | Outbound call from a planned call |
+| Realtime | `REALTIME` | Realtime API session |
+
+In the REST API, [List Sessions](/api-reference/sessions/list) takes the same filters as query parameters. For live lifecycle events, [subscribe to session events](/api-reference/sessions/events).
+
+[Deleting a session](/api-reference/sessions/delete) hides it from the list. Requests for the deleted session return `404`.
+
+## Read a session
+
+Click **ID** in the session header to copy the full session ID for support or an API request. If you process a call event, use its `sessionId`.
+
+<AccordionGroup>
+  <Accordion title="Find a tool call or result" icon="comments">
+    Open **Chat history** to see the transcript with tool calls and results in order. With [List Session Messages](/api-reference/sessions/messages), messages arrive newest first. Add `sort=createdAt,asc` to read them in conversation order.
+  </Accordion>
+
+  <Accordion title="Investigate a phone call" icon="chart-gantt">
+    Open **Timeline** and inspect the **SIP** row for signaling events. To investigate a failed outbound call, check the last SIP response in **Logs**. The REST API offers the [SIP timeline](/api-reference/sessions/sip-timeline) and [session telemetry](/api-reference/sessions/telemetry).
+  </Accordion>
+
+  <Accordion title="Investigate a webhook delivery" icon="paper-plane">
+    Open **Webhooks** and inspect the delivery status and your server's response. See [Call Event Hooks](/api-reference/call-event-hooks#delivery-rules) for the statuses the platform retries.
+  </Accordion>
+
+  <Accordion title="Check which speech model ran" icon="sliders">
+    Open **Details** to see the speech model and audio codec the session used. To read session metadata through the REST API, use [Get Session](/api-reference/sessions/get).
+  </Accordion>
+</AccordionGroup>
+
+## Summaries and when they are ready
+
+After a phone call ends, a separate model writes a short and a long summary from the transcript. Then the session switches to finished, and `call_concluded` carries the transcript with both summaries. A call in which the caller said nothing gets no summaries.
+
+To process a call as soon as it is complete, use the [`call_concluded` event](/api-reference/call-event-hooks#call_concluded). The recording upload starts only after the session has switched to finished.
+
+The default summary prompts are in English, so the summaries are in English. To get summaries in another language, write custom summary prompts in that language and name the language in them.
+
+<Tabs>
+  <Tab title="Dashboard">
+    Open the voice agent under **Bots**. Under **Summary Prompts**, check **Custom Summary Prompt (Short)** and **Custom Summary Prompt (Long)**, edit the prefilled prompts, then click **Save**.
+  </Tab>
+  <Tab title="REST API">
+    Set `summaryShortPrompt` and `summaryLongPrompt` on the voice agent. An update without these fields resets both to the default prompts.
+  </Tab>
+</Tabs>
+
+## Download the recording
+
+In the session header, open **Downloads**. It offers these files:
+
+- the recording as MP3
+- the chat history as a Markdown file
+- the SIP log, for phone calls
+
+The REST API serves [mono MP3](/api-reference/sessions/recording) and [stereo MP3](/api-reference/sessions/recording-stereo) recordings. Stereo puts the caller on the left and the voice agent on the right. Both endpoints accept HTTP `Range` requests.
+
+This command downloads the stereo recording.
+
+```bash wrap
+curl -o call.mp3 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  "{{restApiBaseUrl}}/vendors/YOUR_VENDOR_ID/organizations/YOUR_ORGANIZATION_ID/sessions/YOUR_SESSION_ID/recording/stereo"
+```
+
+If **Record calls** is off on the voice agent, the session has no recording and both recording endpoints return `404`.
+
+## Sessions with zero data retention
+
+Zero data retention applies to Realtime API sessions only, not to phone calls through a voice agent. A session with zero data retention still appears on the **Sessions** page with its times and timeline.
+
+It has no chat history and no recording. Tool calls show on the timeline without the tool name. See [Data Retention](/intro/data-retention).
