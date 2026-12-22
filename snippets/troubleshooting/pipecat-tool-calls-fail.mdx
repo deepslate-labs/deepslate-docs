@@ -1,12 +1,18 @@
 <Accordion title="Pipecat tool calls get no result" icon="screwdriver-wrench">
-  On the Pipecat path, plugin versions before 0.1.26 start a tool handler without the pipeline worker that Pipecat 1.16 requires. The handler fails before it runs, so Opal gets no result.
+  On the Pipecat path, several things can leave a tool call without a result. Check your voice agent's log.
 
-  1. Upgrade the plugin to version 0.1.26 or later.
-  2. Restart your Pipecat voice agent.
+  | In the log | Likely cause | Fix |
+  | --- | --- | --- |
+  | `Error executing function` | Plugin older than 0.1.26 | Upgrade, as below |
+  | `unregistered function` | No handler for that name | Register the handler |
+  | `Dropping intermediate result` | Only intermediate results sent | Send a final result |
+  | Handler runs, nothing else | Result callback never called | Call `result_callback` |
 
   ```bash inline
   pip install --upgrade "deepslate-pipecat>=0.1.26"
   ```
 
-  To check, run `pip show deepslate-pipecat`, confirm a version of 0.1.26 or later, and ask a question that needs a tool.
+  Restart your voice agent after upgrading.
+
+  To check, ask a question that needs the tool. The voice agent answers with the tool's result.
 </Accordion>

@@ -1,5 +1,5 @@
 <Accordion title="Realtime API connection fails with HTTP 401, 402, 403 or 429" icon="ban">
-  The platform refused the connection before the session started. The response has no body.
+  The platform refused the connection before the session started. The status code narrows down the cause.
 
   1. Apply the fix for your status code.
   2. To enable the preview model, open **Organization**, then **General**, and enable it on the **Experiments** card.
@@ -11,6 +11,7 @@
   | `403` | preview model not enabled | step 2 |
   | `403` | organization blocked | contact support |
   | `403` | retention header without the grant | contact support |
+  | `403` | key's user is not an admin | grant `ADMIN` on **Members** |
   | `429` | session limit, shared with calls | end unused sessions |
 
   To check, connect again. The server answers initialize with `SessionReady`.

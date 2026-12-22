@@ -1,16 +1,18 @@
 <Accordion title="Callers hear a busy signal" icon="phone-volume">
-  Your organization reached its limit of concurrent sessions, so the platform rejects the call with SIP status 486. Inbound calls, outbound calls and Realtime API sessions share this limit. There is no queue, so the caller has to call again.
+  A busy signal can come from your provider or from the platform. First check the dashboard for a notification about rejected sessions, then find the call in your provider's log.
 
-  1. Close Realtime API sessions you no longer need.
-  2. Lower **Max. concurrent outbound calls** on the SIP credentials, so planned calls leave room for inbound calls.
-  3. To raise the limit, email {{supportEmail}}.
+  | What you see | Likely cause | Try this |
+  | --- | --- | --- |
+  | Notification about rejected sessions | Concurrency limit reached | Free capacity or raise the limit |
+  | No trace of the call at your provider | Provider or line limit | Ask your provider |
+  | SIP status `486`, no notification | Trunk limit or brief platform fault | Call again |
+  | SIP status `503` | Speech model not ready | Call again |
+  | SIP status `403` | Speech model not available | Check it on the **Models** tab |
+  | SIP status `404` | Voice not found | Choose another voice |
 
-  | Limit | Value |
-  | --- | --- |
-  | Default per organization | {{defaultConcurrencyLimit}} sessions |
-  | Your current limit | column **Concurrent** |
+  Inbound calls, outbound calls and Realtime API sessions share one limit of {{defaultConcurrencyLimit}} sessions by default. Yours is in the column **Concurrent** on your organization's **Billing** tab.
 
-  The column is on the **Billing** tab of your organization.
+  To free capacity, close idle Realtime API sessions or lower the concurrent outbound calls on your SIP credentials. To raise the limit, email {{supportEmail}}.
 
-  To check, call the same inbound number after capacity frees up and confirm the voice agent answers.
+  To check, call the number again and confirm the voice agent answers. If it stays busy, email support with the time of the call.
 </Accordion>

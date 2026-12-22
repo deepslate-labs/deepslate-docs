@@ -1,5 +1,5 @@
 <Accordion title="Your tool webhook gets requests without your headers" icon="key">
-  The headers were sent in a shape the platform does not keep, so it stored none.
+  Fetch the voice agent and look at the tool. If it lists no headers, the platform did not store them.
 
   This applies to webhook and MCP tools created through the REST API. The API accepts headers as a JSON object with status 200, but stores only a list of name and value pairs. An update that leaves out the headers deletes them.
 

@@ -1,8 +1,9 @@
 <Accordion title="The agent says numbers, dates or prices wrong" icon="hashtag">
-  The voice speaks the text the speech model writes. On `{{previewSpeechModel}}` with a Deepslate voice or a cloned voice, the service turns digits into words for German and English. On `{{defaultSpeechModel}}` and with ElevenLabs voices, the voice gets the digits unchanged.
+  Open the session on the **Sessions** page and compare the agent's text with what you hear.
 
-  1. Open the generation strategy and note its speech model and voice.
-  2. Apply the number rule from the table below to your system prompt.
+  If the text already holds the wrong value, the agent misheard the caller or wrote it wrong. Check the prompt and tool results, and have the agent read values back.
+
+  If only the audio is wrong, the voice misread it. On `{{previewSpeechModel}}` with a Deepslate voice or a cloned voice, the service turns digits into words for German and English. On `{{defaultSpeechModel}}` and with ElevenLabs voices, the voice gets the digits unchanged. Apply the matching rule to your system prompt:
 
   | Speech model | Voice | Number rule |
   | --- | --- | --- |

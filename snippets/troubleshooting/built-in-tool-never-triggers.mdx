@@ -1,19 +1,21 @@
 <Accordion title="The agent never hangs up, transfers or checks the caller number" icon="plug">
-  The built-in tool has no description, so it does not load and the call runs without it. Hang up, transfer and the caller number check all need one.
+  Several things can cause this. Open the session on the **Sessions** page and check whether it shows a tool call.
 
-  1. Open the tool under **LLM Extensions**.
-  2. In **Tool Description**, describe when the agent should use it, as below.
-  3. In the REST API, set `description` in the tool's `parameters`.
+  | What you see | Likely cause | Fix |
+  | --- | --- | --- |
+  | No call, empty description | Tool did not load | Add a description |
+  | No call, tool not listed | Not added to this agent | Add the tool |
+  | No call, description present | Model did not choose it | Say when to use it |
+  | Failed call on a web test | No phone call behind it | Test from a phone |
+  | Failed transfer | Target or provider problem | See the transfer entry |
+
+  A built-in tool without a description does not load. Set it in **Tool Description** under **LLM Extensions**, or as `description` in the REST tool parameters.
 
   ```text inline
   End the call after you have said goodbye.
   ```
 
-  | Tool | Purpose |
-  | --- | --- |
-  | `hangup_sip` | hang up |
-  | `redirect_sip` | transfer |
-  | `number_availability` | check the caller number |
+  Name the same condition in the system prompt if the agent still skips the tool.
 
   To check, call the agent's number and give it a reason to use the tool. For hang up, say goodbye: the call ends after the agent finishes speaking.
 </Accordion>

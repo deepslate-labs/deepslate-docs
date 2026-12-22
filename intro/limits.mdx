@@ -39,7 +39,7 @@ These limits apply on both speech models unless an entry names one.
 
 <AccordionGroup>
   <Accordion title="Idle timeout" icon="hourglass-end">
-    A session ends when your client sends no request other than audio for the idle timeout. Audio does not count as activity, and neither does a WebSocket ping frame. A ping message every {{pingIntervalSeconds}} seconds keeps the session open, also while audio streams.
+    A session ends when your client is inactive for the idle timeout. On `{{defaultSpeechModel}}`, any audio counts as activity. On `{{previewSpeechModel}}`, detected speech counts and silence does not. A WebSocket ping frame never counts. A ping message every {{pingIntervalSeconds}} seconds keeps the session open, also while audio streams.
 
     ```json inline
     { "ping": {} }
@@ -54,7 +54,7 @@ These limits apply on both speech models unless an entry names one.
       </Tab>
     </Tabs>
 
-    The fix is in [Realtime API session closes when your client sends nothing](/intro/troubleshooting#realtime-api).
+    The fix is in [Realtime API session closes on its own](/intro/troubleshooting#realtime-api).
   </Accordion>
 
   <Accordion title="Context window" icon="layer-group">

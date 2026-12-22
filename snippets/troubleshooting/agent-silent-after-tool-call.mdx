@@ -1,14 +1,20 @@
 <Accordion title="The agent goes silent after a tool call" icon="hourglass-half">
-  The platform waits for your webhook's answer without a time limit. Until it arrives, the voice agent stays silent and ignores the caller. Later tool calls wait behind it, hang up and transfer included.
+  Several things can cause this. Open the session on the **Sessions** page and find the last tool call.
 
-  1. Answer within a few seconds and start slow work in the background.
-  2. Answer every request. An error status still gives the speech model a result to talk about.
-  3. To fill short waits, add **Sound while this tool runs** to the tool.
+  | What you see | Likely cause | Try this |
+  | --- | --- | --- |
+  | Webhook call without a result | Your endpoint has not answered | Answer within seconds |
+  | Transfer call still open | Target has not picked up | Lower the redirect timeout |
+  | MCP call without a result | Slow MCP server | Check the server |
+  | Result shown, no reply | No reply was generated | Email support |
+
+  The platform waits for a tool webhook without a time limit. Meanwhile the agent ignores the caller, and later tool calls wait. Start slow work in the background and answer every request. To fill short waits, add **Sound while this tool runs** to the tool.
 
   | Your endpoint | Result |
   | --- | --- |
   | answers 4xx or 5xx | `Error executing tool <name>` |
-  | refuses the connection | same error after {{toolWebhookConnectTimeoutSeconds}} s |
+  | refuses the connection | same error at once |
+  | never accepts it | same error after {{toolWebhookConnectTimeoutSeconds}} s |
   | never answers | silence until hang up |
 
   To check, place a test call that triggers the tool. The voice agent speaks again within seconds.

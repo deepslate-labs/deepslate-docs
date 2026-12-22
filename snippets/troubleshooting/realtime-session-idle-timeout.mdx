@@ -1,8 +1,17 @@
-<Accordion title="Realtime API session closes when your client sends nothing" icon="hourglass-end">
-  Your client sent nothing but audio for the idle timeout, and neither audio nor WebSocket ping frames reset that timer. The SDKs and the LiveKit and Pipecat plugins have no ping method yet.
+<Accordion title="Realtime API session closes on its own" icon="hourglass-end">
+  Read the close message. If it names the idle timeout, your client was inactive too long. What counts as activity depends on the speech model. WebSocket ping frames never count.
+
+  | Speech model | Audio that counts |
+  | --- | --- |
+  | `{{defaultSpeechModel}}` | any audio, silence included |
+  | `{{previewSpeechModel}}` | detected speech only |
+
+  Without that message, check for a session limit, your inactivity settings or a dropped connection.
 
   1. Send a ping message every {{pingIntervalSeconds}} seconds for the whole session.
   2. Keep sending it while audio flows.
+
+  The SDKs and the LiveKit and Pipecat plugins have no ping method yet.
 
   ```json inline
   { "ping": {} }

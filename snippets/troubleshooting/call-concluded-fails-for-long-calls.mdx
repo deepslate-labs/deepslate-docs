@@ -1,5 +1,14 @@
 <Accordion title="call_concluded fails for long calls, short calls arrive" icon="weight-hanging">
-  The event hook has Include Audio switched on, so every request carries the whole call recording as Base64. Long calls exceed the body size limit of your server or of a proxy in front of it. Hooks created before this setting existed have it switched on.
+  Long calls make larger requests that can take longer to process. Open the failed delivery on the session's **Webhooks** tab.
+
+  | What you see | Likely cause | Fix |
+  | --- | --- | --- |
+  | Status `413` or a size error | Request body too large | Shrink the request |
+  | Timeout, no status | Receiver too slow | Respond first, process later |
+
+  The platform waits {{hookResponseTimeoutSeconds}} seconds for your response.
+
+  With **Include Audio** on, the request carries audio as Base64, including the recording if **Record calls** is on. To shrink it:
 
   1. Open the voice agent and edit its call_concluded event hook.
   2. Switch off **Include Audio** and save.
@@ -11,5 +20,7 @@
   "includeAudio": false
   ```
 
-  To check, open a session from a test call of comparable length and confirm successful delivery on the **Webhooks** tab.
+  Long transcripts alone can exceed a small limit, so also check the body size limit of your server and proxy.
+
+  To check, make a test call of comparable length and confirm delivery on the **Webhooks** tab.
 </Accordion>
