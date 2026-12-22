@@ -19,7 +19,7 @@ keywords:
 
 The VAD API detects speech in an audio stream and reports when it starts and stops. It runs no speech model, no voice and no transcription, so you can drive your own pipeline from its events.
 
-```text
+```text wrap
 Endpoint  {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/vad
 Header    Authorization: Bearer YOUR_API_KEY
 Proto     https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/vad.proto
@@ -62,7 +62,7 @@ The first message of every session. Field numbers 4, 5 and 6 are reserved.
 | `vad_configuration` | [VadConfiguration](#vadconfiguration) | Detector settings |
 | `enable_vad_frame_telemetry` | bool | Sends `VadAnalysisFrame`; experimental |
 
-```json
+```json wrap
 {
   "initializeSessionRequest": {
     "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
@@ -95,7 +95,7 @@ Carries audio in the `input_audio_line` format. Field numbers 2 and 4 are reserv
 | `packet_id` | uint64 | Your id, echoed in events |
 | `audio_data` | [AudioData](#audiodata) | `oneof input`; audio |
 
-```json inline
+```json inline wrap
 { "userInput": { "packetId": 42, "audioData": { "data": "<pcm-bytes>" } } }
 ```
 
@@ -125,7 +125,7 @@ The detector changed state. Sent on every transition, with or without `enable_va
 | `to_state` | [VadState](#vadstate) | State after |
 | `packet_id` | uint64 | Packet being processed |
 
-```json inline
+```json inline wrap
 { "vadStateEvent": { "sessionTime": { "seconds": 2, "nanos": 340000000 }, "fromState": "SILENCE", "toState": "SPEECH_STARTING", "packetId": 42 } }
 ```
 

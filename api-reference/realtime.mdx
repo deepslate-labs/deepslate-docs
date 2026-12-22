@@ -91,7 +91,7 @@ The first configuration message in a session. [Ping](#ping) can precede it. If o
 
 Experiment keys and their defaults are in [Experiments](/realtime/experiments). A complete configuration example is in [Configure the session](/realtime/stream-audio#configure-the-session).
 
-```json
+```json wrap
 {
   "initializeSessionRequest": {
     "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
@@ -124,7 +124,7 @@ Carries caller audio or text. Audio must match `input_audio_line`.
 
 Any numbering scheme works for `packet_id`, including random values.
 
-```json inline
+```json inline wrap
 { "userInput": { "packetId": 42, "mode": "IMMEDIATE", "audioData": { "data": "<pcm-bytes>" } } }
 ```
 
@@ -136,7 +136,7 @@ Replaces all tool definitions with the list you send. An empty list removes ever
 | --- | --- | --- |
 | `tool_definitions` | repeated [ToolDefinition](#tooldefinition) | Tools from now on |
 
-```json
+```json wrap
 {
   "updateToolDefinitionsRequest": {
     "toolDefinitions": [
@@ -159,7 +159,7 @@ Answers one [ToolCallRequest](#toolcallrequest). Answer every request, also when
 | `id` | string | `id` of the request |
 | `result` | string | Result as JSON or text |
 
-```json inline
+```json inline wrap
 { "toolCallResponse": { "id": "call_abc123", "result": "{\"temperature\": 22}" } }
 ```
 
@@ -174,7 +174,7 @@ Starts a reply now instead of waiting for the caller. The proto file supports it
 
 `flush_vad` suits push-to-talk or a wake word, and does nothing when no audio is held.
 
-```json inline
+```json inline wrap
 { "triggerInference": { "extraInstructions": "Greet the caller and ask how you can help." } }
 ```
 
@@ -208,7 +208,7 @@ Speaks text with the configured voice, without the speech model. On `{{defaultSp
 
 An ephemeral text is spoken, but the speech model does not know it was said.
 
-```json inline
+```json inline wrap
 { "directSpeech": { "text": "This call is answered by an AI assistant.", "includeInHistory": true, "uninterruptable": true } }
 ```
 
@@ -221,7 +221,7 @@ Runs a one-off answer over the conversation without changing it. The server answ
 | `prompt` | optional string | Replaces the system prompt |
 | `instructions` | optional string | Appended after the turns |
 
-```json inline
+```json inline wrap
 { "conversationQuery": { "instructions": "Summarize the conversation in one sentence." } }
 ```
 
@@ -291,7 +291,7 @@ Text of a reply as the speech model writes it, sent with or without a voice. Wit
 | `text` | string | Text of this fragment |
 | `turn_id` | uint32 | Assistant turn |
 
-```json inline
+```json inline wrap
 { "modelTextFragment": { "text": "Hello, how can I help?", "turnId": 4 } }
 ```
 
@@ -355,7 +355,7 @@ The speech model calls one of your tools. Answer with [ToolCallResponse](#toolca
 | `parameters` | `google.protobuf.Struct` | Arguments; numbers arrive as doubles |
 | `turn_id` | optional uint32 | Assistant turn |
 
-```json inline
+```json inline wrap
 { "toolCallRequest": { "id": "call_abc123", "name": "get_weather", "parameters": { "city": "Berlin" }, "turnId": 4 } }
 ```
 
@@ -376,7 +376,7 @@ The voice activity detector changed state. Sent on every transition, with or wit
 | `to_state` | [VadState](#vadstate) | State after |
 | `packet_id` | uint64 | Packet being processed |
 
-```json inline
+```json inline wrap
 { "vadStateEvent": { "sessionTime": { "seconds": 2, "nanos": 340000000 }, "fromState": "SILENCE", "toState": "SPEECH_STARTING", "packetId": 42 } }
 ```
 
@@ -442,7 +442,7 @@ Sent right before the server closes the WebSocket; no session continues after an
 | `message` | string | Human-readable text |
 | `trace_id` | optional string | Trace id, when set |
 
-```json inline
+```json inline wrap
 { "error": { "category": "ERROR_CONFIGURATION", "message": "Missing VAD configuration." } }
 ```
 
@@ -558,7 +558,7 @@ The voice of the replies. Without it, replies are text only; voice ids are in [C
 | `eleven_labs` | [ElevenLabsTtsConfiguration](#elevenlabsttsconfiguration) | `oneof provider`, no. 1 |
 | `hosted` | [HostedTtsConfiguration](#hostedttsconfiguration) | `oneof provider`, no. 2 |
 
-```json inline
+```json inline wrap
 { "ttsConfiguration": { "hosted": { "voiceRef": { "voiceId": "YOUR_VOICE_ID" } } } }
 ```
 
@@ -590,7 +590,7 @@ An inline voice clone for this session. Recording tips are in [Voice Cloning](/p
 
 In the JSON form, `audio_data` is Base64; binary clients send the raw bytes.
 
-```json
+```json wrap
 {
   "ttsConfiguration": {
     "hosted": {

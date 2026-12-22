@@ -39,7 +39,7 @@ For a raw WebSocket client, the steps below take a session from connection to au
 
 Open a WebSocket with your API key as a bearer token. To choose the speech model, append its id to the path; without it, the session uses `{{defaultSpeechModel}}`.
 
-```text
+```text wrap
 {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime[/{model}]
 ```
 
@@ -67,7 +67,7 @@ Send an `InitializeSessionRequest` to configure the session. The input and outpu
 
 This message sets 16 kHz mono audio in both directions, the VAD values from [Turn Taking](/platform/turn-taking) and a hosted voice:
 
-```json
+```json lines wrap
 {
   "initializeSessionRequest": {
     "inputAudioLine": { "sampleRate": 16000, "channelCount": 1, "sampleFormat": "SIGNED_16_BIT" },
@@ -95,7 +95,7 @@ For spoken replies, set the voice in `tts_configuration`. See [Choose a Voice](/
 
 Stream the caller's audio as `UserInput` messages in the input format you configured. Each message carries raw PCM bytes in `audio_data`; the JSON form shows them base64-encoded:
 
-```json inline
+```json inline wrap
 { "userInput": { "packetId": "1", "mode": "IMMEDIATE", "audioData": { "data": "AAABAP7/AgA=" } } }
 ```
 
@@ -166,7 +166,7 @@ If your client buffers audio before it plays it, report the bytes it has played.
 
 Send a `PlaybackPositionReport` with the `turn_id` from `ResponseBegin` and the bytes of that turn played so far:
 
-```json inline
+```json inline wrap
 { "playbackPositionReport": { "bytesPlayed": "64000", "turnId": 42 } }
 ```
 
@@ -208,7 +208,7 @@ This client streams a recorded question and saves the spoken reply. It needs a v
 
 <Tabs>
   <Tab title="Node.js">
-    ```javascript audio.mjs
+    ```javascript audio.mjs lines wrap
     import { readFileSync, writeFileSync } from "node:fs";
     import { setTimeout as sleep } from "node:timers/promises";
     import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
@@ -289,7 +289,7 @@ This client streams a recorded question and saves the spoken reply. It needs a v
     ```
   </Tab>
   <Tab title="Python">
-    ```python audio.py
+    ```python audio.py lines wrap
     import asyncio
     import wave
 

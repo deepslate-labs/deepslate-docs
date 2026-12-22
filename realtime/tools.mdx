@@ -64,7 +64,7 @@ The SDKs take each tool in the OpenAI function format, with JSON Schema for the 
 
 On the raw protocol, each tool is a flat [ToolDefinition](/api-reference/realtime#tooldefinition) without the `type` and `function` wrapper. `parameters` is required:
 
-```json wrap
+```json lines wrap
 {
   "updateToolDefinitionsRequest": {
     "toolDefinitions": [
@@ -97,7 +97,7 @@ This client offers one tool, asks a question that needs it, and closes the sessi
 
 <Tabs>
   <Tab title="Python">
-    ```python tools.py wrap
+    ```python tools.py lines wrap
     import asyncio
     
     from deepslate.core import (
@@ -179,7 +179,7 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     ```
   </Tab>
   <Tab title="Node.js">
-    ```javascript tools.mjs wrap
+    ```javascript tools.mjs lines wrap
     import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
     
     const findSlots = {

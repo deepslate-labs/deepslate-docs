@@ -38,7 +38,7 @@ Use this base URL for endpoints under `/api/v1`. Generation strategy endpoints e
 
 Send an API key as a bearer token with every request. You create API keys on the **API Keys** page of the dashboard, as described in [API Keys](/intro/api-keys).
 
-```bash
+```bash wrap
 curl "{{restApiBaseUrl}}/vendors/YOUR_VENDOR_ID/organizations/YOUR_ORGANIZATION_ID/assistants" \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
@@ -49,7 +49,7 @@ An API key has admin access to its organization and has no scopes.
 
 Most REST resource paths include a vendor ID and an organization ID. The **API Keys** page shows both IDs.
 
-```text inline
+```text inline wrap
 {{restApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/...
 ```
 

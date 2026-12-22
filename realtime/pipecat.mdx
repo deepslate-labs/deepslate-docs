@@ -181,7 +181,7 @@ Pass `tts_config` to the service to make the voice agent speak. How to find a vo
 
 Opal detects on the server when the caller starts and stops speaking. Pass `vad_config` to tune the detection; durations are in milliseconds, and these values are the defaults:
 
-```python
+```python lines
 from deepslate.pipecat import (
     DeepslateOptions,
     DeepslateRealtimeLLMService,
@@ -206,7 +206,7 @@ What each value does and which values to try first is in [Turn Taking](/platform
 
 Your Pipecat code defines and runs the tools. Register a handler for each tool on the service. Then queue an `LLMSetToolsFrame` with the definitions on the worker that runs your pipeline, before you add the worker to the runner. The last four lines replace the `add_workers` line in `main()` of the [Pipecat Quickstart](/intro/quickstart-pipecat):
 
-```python
+```python lines
 from pipecat.frames.frames import LLMSetToolsFrame
 from pipecat.services.llm_service import FunctionCallParams
 
