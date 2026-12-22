@@ -73,7 +73,7 @@ The voice agent uses the tool from its next call.
 
 This `extensions` item adds a webhook tool. Send `headers` with every update because omitting them deletes the stored headers.
 
-```json
+```json wrap
 {
   "type": "tool_webhook",
   "parameters": {
@@ -96,7 +96,7 @@ This `extensions` item adds a webhook tool. Send `headers` with every update bec
     - REST: `schema`, a string that holds the JSON.
     - The `name` in the specification replaces **Tool Name**.
 
-    ```json
+    ```json wrap
     {
       "name": "book_appointment",
       "description": "Book an appointment once the caller has confirmed date and time.",
@@ -185,7 +185,7 @@ An MCP tool gives the voice agent every tool exposed by your MCP server. The pla
 
     This item connects an MCP server that checks an authorization header.
 
-    ```json
+    ```json wrap
     {
       "type": "mcp",
       "parameters": {

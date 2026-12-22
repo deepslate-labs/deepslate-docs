@@ -64,7 +64,7 @@ Each integration path selects the speech model in its own place.
   <Accordion title="Realtime API" icon="plug">
     Append the speech model id to the connection URL:
 
-    ```text inline
+    ```text inline wrap
     {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime/{{previewSpeechModel}}
     ```
 
@@ -85,7 +85,9 @@ Each integration path selects the speech model in its own place.
     ```ts Node.js
     import { RealtimeModel } from "@deepslate-labs/livekit";
     
-    const llm = new RealtimeModel({ model: "{{previewSpeechModel}}" });
+    const llm = new RealtimeModel({
+      model: "{{previewSpeechModel}}",
+    });
     ```
 
     </CodeGroup>
@@ -95,10 +97,15 @@ Each integration path selects the speech model in its own place.
     Pass the speech model id as `model` in `DeepslateOptions`, or set the environment variable `DEEPSLATE_MODEL`.
 
     ```python Python
-    from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService
+    from deepslate.pipecat import (
+        DeepslateOptions,
+        DeepslateRealtimeLLMService,
+    )
     
     llm = DeepslateRealtimeLLMService(
-        options=DeepslateOptions.from_env(model="{{previewSpeechModel}}"),
+        options=DeepslateOptions.from_env(
+            model="{{previewSpeechModel}}"
+        ),
     )
     ```
   </Accordion>

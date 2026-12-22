@@ -51,7 +51,7 @@ Install the plugin package for your language:
 
 <Tabs>
   <Tab title="Node.js">
-    ```bash inline
+    ```bash inline wrap
     npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
     ```
   </Tab>
@@ -85,7 +85,10 @@ Pass configuration to `RealtimeModel`. The plugin reads credentials and the spee
         Use one of these objects for `ttsConfig`.
 
         ```javascript
-        const hostedVoice = { provider: "hosted", voiceId: "YOUR_VOICE_ID" };
+        const hostedVoice = {
+          provider: "hosted",
+          voiceId: "YOUR_VOICE_ID",
+        };
         const elevenLabsVoice = {
           provider: "eleven_labs",
           apiKey: "YOUR_ELEVENLABS_API_KEY",

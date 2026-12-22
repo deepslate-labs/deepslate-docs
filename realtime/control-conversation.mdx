@@ -37,11 +37,15 @@ Besides caller audio, your client can steer a running session: start a reply, sp
 <CodeGroup>
 
 ```python Python
-await session.trigger_inference("Greet the caller and ask how you can help.")
+await session.trigger_inference(
+    "Greet the caller and ask how you can help."
+)
 ```
 
 ```javascript Node.js
-await session.triggerInference("Greet the caller and ask how you can help.");
+await session.triggerInference(
+  "Greet the caller and ask how you can help.",
+);
 ```
 
 </CodeGroup>
@@ -71,11 +75,17 @@ If the session has a voice, you hear the sentence below verbatim. Without a voic
 <CodeGroup>
 
 ```python Python
-await session.send_direct_speech("This call is answered by an AI assistant.", uninterruptable=True)
+await session.send_direct_speech(
+    "This call is answered by an AI assistant.", uninterruptable=True
+)
 ```
 
 ```javascript Node.js
-await session.sendDirectSpeech("This call is answered by an AI assistant.", true, true);
+await session.sendDirectSpeech(
+  "This call is answered by an AI assistant.",
+  true,
+  true,
+);
 ```
 
 </CodeGroup>
@@ -93,12 +103,16 @@ The two options change how the sentence behaves:
 
 <CodeGroup>
 
-```python Python
-await session.reconfigure(system_prompt="You are the receptionist of a dental practice. The practice is closed from 23 December to 2 January.")
+```python Python wrap
+await session.reconfigure(
+    system_prompt="You are the receptionist of a dental practice. The practice is closed from 23 December to 2 January."
+)
 ```
 
-```javascript Node.js
-await session.reconfigure("You are the receptionist of a dental practice. The practice is closed from 23 December to 2 January.");
+```javascript Node.js wrap
+await session.reconfigure(
+  "You are the receptionist of a dental practice. The practice is closed from 23 December to 2 January.",
+);
 ```
 
 </CodeGroup>
@@ -111,13 +125,19 @@ await session.reconfigure("You are the receptionist of a dental practice. The pr
 
 ```python Python
 history = await session.export_chat_history(exclude_audio=True)
-await session.send_conversation_query("summary", instructions="Summarize the conversation in one sentence.")
+await session.send_conversation_query(
+    "summary", instructions="Summarize the conversation in one sentence."
+)
 ```
 
 ```javascript Node.js
 session.once("chatHistory", (messages) => console.log(messages.length));
 await session.exportChatHistory(false, true);
-await session.sendConversationQuery("summary", undefined, "Summarize the conversation in one sentence.");
+await session.sendConversationQuery(
+  "summary",
+  undefined,
+  "Summarize the conversation in one sentence.",
+);
 ```
 
 </CodeGroup>
@@ -132,10 +152,14 @@ This client initializes a session and requests a greeting before it sends any ca
   <Tab title="Python">
     Save the client as `greeting.py`.
 
-    ```python greeting.py
+    ```python greeting.py wrap
     import asyncio
 
-    from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
+    from deepslate.core import (
+        DeepslateOptions,
+        DeepslateSession,
+        DeepslateSessionListener,
+    )
 
 
     class PrintReply(DeepslateSessionListener):
@@ -171,7 +195,9 @@ This client initializes a session and requests a greeting before it sends any ca
         )
         session.start()
         await session.initialize()
-        await session.trigger_inference("Greet the caller and ask how you can help.")
+        await session.trigger_inference(
+            "Greet the caller and ask how you can help."
+        )
         await listener.done.wait()
         await session.close()
 
@@ -188,11 +214,14 @@ This client initializes a session and requests a greeting before it sends any ca
   <Tab title="Node.js">
     Save the client as `greeting.mjs`.
 
-    ```javascript greeting.mjs
+    ```javascript greeting.mjs wrap
     import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
 
     const session = DeepslateSession.create(
-      optionsFromEnv({ systemPrompt: "You are the receptionist at Example Dental. Keep replies to one sentence." }),
+      optionsFromEnv({
+        systemPrompt:
+          "You are the receptionist at Example Dental. Keep replies to one sentence.",
+      }),
     );
 
     session.on("sessionInitialized", () => console.log("Session ready"));
@@ -212,7 +241,9 @@ This client initializes a session and requests a greeting before it sends any ca
 
     session.start();
     await session.initialize();
-    await session.triggerInference("Greet the caller and ask how you can help.");
+    await session.triggerInference(
+      "Greet the caller and ask how you can help.",
+    );
     ```
 
     Run the client.

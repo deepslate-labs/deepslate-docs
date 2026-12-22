@@ -115,7 +115,7 @@ Durations are protobuf `Duration` messages, not milliseconds. The Realtime API a
   <Accordion title="Connection and API key" icon="key">
     The Realtime API is a WebSocket on your server, authenticated with your API key as a bearer token. There is no WebRTC endpoint and no short-lived key for a browser.
 
-    ```text inline
+    ```text inline wrap
     {{realtimeApiBaseUrl}}/vendors/{vendorId}/organizations/{organizationId}/realtime
     ```
 
@@ -185,7 +185,7 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
   <Tab title="Node.js">
     Install the Deepslate plugin. It supports `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}, so pin that version:
 
-    ```bash inline
+    ```bash inline wrap
     npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
     ```
 
@@ -241,7 +241,9 @@ from pipecat.services.openai.realtime.events import (
     AudioOutput,
     SessionProperties,
 )
-from pipecat.services.openai.realtime.llm import OpenAIRealtimeLLMService
+from pipecat.services.openai.realtime.llm import (
+    OpenAIRealtimeLLMService,
+)
 
 llm = OpenAIRealtimeLLMService(
     api_key=os.getenv("OPENAI_API_KEY"),
@@ -249,7 +251,9 @@ llm = OpenAIRealtimeLLMService(
         model="gpt-realtime-2.1",
         system_instruction="You are a helpful assistant.",
         session_properties=SessionProperties(
-            audio=AudioConfiguration(output=AudioOutput(voice="alloy")),
+            audio=AudioConfiguration(
+                output=AudioOutput(voice="alloy")
+            ),
         ),
     ),
 )
@@ -265,7 +269,9 @@ from deepslate.pipecat import (
 )
 
 llm = DeepslateRealtimeLLMService(
-    options=DeepslateOptions.from_env(system_prompt="You are a helpful assistant."),
+    options=DeepslateOptions.from_env(
+        system_prompt="You are a helpful assistant."
+    ),
     tts_config=HostedTtsConfig(voice_id="YOUR_VOICE_ID"),
 )
 ```

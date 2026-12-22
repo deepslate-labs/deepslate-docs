@@ -241,7 +241,9 @@ This client streams a recorded question and saves the spoken reply. It needs a v
     }
 
     const session = DeepslateSession.create(
-      optionsFromEnv({ systemPrompt: "You are a helpful assistant. Answer in one sentence." }),
+      optionsFromEnv({
+        systemPrompt: "You are a helpful assistant. Answer in one sentence.",
+      }),
       { ttsConfig: { provider: "hosted", voiceId: VOICE_ID } },
     );
 
@@ -272,7 +274,11 @@ This client streams a recorded question and saves the spoken reply. It needs a v
     const silence = Buffer.alloc(SAMPLE_RATE * 2);
     for (const pcm of [speech, silence]) {
       for (let offset = 0; offset < pcm.length; offset += PACKET_BYTES) {
-        await session.sendAudio(pcm.subarray(offset, offset + PACKET_BYTES), SAMPLE_RATE, 1);
+        await session.sendAudio(
+          pcm.subarray(offset, offset + PACKET_BYTES),
+          SAMPLE_RATE,
+          1,
+        );
         await sleep(20);
       }
     }
@@ -287,7 +293,12 @@ This client streams a recorded question and saves the spoken reply. It needs a v
     import asyncio
     import wave
 
-    from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener, HostedTtsConfig
+    from deepslate.core import (
+        DeepslateOptions,
+        DeepslateSession,
+        DeepslateSessionListener,
+        HostedTtsConfig,
+    )
 
     VOICE_ID = "YOUR_VOICE_ID"
     SAMPLE_RATE = 16000
@@ -300,7 +311,9 @@ This client streams a recorded question and saves the spoken reply. It needs a v
             self.format = None
             self.done = asyncio.Event()
 
-        async def on_audio_chunk(self, pcm_bytes, sample_rate, channels, transcript, turn_id=None):
+        async def on_audio_chunk(
+            self, pcm_bytes, sample_rate, channels, transcript, turn_id=None
+        ):
             self.audio += pcm_bytes
             self.format = (sample_rate, channels)
 
@@ -328,7 +341,9 @@ This client streams a recorded question and saves the spoken reply. It needs a v
 
     async def stream(session, pcm):
         for offset in range(0, len(pcm), PACKET_BYTES):
-            await session.send_audio(pcm[offset : offset + PACKET_BYTES], SAMPLE_RATE, 1)
+            await session.send_audio(
+                pcm[offset : offset + PACKET_BYTES], SAMPLE_RATE, 1
+            )
             await asyncio.sleep(0.02)
 
 
@@ -338,7 +353,9 @@ This client streams a recorded question and saves the spoken reply. It needs a v
 
         listener = SaveReply()
         session = DeepslateSession.create(
-            DeepslateOptions.from_env(system_prompt="You are a helpful assistant. Answer in one sentence."),
+            DeepslateOptions.from_env(
+                system_prompt="You are a helpful assistant. Answer in one sentence."
+            ),
             tts_config=HostedTtsConfig(voice_id=VOICE_ID),
             listener=listener,
         )

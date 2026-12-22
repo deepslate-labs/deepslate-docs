@@ -58,7 +58,7 @@ An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time
   <Step title="Write the client">
     Save this code as `detect.py`. It streams the file in 20 ms chunks at real time and prints every state change:
 
-    ```python detect.py
+    ```python detect.py wrap
     import asyncio
     import os
     import wave
@@ -77,13 +77,20 @@ An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time
     
     async def send_audio(ws, path):
         with wave.open(path, "rb") as wav:
-            chunk_bytes = wav.getframerate() * CHUNK_MS // 1000 * wav.getsampwidth()
+            chunk_bytes = (
+                wav.getframerate() * CHUNK_MS // 1000 * wav.getsampwidth()
+            )
             audio = wav.readframes(wav.getnframes())
         audio += bytes(16000 * 2)
-        for packet_id, start in enumerate(range(0, len(audio), chunk_bytes), start=1):
+        for packet_id, start in enumerate(
+            range(0, len(audio), chunk_bytes), start=1
+        ):
             message = vad.ServiceBoundMessage(
                 user_input=vad.UserInput(
-                    packet_id=packet_id, audio_data=vad.AudioData(data=audio[start : start + chunk_bytes])
+                    packet_id=packet_id,
+                    audio_data=vad.AudioData(
+                        data=audio[start : start + chunk_bytes]
+                    ),
                 )
             )
             await ws.send(message.SerializeToString())
@@ -92,11 +99,17 @@ An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time
     
     
     async def main():
-        headers = {"Authorization": f"Bearer {os.environ['DEEPSLATE_API_KEY']}"}
+        headers = {
+            "Authorization": f"Bearer {os.environ['DEEPSLATE_API_KEY']}"
+        }
         audio_line = vad.AudioLineConfiguration(
-            sample_rate=16000, channel_count=1, sample_format=vad.SIGNED_16_BIT
+            sample_rate=16000,
+            channel_count=1,
+            sample_format=vad.SIGNED_16_BIT,
         )
-        async with websockets.connect(URL, additional_headers=headers) as ws:
+        async with websockets.connect(
+            URL, additional_headers=headers
+        ) as ws:
             init = vad.ServiceBoundMessage(
                 initialize_session_request=vad.InitializeSessionRequest(
                     input_audio_line=audio_line,
@@ -121,10 +134,17 @@ An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time
                     asyncio.create_task(send_audio(ws, "speech.wav"))
                 elif kind == "vad_state_event":
                     event = message.vad_state_event
-                    seconds = event.session_time.seconds + event.session_time.nanos / 1e9
-                    print(f"{seconds:6.2f}s  {vad.VadState.Name(event.from_state)} -> {vad.VadState.Name(event.to_state)}")
+                    seconds = (
+                        event.session_time.seconds
+                        + event.session_time.nanos / 1e9
+                    )
+                    print(
+                        f"{seconds:6.2f}s  {vad.VadState.Name(event.from_state)} -> {vad.VadState.Name(event.to_state)}"
+                    )
                 elif kind == "error":
-                    print(f"{vad.SessionErrorCategory.Name(message.error.category)}: {message.error.message}")
+                    print(
+                        f"{vad.SessionErrorCategory.Name(message.error.category)}: {message.error.message}"
+                    )
     
     
     asyncio.run(main())

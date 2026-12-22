@@ -90,7 +90,10 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
 Set the prompt when you create the service, as in this example.
 
 ```python
-from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService
+from deepslate.pipecat import (
+    DeepslateOptions,
+    DeepslateRealtimeLLMService,
+)
 
 llm = DeepslateRealtimeLLMService(
     options=DeepslateOptions.from_env(
@@ -111,7 +114,9 @@ Pass `tts_config` to the service to make the voice agent speak. How to find a vo
     ```python
     from deepslate.pipecat import HostedTtsConfig, HostedTtsMode
     
-    tts_config = HostedTtsConfig(voice_id="YOUR_VOICE_ID", mode=HostedTtsMode.HIGH_QUALITY)
+    tts_config = HostedTtsConfig(
+        voice_id="YOUR_VOICE_ID", mode=HostedTtsMode.HIGH_QUALITY
+    )
     ```
 
     The mode defaults to `HIGH_QUALITY`. The mode `LOW_LATENCY` answers faster at reduced output quality.
@@ -148,9 +153,14 @@ Pass `tts_config` to the service to make the voice agent speak. How to find a vo
     The location defaults to `ElevenLabsLocation.US`. The EU and India locations require ElevenLabs enterprise access:
 
     ```python
-    from deepslate.pipecat import ElevenLabsLocation, ElevenLabsTtsConfig
+    from deepslate.pipecat import (
+        ElevenLabsLocation,
+        ElevenLabsTtsConfig,
+    )
     
-    tts_config = ElevenLabsTtsConfig.from_env(location=ElevenLabsLocation.EU)
+    tts_config = ElevenLabsTtsConfig.from_env(
+        location=ElevenLabsLocation.EU
+    )
     ```
   </Accordion>
 
@@ -158,7 +168,9 @@ Pass `tts_config` to the service to make the voice agent speak. How to find a vo
     Leave out `tts_config`. The service then pushes the reply as text frames for a TTS service placed after it:
 
     ```python inline
-    pipeline = Pipeline([transport.input(), llm, tts, transport.output()])
+    pipeline = Pipeline(
+        [transport.input(), llm, tts, transport.output()]
+    )
     ```
 
     Without `tts_config`, Deepslate does not know how much of a reply the caller heard before an interruption. It then cannot shorten the conversation history to what the caller heard.
@@ -170,7 +182,11 @@ Pass `tts_config` to the service to make the voice agent speak. How to find a vo
 Opal detects on the server when the caller starts and stops speaking. Pass `vad_config` to tune the detection; durations are in milliseconds, and these values are the defaults:
 
 ```python
-from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService, VadConfig
+from deepslate.pipecat import (
+    DeepslateOptions,
+    DeepslateRealtimeLLMService,
+    VadConfig,
+)
 
 llm = DeepslateRealtimeLLMService(
     options=DeepslateOptions.from_env(),
@@ -211,7 +227,12 @@ TOOLS = [
 
 
 async def lookup_weather(params: FunctionCallParams):
-    await params.result_callback({"location": params.arguments["location"], "temperature_celsius": 22})
+    await params.result_callback(
+        {
+            "location": params.arguments["location"],
+            "temperature_celsius": 22,
+        }
+    )
 
 
 llm.register_function("lookup_weather", lookup_weather)

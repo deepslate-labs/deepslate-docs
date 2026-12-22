@@ -70,10 +70,16 @@ This guide walks you through opening a Realtime API session with the Python or N
         The Node.js SDK sends your input once the session is ready.
 
         ```javascript quickstart.mjs
-        import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
+        import {
+          DeepslateSession,
+          optionsFromEnv,
+        } from "@deepslate-labs/core";
         
         const session = DeepslateSession.create(
-          optionsFromEnv({ systemPrompt: "You are a helpful assistant. Answer in one sentence." }),
+          optionsFromEnv({
+            systemPrompt:
+              "You are a helpful assistant. Answer in one sentence.",
+          }),
         );
         
         session.on("sessionInitialized", () => console.log("Session ready"));
@@ -101,7 +107,11 @@ This guide walks you through opening a Realtime API session with the Python or N
         ```python quickstart.py
         import asyncio
         
-        from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
+        from deepslate.core import (
+            DeepslateOptions,
+            DeepslateSession,
+            DeepslateSessionListener,
+        )
         
         
         class PrintReply(DeepslateSessionListener):

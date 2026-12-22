@@ -17,13 +17,13 @@ keywords:
 
 The platform replaces each `{{placeholder}}` when a call starts, before the speech model reads the prompt. This outbound voice agent prompt uses a built-in variable and two planned call parameters:
 
-```text Prompt
+```text Prompt wrap
 Today is {{date:Europe/Berlin}}. You are calling {{customerName}} about order {{orderId}}.
 ```
 
 On 3 November 2026, with the parameters `customerName` set to `Alice Wonderland` and `orderId` set to `4711`, the speech model reads:
 
-```text Result
+```text Result wrap
 Today is 3. November 2026. You are calling Alice Wonderland about order 4711.
 ```
 

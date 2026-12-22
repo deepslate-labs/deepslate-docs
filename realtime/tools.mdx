@@ -47,7 +47,7 @@ Send the definitions with `update_tools` (Node.js: `updateTools`) before or duri
 
 The SDKs take each tool in the OpenAI function format, with JSON Schema for the parameters:
 
-```json
+```json wrap
 {
   "type": "function",
   "function": {
@@ -64,7 +64,7 @@ The SDKs take each tool in the OpenAI function format, with JSON Schema for the 
 
 On the raw protocol, each tool is a flat [ToolDefinition](/api-reference/realtime#tooldefinition) without the `type` and `function` wrapper. `parameters` is required:
 
-```json
+```json wrap
 {
   "updateToolDefinitionsRequest": {
     "toolDefinitions": [
@@ -97,10 +97,14 @@ This client offers one tool, asks a question that needs it, and closes the sessi
 
 <Tabs>
   <Tab title="Python">
-    ```python tools.py
+    ```python tools.py wrap
     import asyncio
     
-    from deepslate.core import DeepslateOptions, DeepslateSession, DeepslateSessionListener
+    from deepslate.core import (
+        DeepslateOptions,
+        DeepslateSession,
+        DeepslateSessionListener,
+    )
     
     FIND_SLOTS = {
         "type": "function",
@@ -109,7 +113,12 @@ This client offers one tool, asks a question that needs it, and closes the sessi
             "description": "Find free appointment slots on a weekday.",
             "parameters": {
                 "type": "object",
-                "properties": {"day": {"type": "string", "description": "Weekday, such as Tuesday"}},
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "description": "Weekday, such as Tuesday",
+                    }
+                },
                 "required": ["day"],
             },
         },
@@ -129,7 +138,9 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     
         async def on_tool_call(self, call_id, name, params, turn_id=None):
             print(f"Tool call: {name} {params}")
-            await self.session.send_tool_response(call_id, find_slots(**params))
+            await self.session.send_tool_response(
+                call_id, find_slots(**params)
+            )
             self.answered = True
     
         async def on_response_begin(self, turn_id=0):
@@ -168,7 +179,7 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     ```
   </Tab>
   <Tab title="Node.js">
-    ```javascript tools.mjs
+    ```javascript tools.mjs wrap
     import { DeepslateSession, optionsFromEnv } from "@deepslate-labs/core";
     
     const findSlots = {
@@ -178,7 +189,9 @@ This client offers one tool, asks a question that needs it, and closes the sessi
         description: "Find free appointment slots on a weekday.",
         parameters: {
           type: "object",
-          properties: { day: { type: "string", description: "Weekday, such as Tuesday" } },
+          properties: {
+            day: { type: "string", description: "Weekday, such as Tuesday" },
+          },
           required: ["day"],
         },
       },
@@ -186,7 +199,8 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     
     const session = DeepslateSession.create(
       optionsFromEnv({
-        systemPrompt: "You are the receptionist of a dental practice. Answer in English, in one sentence.",
+        systemPrompt:
+          "You are the receptionist of a dental practice. Answer in English, in one sentence.",
       }),
     );
     
@@ -194,7 +208,10 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     let finalReply = false;
     session.on("toolCall", async (callId, name, params) => {
       console.log(`Tool call: ${name} ${JSON.stringify(params)}`);
-      await session.sendToolResponse(callId, { day: params.day, slots: ["10:00", "14:30"] });
+      await session.sendToolResponse(callId, {
+        day: params.day,
+        slots: ["10:00", "14:30"],
+      });
       answered = true;
     });
     session.on("responseBegin", () => (finalReply = answered));

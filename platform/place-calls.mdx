@@ -56,7 +56,7 @@ An outbound voice agent calls one number for each planned call (API: planned ses
 
     <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/agents" href="/api-reference/agents/create" />
 
-    ```json
+    ```json wrap
     {
       "name": "Appointment reminder",
       "llmAudioContentGenerationStrategyId": "YOUR_STRATEGY_ID",
@@ -115,7 +115,7 @@ The callee sees the voice agent's number only on sipgate trunks, and only if the
 
     <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned" href="/api-reference/sessions-planned/create" />
 
-    ```json
+    ```json wrap
     {
       "agentId": "YOUR_AGENT_ID",
       "targetNumber": "004930123456",

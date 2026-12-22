@@ -63,28 +63,39 @@ You end up with a voice agent in a Pipecat pipeline that you talk to through you
   <Step title="Write the pipeline">
     Save this code as `bot.py`:
 
-    ```python bot.py
+    ```python bot.py wrap
     import asyncio
     import os
     
     from pipecat.pipeline.pipeline import Pipeline
     from pipecat.pipeline.worker import PipelineWorker
-    from pipecat.transports.local.audio import LocalAudioTransport, LocalAudioTransportParams
+    from pipecat.transports.local.audio import (
+        LocalAudioTransport,
+        LocalAudioTransportParams,
+    )
     from pipecat.workers.runner import WorkerRunner
     
-    from deepslate.pipecat import DeepslateOptions, DeepslateRealtimeLLMService, HostedTtsConfig
+    from deepslate.pipecat import (
+        DeepslateOptions,
+        DeepslateRealtimeLLMService,
+        HostedTtsConfig,
+    )
     
     
     async def main():
         transport = LocalAudioTransport(
-            LocalAudioTransportParams(audio_in_enabled=True, audio_out_enabled=True)
+            LocalAudioTransportParams(
+                audio_in_enabled=True, audio_out_enabled=True
+            )
         )
     
         llm = DeepslateRealtimeLLMService(
             options=DeepslateOptions.from_env(
                 system_prompt="You are a friendly voice agent. Answer in one or two sentences."
             ),
-            tts_config=HostedTtsConfig(voice_id=os.environ["DEEPSLATE_VOICE_ID"]),
+            tts_config=HostedTtsConfig(
+                voice_id=os.environ["DEEPSLATE_VOICE_ID"]
+            ),
         )
     
         pipeline = Pipeline([transport.input(), llm, transport.output()])

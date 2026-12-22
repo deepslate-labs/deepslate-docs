@@ -19,7 +19,7 @@ keywords:
 
 Open your coding agent in your project folder and paste this prompt:
 
-```text Setup prompt
+```text Setup prompt wrap
 Set up Deepslate in this project. Fetch {{docsUrl}}/intro/agent-setup.md and follow it.
 ```
 
@@ -33,7 +33,7 @@ The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and r
   <Tab title="Claude Code">
     Run this command:
 
-    ```bash inline
+    ```bash inline wrap
     claude mcp add --transport http deepslate-docs {{docsUrl}}/mcp
     ```
 
@@ -92,7 +92,7 @@ The docs MCP server at `{{docsUrl}}/mcp` lets your agent search these docs and r
 
 Copy this block into the `AGENTS.md` file of your repository, so that every agent session starts from the current docs instead of recalled knowledge.
 
-```markdown AGENTS.md
+```markdown AGENTS.md wrap
 ## Deepslate
 
 - Docs index: {{docsUrl}}/llms.txt

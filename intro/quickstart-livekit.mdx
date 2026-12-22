@@ -43,7 +43,7 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
 
     <Tabs>
       <Tab title="Node.js">
-        ```bash inline
+        ```bash inline wrap
         npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
         ```
       </Tab>
@@ -75,9 +75,14 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
 
     <Tabs>
       <Tab title="Node.js">
-        ```javascript agent.mjs
+        ```javascript agent.mjs wrap
         import { fileURLToPath } from "node:url";
-        import { ServerOptions, cli, defineAgent, voice } from "@livekit/agents";
+        import {
+          ServerOptions,
+          cli,
+          defineAgent,
+          voice,
+        } from "@livekit/agents";
         import { RealtimeModel } from "@deepslate-labs/livekit";
         
         const VOICE_ID = "YOUR_VOICE_ID";
@@ -94,22 +99,27 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
         
             await session.start({
               agent: new voice.Agent({
-                instructions: "You are a friendly receptionist. Answer in one or two sentences.",
+                instructions:
+                  "You are a friendly receptionist. Answer in one or two sentences.",
               }),
               room: ctx.room,
             });
         
-            session.generateReply({ instructions: "Greet the user and ask how you can help." });
+            session.generateReply({
+              instructions: "Greet the user and ask how you can help.",
+            });
           },
         });
         
-        cli.runApp(new ServerOptions({ agent: fileURLToPath(import.meta.url) }));
+        cli.runApp(
+          new ServerOptions({ agent: fileURLToPath(import.meta.url) }),
+        );
         ```
 
         `ttsConfig` sets the voice. Without it, Opal replies with text only.
       </Tab>
       <Tab title="Python">
-        ```python agent.py
+        ```python agent.py wrap
         from livekit import agents
         from livekit.agents import Agent, AgentServer, AgentSession
         
@@ -123,7 +133,9 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
         @server.rtc_session()
         async def entrypoint(ctx: agents.JobContext):
             session = AgentSession(
-                llm=RealtimeModel(tts_config=HostedTtsConfig(voice_id=VOICE_ID)),
+                llm=RealtimeModel(
+                    tts_config=HostedTtsConfig(voice_id=VOICE_ID)
+                ),
             )
         
             await session.start(
@@ -133,7 +145,9 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
                 ),
             )
         
-            await session.generate_reply(instructions="Greet the user and ask how you can help.")
+            await session.generate_reply(
+                instructions="Greet the user and ask how you can help."
+            )
         
         
         if __name__ == "__main__":

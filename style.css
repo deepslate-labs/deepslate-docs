@@ -845,6 +845,21 @@ html.dark [data-layout-item="article"] [data-component-item="mermaid-canvas"] {
   width: min(100%, calc(var(--mermaid-width) * 1.1));
 }
 
+/* 7c3. Wide screens: code and diagrams reach past the 39.5rem text column into the free space beside it. Inside steps
+   they only grow to the right, clear of the step rail. Framed containers such as accordions would clip them. */
+@media (width >= 90rem) {
+  [data-layout-item="article"] :is([data-component-item="code-block"], [data-component-item="mermaid"]):not([data-component-item="accordion"] *, [data-component-item="steps"] *) {
+    width: auto;
+    max-width: none;
+    margin-inline: -4rem;
+  }
+  [data-layout-item="article"] [data-component-item="steps"] :is([data-component-item="code-block"], [data-component-item="mermaid"]):not([data-component-item="accordion"] *) {
+    width: auto;
+    max-width: none;
+    margin-right: -4rem;
+  }
+}
+
 /* 7d. Tabs: the tab row starts on the column edge instead of bleeding 6px to the left. */
 [data-component-item="tabs"] {
   --tabs-list-bleed: 0px;
