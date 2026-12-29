@@ -1688,13 +1688,13 @@
           {
             "name": "sort",
             "in": "query",
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort is 'name,asc'. Multiple sort criteria are supported.",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort is 'companyName,asc'. Multiple sort criteria are supported.",
             "required": false,
             "schema": {
               "type": "string",
-              "default": "name,asc"
+              "default": "companyName,asc"
             },
-            "example": "name,desc"
+            "example": "companyName,desc"
           },
           {
             "name": "vendorId",
