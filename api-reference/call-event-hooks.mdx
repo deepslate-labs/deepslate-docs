@@ -54,7 +54,23 @@ Hooks are the `callEventHooks` list of an inbound voice agent (the `assistants` 
   </Accordion>
 
   <Accordion title="Rejected values" icon="ban">
-    An invalid HTTP header name or value triggers a `400` response. The following URL hosts also trigger that response.
+    An invalid HTTP header name or value triggers a `400` response. These reserved header names trigger it too:
+
+    ```text
+    Host
+    Content-Length
+    Connection
+    Keep-Alive
+    Proxy-Authenticate
+    Proxy-Authorization
+    Proxy-Connection
+    TE
+    Trailer
+    Transfer-Encoding
+    Upgrade
+    ```
+
+    The following URL hosts also trigger that response.
 
     ```text
     localhost
@@ -62,6 +78,8 @@ Hooks are the `callEventHooks` list of an inbound voice agent (the `assistants` 
     0.0.0.0
     ::1
     ```
+
+    A URL with another private address, such as `10.0.0.5`, is saved, but every delivery to it fails.
   </Accordion>
 </AccordionGroup>
 
@@ -135,7 +153,11 @@ This payload shows the start of an inbound SIP call.
 | `summary` | string | Full summary of the call |
 | `callRecording` | string | Base64 MP3; see below |
 | `stereoRecordingUrl` | string | Stereo recording; see below |
-| `messages` | array | Conversation in order |
+| `messages` | array | Conversation in order; can be empty |
+
+On outbound calls, `startedAt` in this event is taken before dialing, so it includes the ring time. For the time the callee answered, use the same field of `call_started`.
+
+If the call ends with an error or because of silence, `messages` is empty and both summaries are absent. The list is also empty if the platform cannot export the conversation in time.
 
 The payload includes `callRecording` only if audio is enabled on the hook and the voice agent records calls. The configuration fields are `includeAudio` and `recordCalls`.
 

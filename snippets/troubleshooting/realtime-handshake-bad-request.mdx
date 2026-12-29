@@ -1,12 +1,13 @@
-<Accordion title="Realtime API connection fails with HTTP 400 or 404" icon="file-circle-xmark">
-  The platform refused the WebSocket upgrade before the session started. Several causes share these statuses, so check your URL first, then your headers.
+<Accordion title="Realtime API connection fails with HTTP 200, 400, 404 or 500" icon="file-circle-xmark">
+  The platform refused the WebSocket upgrade before the session started. Several causes are possible, so check your URL first, then your headers.
 
   | Status | Possible cause | Fix |
   | --- | --- | --- |
   | `400` | Retention header value or combination | See the steps |
   | `400` | Organization not under that vendor | Check both ids |
-  | `404` | Unknown speech model or path | Use a path below |
-  | `404` | Unknown organization id | Check the id |
+  | `404` | Unknown speech model | Use a path below |
+  | `200` | Wrong path | Use a path below |
+  | `500` | Unknown or malformed organization id | Check the id |
 
   For retention headers:
 

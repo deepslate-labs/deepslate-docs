@@ -54,7 +54,7 @@ The endpoint, the proto file and its package:
 | Proto file | [realtime.proto](https://raw.githubusercontent.com/deepslate-labs/deepslate-docs/refs/heads/main/api-reference/realtime.proto) |
 | Package | `eu.deepslate.realtime.speeq` |
 
-Each message is one binary protobuf frame. Tables use the field names of the proto file; examples show the protobuf JSON form for readability. The proto file describes the default speech model `{{defaultSpeechModel}}`; what `{{previewSpeechModel}}` adds is listed under [Preview model additions](#preview-model-additions).
+Each message is one binary protobuf frame. Tables use the field names of the proto file; examples show the protobuf JSON form for readability. The proto file omits some [additions on both speech models](#additions-on-both-speech-models). What only `{{previewSpeechModel}}` adds is listed under [Preview model additions](#preview-model-additions).
 
 ## Client-to-server messages
 
@@ -268,10 +268,10 @@ The server wraps every message in `ClientBoundMessage`, whose `oneof payload` ho
 
 ### SessionReady
 
-Sent once the session accepts input, after the voice has warmed up. Wait for it before you send `UserInput`. `SessionReady` has no fields in the proto file.
+Sent once the session accepts input, after the voice has warmed up. Wait for it before you send `UserInput`. It carries a `session_id`, which the proto file omits; see [Shared fields](#shared-fields).
 
-```json inline
-{ "sessionReady": {} }
+```json inline wrap
+{ "sessionReady": { "sessionId": "61150f07-5946-40bc-9bab-c4f6a310f47a" } }
 ```
 
 ### ResponseBegin
@@ -371,7 +371,7 @@ The voice activity detector changed state. Sent on every transition, with or wit
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `session_time` | [Duration](#duration) | Time since input started |
+| `session_time` | [Duration](#duration) | Time since the session started |
 | `from_state` | [VadState](#vadstate) | State before |
 | `to_state` | [VadState](#vadstate) | State after |
 | `packet_id` | uint64 | Packet being processed |
@@ -443,7 +443,7 @@ Sent right before the server closes the WebSocket; no session continues after an
 | `trace_id` | optional string | Trace id, when set |
 
 ```json inline wrap
-{ "error": { "category": "ERROR_CONFIGURATION", "message": "Missing VAD configuration." } }
+{ "error": { "category": "ERROR_CONFIGURATION", "message": "missing field initialize_session_request.vad_configuration" } }
 ```
 
 ## Types
@@ -722,11 +722,47 @@ Audio with its own format. Read `format` every time, because a reconfiguration c
 | `ERROR_TTS` | 6 | Speech synthesis |
 | `ERROR_INTERNAL` | 7 | Server-side failure |
 
-## Preview model additions
+## Additions on both speech models
+
+Both speech models support these messages and fields, which the public proto file omits.
 
 <Warning>
-  The public protobuf file omits these preview additions. If your client receives an unrecognized message with an empty payload, skip it.
+  If your client receives an unrecognized message with an empty payload, skip it. A client built from the public proto file sees these messages that way.
 </Warning>
+
+### Shared server messages
+
+A client receives `ToolCallResult` for every tool call. The other two messages arrive only if you set `inactivity_configuration`.
+
+| No. | Message | Purpose |
+| --- | --- | --- |
+| 19 | `InactivityReminder` | Reminder step came due |
+| 20 | `SessionEnded` | Inactivity schedule ended |
+| 22 | `ToolCallResult` | Recorded result of each tool call |
+
+After the end of the inactivity schedule, the server takes no more input but leaves the connection open. Close it from your client.
+
+### Shared fields
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| `SessionReady.session_id` (1) | string | Session id for support |
+| `InitializeSessionRequest.inactivity_configuration` (9) | `InactivityConfiguration` | Reminders and session end |
+| `InitializeSessionRequest.transcription_configuration` (10) | `TranscriptionConfiguration` | Transcription language or `detect` |
+| `ReconfigureSessionRequest.transcription_configuration` (3) | `TranscriptionConfiguration` | New transcription language |
+| `ToolCallResponse.user_input_during_tool_call` (3) | `UserInputDuringToolCall` | Keep or drop speech during the call |
+
+### Shared enums
+
+| Enum | Values |
+| --- | --- |
+| `SessionEndReason` | Why `SessionEnded` was sent |
+| `ToolCallOutcome` | How a tool call got its result |
+| `UserInputDuringToolCall` | `KEEP` or `DISCARD` |
+
+## Preview model additions
+
+Only `{{previewSpeechModel}}` supports these messages and fields. The public proto file omits them too.
 
 ### New client messages
 
@@ -739,21 +775,20 @@ Both new client messages belong to experiments that are off by default.
 
 ### New server messages
 
-With the experiments the preview model turns on by default, a client receives messages 20, 22, 23, 31 and 32.
+With the experiments the preview model turns on by default, a client also receives messages 23, 26, 31 and 32.
 
 One caller turn can produce multiple responses, such as a lead-in and a short reply while a tool runs. Each response starts with `ResponseBegin` and has its own turn ID. It ends with `ResponseEnd`.
 
 | No. | Message | Purpose |
 | --- | --- | --- |
-| 19 | `InactivityReminder` | Reminder step came due |
-| 20 | `SessionEnded` | Idle timeout or limit ended the session |
-| 22 | `ToolCallResult` | Recorded result of each tool call |
+| 20 | `SessionEnded` | Also for the idle timeout and session limits |
 | 23 | `PlaybackDuck` | Lower or restore playback volume |
-| 26 | `CallerLanguageSwitched` | Caller changed language; needs `caller-language:1` |
+| 26 | `CallerLanguageSwitched` | Caller language detected or changed |
 | 29 | `Backchannel` | Short acknowledgement clip; off by default |
 | 31 | `InterjectionDecided` | Decision on speech over the agent |
 | 32 | `AgentThinking` | Thinking started or stopped |
 | 33 | `ToolCallCancel` | Cancel a tool call; needs `tool-cancel:1` |
+| 34 | `BackchannelStop` | Stop the acknowledgement clip; off by default |
 
 Field numbers 21, 24, 25, 27, 28 and 30 are reserved.
 
@@ -761,13 +796,8 @@ Field numbers 21, 24, 25, 27, 28 and 30 are reserved.
 
 | Field | Type | Purpose |
 | --- | --- | --- |
-| `SessionReady.session_id` (1) | string | Session id for support |
 | `SessionErrorNotification.code` (4) | `SessionErrorCode` | Stable error code |
-| `InitializeSessionRequest.inactivity_configuration` (9) | `InactivityConfiguration` | Reminders and session end |
-| `InitializeSessionRequest.transcription_configuration` (10) | `TranscriptionConfiguration` | Transcription language or `detect` |
-| `InitializeSessionRequest.retention` (11) | `Retention` | No effect through the platform |
-| `ReconfigureSessionRequest.transcription_configuration` (3) | `TranscriptionConfiguration` | New transcription language |
-| `ToolCallResponse.user_input_during_tool_call` (3) | `UserInputDuringToolCall` | Keep or drop speech during the call |
+| `SessionEnded.limit` (2) | `SessionLimit` | Resource that ran out |
 | `VadConfiguration.end_confidence_threshold` (6) | optional float | Confidence to keep counting speech |
 | `ToolDefinition.annotations` (4) | `ToolAnnotations` | Read-only and destructive hints |
 | `ResponseBegin.continues_turn` (2) | `ContinuesTurn` | Cut turn it continues; needs `barge-in-resume:1` |
@@ -780,9 +810,6 @@ The error codes of `SessionErrorCode` are listed in [Preview speech model errors
 | Enum | Values |
 | --- | --- |
 | `SessionErrorCode` | Stable error codes, 0 to 20 |
-| `SessionEndReason` | Why `SessionEnded` was sent |
 | `SessionLimit` | Which per-session resource ran out |
-| `ToolCallOutcome` | How a tool call got its result |
-| `UserInputDuringToolCall` | `KEEP` or `DISCARD` |
 | `ToolCallCancelOutcome` | `FAILED`, `CANCELLED` or `ALREADY_DONE` |
 | `InterjectionDecided.Action` | `STOP`, `ANSWER_NOW`, `ANSWER_AFTER` or `CARRY_ON` |

@@ -1,5 +1,5 @@
 <Accordion title="A planned call ends as Failed" icon="circle-xmark">
-  Several things can end a planned call as failed. Open the session on the **Sessions** page and look for a SIP response in **Logs**.
+  Several things can end a planned call as failed. Open the session on the **Sessions** page and find the last SIP response to the `INVITE` in **Logs**.
 
   | In the logs | Likely cause | Try this |
   | --- | --- | --- |
@@ -11,7 +11,7 @@
   | No answer | Nobody picked up | Call later |
   | Answered, then ended | Silent callee or speech service error | Call again |
 
-  SIP status meanings vary between providers.
+  A `407` followed by another response is normal authentication. SIP status meanings vary between providers.
 
   After addressing the cause, create a new plan for the number.
 

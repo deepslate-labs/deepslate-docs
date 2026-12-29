@@ -38,6 +38,7 @@ Open **Sessions** in the sidebar. Filter the list by type, state, voice agent, A
 | Inbound | `ASSISTANT` | Inbound call or dashboard test call |
 | Outbound | `AGENT` | Outbound call from a planned call |
 | Realtime | `REALTIME` | Realtime API session |
+| VAD | `VAD` | Voice activity detection session |
 
 In the REST API, [List Sessions](/api-reference/sessions/list) takes the same filters as query parameters. For live lifecycle events, [subscribe to session events](/api-reference/sessions/events).
 
@@ -53,7 +54,7 @@ Click **ID** in the session header to copy the full session ID for support or an
   </Accordion>
 
   <Accordion title="Investigate a phone call" icon="chart-gantt">
-    Open **Timeline** and inspect the **SIP** row for signaling events. To investigate a failed outbound call, check the last SIP response in **Logs**. The REST API offers the [SIP timeline](/api-reference/sessions/sip-timeline) and [session telemetry](/api-reference/sessions/telemetry).
+    In the timeline at the top of the session page, inspect the **SIP** row for signaling events. To investigate a failed outbound call, check the last SIP response to the `INVITE` in **Logs**. The REST API offers the [SIP timeline](/api-reference/sessions/sip-timeline) and [session telemetry](/api-reference/sessions/telemetry).
   </Accordion>
 
   <Accordion title="Investigate a webhook delivery" icon="paper-plane">
@@ -67,7 +68,7 @@ Click **ID** in the session header to copy the full session ID for support or an
 
 ## Summaries and when they are ready
 
-After a phone call ends, a separate model writes a short and a long summary from the transcript. Then the session switches to finished, and `call_concluded` carries the transcript with both summaries. A call in which the caller said nothing gets no summaries.
+After a phone call ends, the speech model of the call writes a short and a long summary of the conversation it heard. Their wording can differ from the transcript. Then the session switches to finished, and `call_concluded` carries the transcript with both summaries. A call gets no summaries if the caller said nothing or the call ended with an error.
 
 To process a call as soon as it is complete, use the [`call_concluded` event](/api-reference/call-event-hooks#call_concluded). The recording upload starts only after the session has switched to finished.
 

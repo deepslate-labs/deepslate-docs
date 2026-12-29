@@ -13,6 +13,7 @@
   | Your endpoint | Result |
   | --- | --- |
   | answers 4xx or 5xx | `Error executing tool <name>` |
+  | answers without a body | same error |
   | refuses the connection | same error at once |
   | never accepts it | same error after {{toolWebhookConnectTimeoutSeconds}} s |
   | never answers | silence until hang up |

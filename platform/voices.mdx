@@ -71,7 +71,7 @@ The dashboard lists the voices your organization can use under **Voices**, with 
 
 <Tabs>
   <Tab title="Dashboard">
-    In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only your organization's clones.
+    In the sidebar, click **Voices**. Play a voice with the preview button, and filter by **Ownership** to see only the voices your organization owns, such as its clones and drafts.
   </Tab>
   <Tab title="REST API">
     List the voices with this request.
@@ -85,7 +85,7 @@ The dashboard lists the voices your organization can use under **Voices**, with 
     realtimeVoiceId   the voice on the Realtime API
     ```
 
-    `search` matches a voice id or part of a name. `ownership=CUSTOM` returns only your organization's clones.
+    `search` matches a voice id or part of a name. `ownership=CUSTOM` returns only the voices your organization owns, such as its clones and drafts.
   </Tab>
 </Tabs>
 
@@ -110,13 +110,19 @@ Every voice agent that uses the generation strategy speaks with the new voice fr
         <Endpoint method="GET" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/get" />
       </Step>
       <Step title="Write the whole strategy back">
-        Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy, with its name, type and all parameters, back.
+        Set `parameters.voice.voiceId` to the voice's platform id from the voices list. Send the complete strategy back, with its name, type and all parameters.
 
         <Endpoint method="PUT" path="/api/v2/vendors/{vendorId}/organizations/{organizationId}/llm-generation-strategies/{strategyId}" href="/api-reference/llm-generation-strategies/v2/update" />
 
+        This body shows where the voice goes. Add every other parameter from the first step, because the request replaces all parameters.
+
         ```json
         {
-          "voice": { "voiceId": "YOUR_VOICE_ID" }
+          "name": "YOUR_STRATEGY_NAME",
+          "type": "phonebot-v2.1",
+          "parameters": {
+            "voice": { "voiceId": "YOUR_VOICE_ID" }
+          }
         }
         ```
       </Step>

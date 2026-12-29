@@ -3,7 +3,8 @@
 
   | In the log | Likely cause | Fix |
   | --- | --- | --- |
-  | `Error executing function` | Plugin older than 0.1.26 | Upgrade, as below |
+  | `missing`, then `pipeline_worker` | Plugin older than 0.1.26 | Upgrade, as below |
+  | Other `Error executing function` | Handler raised an exception | Fix the error the line names |
   | `unregistered function` | No handler for that name | Register the handler |
   | `Dropping intermediate result` | Only intermediate results sent | Send a final result |
   | Handler runs, nothing else | Result callback never called | Call `result_callback` |

@@ -20,7 +20,7 @@ keywords:
   - "bot"
 ---
 
-Your organization pays from a prepaid balance in EUR. The price per minute for each speech model is listed at {{pricingUrl}}.
+Your organization pays from a prepaid balance in EUR. The current pay-as-you-go price per minute is at {{pricingUrl}}.
 
 ## What is billed
 
@@ -88,3 +88,6 @@ The **Invoices** tab lists each invoice with its date, amount and status. The **
 | **Auto-Recharge** | Automatic top-up |
 | **Usage** | Billed sessions |
 | **Manual Adjustment** | Manual correction |
+| `STRIPE_REFUND` | Refunded payment |
+| `STRIPE_DISPUTE_FUNDS_WITHDRAWN` | Disputed payment deducted |
+| `STRIPE_DISPUTE_FUNDS_REINSTATED` | Disputed payment returned |

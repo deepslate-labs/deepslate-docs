@@ -62,7 +62,7 @@ The OpenAI events a typical client uses map to Deepslate messages. Your client s
 | OpenAI event | Deepslate message | Note |
 | --- | --- | --- |
 | `session.update` (first) | `InitializeSessionRequest` | first configuration message |
-| `session.update` (later) | `ReconfigureSessionRequest` | prompt and input audio only |
+| `session.update` (later) | `ReconfigureSessionRequest` | prompt with temperature, input audio |
 | `session.update` with `tools` | `UpdateToolDefinitionsRequest` | replaces all tools |
 | `input_audio_buffer.append` | `UserInput` with `audio_data` | raw PCM bytes |
 | `conversation.item.create` with user text | `UserInput` with `text_data` | typed input |
@@ -136,7 +136,9 @@ Durations are protobuf `Duration` messages, not milliseconds. The Realtime API a
   </Accordion>
 
   <Accordion title="Turn detection fixed at the start" icon="hourglass-half">
-    `ReconfigureSessionRequest` changes the input audio line and the inference configuration, nothing else. VAD settings go only into `InitializeSessionRequest`, so they stay fixed for the session.
+    VAD settings go only into `InitializeSessionRequest`, so they stay fixed for the session. `ReconfigureSessionRequest` has no field for them.
+
+    Its inference configuration replaces the system prompt and the temperature together. Send both, because an omitted temperature becomes 0.
   </Accordion>
 
   <Accordion title="Interruptions" icon="hand">
@@ -225,7 +227,7 @@ Update these settings when you replace the LiveKit plugin.
 | `voice` | `tts_config` (Node.js: `ttsConfig`) |
 | `turn_detection` | `vad_config` in milliseconds (Node.js: `vad`) |
 
-Without a TTS configuration, the model replies with text only.
+Without a TTS configuration, Opal returns text only and the user hears nothing.
 
 For a complete agent, see [LiveKit Quickstart](/intro/quickstart-livekit).
 

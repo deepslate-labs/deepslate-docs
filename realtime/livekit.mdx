@@ -78,7 +78,7 @@ Pass configuration to `RealtimeModel`. The plugin reads credentials and the spee
 
 <AccordionGroup>
   <Accordion title="Voice" icon="microphone">
-    Configure a voice for spoken replies. Without a voice the session replies with text. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api) for voice IDs.
+    Configure a voice for spoken replies. Without a voice, Opal returns text only and the user hears nothing. See [Choose a Voice](/platform/voices#choose-a-voice-on-the-realtime-api) for voice IDs.
 
     <Tabs>
       <Tab title="Node.js">
@@ -156,7 +156,7 @@ Pass configuration to `RealtimeModel`. The plugin reads credentials and the spee
   </Accordion>
 
   <Accordion title="Reconnection" icon="rotate">
-    Reconnecting opens a session with an empty conversation. By default, the plugin makes 3 attempts with backoff from 2 seconds up to 30 seconds.
+    Reconnecting opens a session with an empty conversation. By default, the plugin makes 3 attempts, after 2, 4 and 8 seconds. With more attempts, the wait doubles up to 30 seconds.
 
     | Python | Node.js |
     | --- | --- |
@@ -187,7 +187,7 @@ Talk to your LiveKit agent, then open **Sessions** in the dashboard. The convers
 
 ## Package documentation
 
-The package READMEs list constructor options and examples for each language. See [Experiments](/realtime/experiments) for experiment keys and defaults.
+The package READMEs list constructor options and examples for each language. See [Experiments](/realtime/experiments) for experiment keys.
 
 <div className="ds-link-grid">
   <div>

@@ -105,6 +105,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -242,7 +245,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - Strategy is still in use by an assistant or agent"
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -252,6 +255,9 @@
           },
           "404": {
             "description": "Strategy, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - Strategy is still in use by an assistant or agent"
           }
         }
       }
@@ -306,6 +312,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -397,7 +406,7 @@
           "SIP Credentials Management"
         ],
         "summary": "Delete SIP Credentials",
-        "description": "Deletes a SIP credentials record. Deletion may be blocked if credentials are in use.",
+        "description": "Deletes the SIP credentials and every phone number stored under them. Returns 409 if a voice agent uses one of the numbers.",
         "operationId": "deleteSipCredentials",
         "parameters": [
           {
@@ -435,6 +444,9 @@
           "200": {
             "description": "SIP credentials deleted"
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -443,6 +455,9 @@
           },
           "404": {
             "description": "SIP Credentials, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - A phone number of these credentials is in use by an assistant or agent"
           }
         }
       }
@@ -507,6 +522,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -600,6 +618,9 @@
           },
           "404": {
             "description": "Phone number, SIP Credentials, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - Phone number already exists"
           }
         }
       },
@@ -656,6 +677,9 @@
           "200": {
             "description": "Phone number deleted"
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -664,6 +688,9 @@
           },
           "404": {
             "description": "Phone number, SIP Credentials, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - Phone number is in use by an assistant or agent"
           }
         }
       }
@@ -715,6 +742,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -781,6 +811,9 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
           },
@@ -828,6 +861,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -891,6 +927,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -1031,7 +1070,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - Strategy is still in use by an assistant or agent"
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -1041,6 +1080,9 @@
           },
           "404": {
             "description": "Strategy, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - Strategy is still in use by an assistant or agent"
           }
         },
         "deprecated": true
@@ -1096,6 +1138,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -1233,6 +1278,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -1241,6 +1289,9 @@
           },
           "404": {
             "description": "Assistant, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - Assistant has running sessions"
           }
         }
       }
@@ -1295,6 +1346,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -1432,6 +1486,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -1440,6 +1497,9 @@
           },
           "404": {
             "description": "Agent, Organization or Vendor not found"
+          },
+          "409": {
+            "description": "Conflict - Agent has running sessions"
           }
         }
       }
@@ -1515,6 +1575,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -1599,7 +1662,7 @@
           "Organization Management"
         ],
         "summary": "List Organizations",
-        "description": "Retrieves a paginated list of the organizations you can access within a vendor.",
+        "description": "Retrieves a paginated list of the organizations you can access within a vendor. An unknown vendor, or one you cannot access, returns an empty list.",
         "operationId": "getOrganizations",
         "parameters": [
           {
@@ -1655,14 +1718,11 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Invalid sort property"
+          },
           "401": {
             "description": "Unauthorized"
-          },
-          "403": {
-            "description": "Forbidden - User cannot access this vendor's organizations"
-          },
-          "404": {
-            "description": "Vendor not found"
           }
         }
       }
@@ -1701,7 +1761,7 @@
           {
             "name": "sort",
             "in": "query",
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. Without this parameter, voices are sorted by category (drafts, own voices, Deepslate voices, external voices), then by locale, gender and name.",
             "required": false,
             "schema": {
               "type": "array",
@@ -1801,6 +1861,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -1884,6 +1947,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -2043,6 +2109,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -2125,6 +2194,9 @@
           },
           "404": {
             "description": "Vendor, Organization or SIP Credentials not found"
+          },
+          "409": {
+            "description": "Conflict - Phone number already exists"
           }
         }
       }
@@ -2300,8 +2372,14 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
+          },
+          "404": {
+            "description": "Organization not found"
           }
         }
       },
@@ -2353,6 +2431,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -2434,6 +2515,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -2596,6 +2680,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -2752,6 +2839,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -2912,6 +3002,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -2920,6 +3013,9 @@
           },
           "404": {
             "description": "Vendor, Organization, or Agent not found"
+          },
+          "415": {
+            "description": "Unsupported Media Type - Header Content-Type: application/json is missing"
           }
         },
         "deprecated": true
@@ -3062,6 +3158,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -3070,6 +3169,9 @@
           },
           "404": {
             "description": "Vendor, Organization, Agent, or Task not found"
+          },
+          "415": {
+            "description": "Unsupported Media Type - Header Content-Type: application/json is missing"
           }
         },
         "deprecated": true
@@ -3122,6 +3224,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -3216,6 +3321,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
           },
           "401": {
             "description": "Unauthorized"
@@ -3376,8 +3484,14 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
+          },
+          "404": {
+            "description": "Organization not found"
           }
         }
       }
@@ -3430,6 +3544,9 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
           },
@@ -3477,6 +3594,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -3535,6 +3655,9 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
           },
@@ -3591,6 +3714,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -3668,6 +3794,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -3748,6 +3877,9 @@
           },
           "400": {
             "description": "Vendor does not own organization"
+          },
+          "401": {
+            "description": "Unauthorized"
           },
           "403": {
             "description": "Insufficient permission"
@@ -3846,6 +3978,9 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
           },
@@ -3896,8 +4031,14 @@
           "400": {
             "description": "Vendor does not own organization"
           },
+          "401": {
+            "description": "Unauthorized"
+          },
           "403": {
             "description": "Insufficient permission"
+          },
+          "404": {
+            "description": "Organization not found"
           }
         }
       }
@@ -3963,6 +4104,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -3971,6 +4115,9 @@
           },
           "404": {
             "description": "Vendor, Organization, Agent, or Task not found"
+          },
+          "415": {
+            "description": "Unsupported Media Type - Header Content-Type: application/json is missing"
           }
         },
         "deprecated": true
@@ -4035,6 +4182,9 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request - Vendor does not own organization"
+          },
           "401": {
             "description": "Unauthorized"
           },
@@ -4043,6 +4193,9 @@
           },
           "404": {
             "description": "Vendor, Organization, Agent, or Task not found"
+          },
+          "415": {
+            "description": "Unsupported Media Type - Header Content-Type: application/json is missing"
           }
         },
         "deprecated": true

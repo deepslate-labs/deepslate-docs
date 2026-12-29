@@ -54,6 +54,8 @@ These limits apply on both speech models unless an entry names one.
       </Tab>
     </Tabs>
 
+    A VAD session ends after {{vadIdleTimeoutSeconds}} seconds without a message from your client. Streaming silence keeps it open. See [Close codes](/api-reference/vad#close-codes).
+
     The fix is in [Realtime API session closes on its own](/intro/troubleshooting#realtime-api).
   </Accordion>
 
@@ -91,6 +93,7 @@ On `{{previewSpeechModel}}`, each client message has a size limit by type. A lar
 | `InitializeSessionRequest` | {{previewInitializeMessageMaxMib}} MiB |
 | `UserInput` | 4 MiB |
 | `Ping`, `PlaybackPositionReport`, `ExportChatHistoryRequest` | 4 KiB |
+| `TalkerUpdate`, `ToolCallCancelResponse` | 4 KiB |
 | Every other message | 1 MiB |
 
 If more than {{previewSendBufferMaxMib}} MiB of server messages wait for your client to read them, the session closes with code `1008`. The close reason is `client too slow`.
@@ -123,7 +126,7 @@ These limits apply to calls, call events and voice uploads on the platform.
     | `{{defaultSpeechModel}}` | {{idleTimeoutSeconds}} seconds |
     | `{{previewSpeechModel}}` | {{previewIdleTimeoutSeconds}} seconds |
 
-    On an outbound call, the platform hangs up if the callee says nothing within {{outboundNoSpeechHangupSeconds}} seconds of answering. The session then ends as **Failed**.
+    On an outbound call, if the callee never speaks, the platform hangs up after {{outboundNoSpeechHangupSeconds}} seconds and the session ends as **Failed**. The time counts from answering or, with a greeting, from the end of the greeting.
   </Accordion>
 
   <Accordion title="Ring time" icon="phone-volume">

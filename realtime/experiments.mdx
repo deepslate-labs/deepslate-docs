@@ -22,36 +22,26 @@ On the preview model, the value `false` switches an experiment off. This message
 { "initializeSessionRequest": { "experiments": { "barge-in:2": false } } }
 ```
 
-## Defaults on the preview model
-
-The preview model turns these experiments on when the `experiments` map leaves them out, unless the deployment sets its own list:
-
-```text
-firered-vad:1
-speculative-inference:1
-turn-end:2
-unified-turn-end:1
-quick-yield:1
-playback-offset:1
-barge-in:2
-think-tool:1
-tool-keepalive:1
-prompt-rules:1
-draft-audio-reuse:1
-split-first-chunk:1
-```
-
-On by default, `firered-vad:1` runs with the service's own VAD values. Sent as `true`, it runs with your VAD values instead. [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model) shows the message.
-
 ## Experiment keys on the preview model
+
+The preview model runs some experiments by default. Set these keys yourself, or remove the retired ones from an older client:
 
 | Key | Preview behavior |
 | --- | --- |
 | `client-temperature:1` | Off by default. Set to `true` to use your configured temperature. |
-| `voice-isolation:1` | Off by default. Replaces `noise-reduction:1`. |
+| `firered-vad:1` | Set to `true` to use your VAD values. |
+| `voice-isolation:1` | On by default. Set to `false` to turn it off. Replaces `noise-reduction:1`. |
 | `noise-reduction:1` | Ignored |
 | `end-of-turn:1` | Retired |
 | `backchannel:1` | Retired |
 | `barge-in:1` | Retired |
 
-A retired key or an invalid value for a known key ends the session with a configuration error. The preview model ignores unknown keys.
+Without `firered-vad:1` in the map, the service detects speech with its own VAD values. [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model) explains which settings still apply.
+
+A retired key or an invalid value for a known key ends the session with a configuration error. For a retired key, the error message names the replacement:
+
+```text
+experiment `barge-in:1` was replaced by `barge-in:2`
+```
+
+The preview model ignores unknown keys.

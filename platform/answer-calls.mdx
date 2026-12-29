@@ -38,7 +38,7 @@ An inbound voice agent answers every call to the phone number assigned to it.
   <Tab title="Dashboard">
     <Steps>
       <Step title="Create the voice agent">
-        In the sidebar, click **Bots**, click **New Bot** and choose **Inbound**. Select the generation strategy in **Model**.
+        In the sidebar, click **Bots**, click **New Bot** and choose **Inbound**. Enter a **Name**. Select the generation strategy in **Model**.
       </Step>
       <Step title="Assign the number">
         Select your number in **SIP Number (Optional)**. Without a number, the voice agent takes only browser test calls. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
@@ -89,6 +89,8 @@ flowchart TD
     E -- No --> F["Rejected, SIP 503"]
     E -- Yes --> G["Answered, greeting plays"]
 ```
+
+If none of the numbers on your SIP credentials is assigned to a voice agent, the platform is not registered at your provider. Your provider then handles the call.
 
 Voice agents do not react to key presses (DTMF) and cannot send them.
 

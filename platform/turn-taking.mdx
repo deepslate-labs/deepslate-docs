@@ -157,7 +157,14 @@ On the platform, every voice agent that uses the generation strategy gets the ne
 
 <Experimental />
 
-On `{{previewSpeechModel}}`, the service runs its own detector with its own values by default, so the settings above have no effect. On the platform, no setting changes this. On the Realtime API, `vad_configuration` is still required, and this experiment makes the preview model use it:
+On `{{previewSpeechModel}}`, the service runs its own detector with its own values by default, so most of the settings above have no effect. **Silence Until Speech End (s)** depends on the path:
+
+- On the platform, it has no effect either. No platform setting changes this.
+- On the Realtime API, `stop_duration` sets the shortest wait before the turn ends. Very low values make no difference, because the service has its own minimum.
+
+On the Realtime API, `stop_duration` also has no effect if your client sends 48 kHz audio and leaves `supports_playback_reporting` off.
+
+The Realtime API still requires `vad_configuration`. This experiment makes the preview model use all of its values:
 
 ```json
 {

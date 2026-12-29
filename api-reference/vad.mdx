@@ -59,7 +59,7 @@ The first message of every session. Field numbers 4, 5 and 6 are reserved.
 | --- | --- | --- |
 | `input_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Required; audio format you send |
 | `output_audio_line` | [AudioLineConfiguration](#audiolineconfiguration) | Required; no audio is sent back |
-| `vad_configuration` | [VadConfiguration](#vadconfiguration) | Detector settings |
+| `vad_configuration` | [VadConfiguration](#vadconfiguration) | Required; detector settings |
 | `enable_vad_frame_telemetry` | bool | Sends `VadAnalysisFrame`; experimental |
 
 ```json wrap
@@ -120,7 +120,7 @@ The detector changed state. Sent on every transition, with or without `enable_va
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `session_time` | [Duration](#duration) | Time since input started |
+| `session_time` | [Duration](#duration) | Time since the session started |
 | `from_state` | [VadState](#vadstate) | State before |
 | `to_state` | [VadState](#vadstate) | State after |
 | `packet_id` | uint64 | Packet being processed |
@@ -144,13 +144,35 @@ One detector frame, sent only with `enable_vad_frame_telemetry`. A frame covers 
 
 ### SessionErrorNotification
 
-Sent right before the server closes the WebSocket. Error handling is in [Errors](/intro/errors#errors-inside-a-session).
+Sent before the server closes the WebSocket after a session or configuration error. The same notification can arrive more than once.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `category` | [SessionErrorCategory](#sessionerrorcategory) | Broad category |
 | `message` | string | Human-readable text |
 | `trace_id` | optional string | Trace id, when set |
+
+```json inline wrap
+{ "error": { "category": "ERROR_CONFIGURATION", "message": "Missing VAD configuration." } }
+```
+
+## Close codes
+
+The VAD API uses other close codes than the Realtime API. Only some causes send a [SessionErrorNotification](#sessionerrornotification) first.
+
+| Close code | Cause | Notification |
+| --- | --- | --- |
+| `1001` | Session or configuration error | Yes |
+| `1001` | Idle timeout | Yes |
+| `1001` | `sample_rate` of 0 | No |
+| `1003` | Text frame | No |
+| `1007` | Frame not decodable | No |
+
+The idle timeout runs out after {{vadIdleTimeoutSeconds}} seconds without a message from your client. Streaming silence keeps the session open. The server reports the timeout with this notification:
+
+```json inline wrap
+{ "error": { "category": "ERROR_SESSION", "message": "Session closed due to inactivity." } }
+```
 
 ## Types
 

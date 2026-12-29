@@ -75,7 +75,7 @@ export DEEPSLATE_API_KEY="YOUR_API_KEY"
   <Accordion title="Reconnection" icon="rotate">
     How often the service reconnects after the connection drops, set with `max_retries`.
 
-    - Default: 3. The waits between attempts double from 2 seconds, up to 30 seconds.
+    - Default: 3, after 2, 4 and 8 seconds. With more attempts, the wait doubles up to 30 seconds.
     - After the last attempt, the service pushes an `ErrorFrame`.
     - The service does not retry if the platform refuses the handshake, except for HTTP 408 and 429.
     - After every reconnect, the service pushes `DeepslateSessionInitializedFrame` again.
@@ -119,7 +119,7 @@ Pass `tts_config` to the service to make the voice agent speak. How to find a vo
     )
     ```
 
-    The mode defaults to `HIGH_QUALITY`. The mode `LOW_LATENCY` answers faster at reduced output quality.
+    The mode defaults to `HIGH_QUALITY`. On `{{defaultSpeechModel}}`, the mode `LOW_LATENCY` answers faster at reduced output quality. `{{previewSpeechModel}}` always uses `HIGH_QUALITY`.
   </Accordion>
 
   <Accordion title="Voice cloned for one session" icon="microphone">

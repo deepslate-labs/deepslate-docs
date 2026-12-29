@@ -3,8 +3,15 @@ title: "Get Agent Task (deprecated)"
 sidebarTitle: "Get Agent Task (deprecated)"
 openapi: "GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents/{agentId}/tasks/{taskId}"
 deprecated: true
+# Platform bug PLT-631: the header should not be needed. Remove this note when fixed.
 ---
 
 <Warning>
   Agent tasks are deprecated. Use [planned sessions](/api-reference/sessions-planned/list) instead. A task ID is the same ID as the planned session ID.
 </Warning>
+
+This request needs a content type header, even without a body. If the header is missing, the platform returns `415`.
+
+```text inline
+Content-Type: application/json
+```

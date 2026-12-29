@@ -6,8 +6,8 @@
   | No call, empty description | Tool did not load | Add a description |
   | No call, tool not listed | Not added to this agent | Add the tool |
   | No call, description present | Model did not choose it | Say when to use it |
-  | Failed call on a web test | No phone call behind it | Test from a phone |
-  | Failed transfer | Target or provider problem | See the transfer entry |
+  | Failed transfer on a web test | No SIP call behind it | Test from a phone |
+  | Failed transfer on a phone call | Target or provider problem | See the transfer entry |
 
   A built-in tool without a description does not load. Set it in **Tool Description** under **LLM Extensions**, or as `description` in the REST tool parameters.
 
@@ -17,5 +17,5 @@
 
   Name the same condition in the system prompt if the agent still skips the tool.
 
-  To check, call the agent's number and give it a reason to use the tool. For hang up, say goodbye: the call ends after the agent finishes speaking.
+  To check, call the agent's number and give it a reason to use the tool. For hang up, say goodbye: the call ends after the agent finishes speaking. Hang up also works in a web test. The number check returns `anonymous` there.
 </Accordion>

@@ -509,9 +509,11 @@
     "pipecatMinPythonVersion": "3.11",
     "pipecatMinVersion": "1.13",
     "vadConcurrencyLimit": "100",
+    "vadIdleTimeoutSeconds": "30",
     "livekitAgentsMinVersion": "1.7.1",
     "livekitAgentsNodeMinVersion": "1.12.1",
-    "livekitMinNodeVersion": "22"
+    "livekitMinNodeVersion": "22",
+    "livekitCliMinVersion": "3.0.0"
   },
   "description": "Developer documentation for Deepslate: speech-to-speech voice agents on the Opal speech models, through the platform, LiveKit, Pipecat or the Realtime API.",
   "redirects": [

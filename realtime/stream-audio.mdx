@@ -57,6 +57,8 @@ X-Deepslate-Retain-Audio: false
 X-Deepslate-Retain-Chat-History: false
 ```
 
+On `{{previewSpeechModel}}`, leave these headers out. Its sessions are always stored in full, and a header that limits retention fails the handshake with HTTP 400. See [Preview speech model and training](/intro/data-retention#preview-speech-model-and-training).
+
 If the platform refuses the handshake, look up the HTTP status in [Errors](/intro/errors#realtime-api-handshake).
 
 The examples on this page show messages in the protobuf JSON form for readability; on the wire, each one is a binary protobuf frame.
@@ -111,7 +113,7 @@ The service accepts these formats:
 
 No packet size is required, and a packet may end in the middle of a sample. Packets of 20 ms are a common choice.
 
-Send audio no faster than real time. The service accepts a burst of up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice. If your client stays above real time for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error. The service resamples all input to 16 kHz mono before it processes it.
+Send audio no faster than real time. The service accepts a burst of up to {{audioBurstSeconds}} seconds ahead of real time and drops audio beyond that without notice. If the service keeps dropping audio for {{audioOverrunDisconnectSeconds}} seconds, the session ends with an error. The service resamples all input to 16 kHz mono before it processes it.
 
 ## Receive the reply
 

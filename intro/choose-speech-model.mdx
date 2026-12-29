@@ -48,7 +48,7 @@ Every session runs on one speech model. Without a selection, it uses `{{defaultS
   </Step>
 </Steps>
 
-A Realtime API handshake for the preview model fails with `400` if it sends a header that limits retention. See [Data Retention](/intro/data-retention#preview-speech-model-and-training).
+A Realtime API handshake for the preview model fails with `400` if it sends a header that limits retention. If your organization lacks the zero data retention option, a zero data or chat history header fails with `403` instead. See [Data Retention](/intro/data-retention#preview-speech-model-and-training).
 
 ## Select the speech model
 

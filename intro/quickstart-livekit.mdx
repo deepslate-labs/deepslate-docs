@@ -29,6 +29,7 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
 - Your vendor id and organization id. The **API Keys** page shows them as **Vendor ID** and **Organization ID**.
 - A voice id. In the dashboard, open **Voices** and copy the **Voice ID** of a Deepslate voice.
 - A LiveKit Cloud project with its URL, API key and API secret.
+- LiveKit CLI {{livekitCliMinVersion}} or later. See [Install the LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/#install-the-cli).
 - Node.js {{livekitMinNodeVersion}} or later with `@livekit/agents` {{livekitAgentsNodeMinVersion}} or later, or Python {{sdkMinPythonVersion}} or later with `livekit-agents` {{livekitAgentsMinVersion}} or later.
 
 <Warning>
@@ -51,8 +52,11 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
         ```bash
         python3 -m venv .venv
         source .venv/bin/activate
-        pip install deepslate-livekit
+        echo "deepslate-livekit" > requirements.txt
+        pip install -r requirements.txt
         ```
+
+        The LiveKit CLI needs `requirements.txt` or `pyproject.toml` to recognize a Python project.
       </Tab>
     </Tabs>
   </Step>
@@ -116,7 +120,7 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
         );
         ```
 
-        `ttsConfig` sets the voice. Without it, Opal replies with text only.
+        `ttsConfig` sets the voice. Without it, Opal returns text only and the user hears nothing.
       </Tab>
       <Tab title="Python">
         ```python agent.py lines wrap
@@ -154,32 +158,34 @@ You end up with a LiveKit agent that uses Opal as its realtime model, greets you
             agents.cli.run_app(server)
         ```
 
-        `tts_config` sets the voice. Without it, Opal replies with text only.
+        `tts_config` sets the voice. Without it, Opal returns text only and the user hears nothing.
       </Tab>
     </Tabs>
 
     The `instructions` of the LiveKit agent become Opal's system prompt. The session runs on `{{defaultSpeechModel}}`. To change the speech model, pass its id as `model`.
   </Step>
   <Step title="Run the LiveKit agent">
-    Start the LiveKit agent in development mode:
+    Start the LiveKit agent in development mode, in the terminal where you exported the credentials:
 
     <Tabs>
       <Tab title="Node.js">
         ```bash inline
-        node agent.mjs dev
+        lk --legacy-auth agent dev agent.mjs
         ```
       </Tab>
       <Tab title="Python">
         ```bash inline
-        python agent.py dev
+        lk --legacy-auth agent dev agent.py
         ```
       </Tab>
     </Tabs>
 
-    The LiveKit agent registers with your LiveKit Cloud project and waits for a room.
+    With `--legacy-auth`, the CLI uses the API key from your `LIVEKIT_` variables instead of a signed-in LiveKit user.
+
+    The LiveKit agent registers with your LiveKit Cloud project and waits for a room. The command prints a link that starts with `Agent console:`.
   </Step>
   <Step title="Talk to the LiveKit agent">
-    Open the [Agent Console](https://docs.livekit.io/testing/agent-console) of your LiveKit Cloud project, start a session and allow microphone access.
+    Open the printed link to the [Agent Console](https://docs.livekit.io/testing/agent-console), start a session and allow microphone access. Each run gets its own deployment id, and the link selects it. Sessions without that id do not reach this LiveKit agent.
 
     The LiveKit agent greets you in the voice you chose. Ask a question; Opal answers when you stop speaking, and stops talking when you interrupt it.
   </Step>

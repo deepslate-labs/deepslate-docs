@@ -17,22 +17,30 @@ keywords:
   - "403"
   - "404"
   - "429"
+  - "500"
   - "Fehler"
   - "Fehlercode"
   - "Voicebot"
   - "bot"
+# Platform bug PLT-630: an unknown or malformed organization id should return 404 on the realtime handshake. Update when fixed: handshake-500 below and the 500 row in snippets/troubleshooting/realtime-handshake-bad-request.mdx.
+# Platform bug PLT-589: a REST request without an API key should return 401. Update when fixed: the REST API errors table and the sentence below it.
 ---
 
 A Realtime API connection fails in one of two places: at the HTTP handshake, or inside the session with an error message and a WebSocket close code.
 
 ## Realtime API handshake
 
-The platform refuses the WebSocket upgrade with one of these HTTP statuses. The response has no body.
+The platform refuses the WebSocket upgrade with one of these HTTP statuses. Most refusals have no body.
 
 <AccordionGroup>
-  <Accordion title="400 Bad Request" icon="file-circle-xmark" id="handshake-400">
-    A data retention header is invalid. One of these is true:
+  <Accordion title="200 OK" icon="signs-post" id="handshake-200">
+    The path in the URL is wrong, so the server answers with the dashboard web page instead of the WebSocket upgrade. Use one of the paths under [404 Not Found](#handshake-404).
+  </Accordion>
 
+  <Accordion title="400 Bad Request" icon="file-circle-xmark" id="handshake-400">
+    The vendor id or a data retention header is invalid. One of these is true:
+
+    - The organization does not belong to the vendor id in the URL.
     - A header has a value other than `true` or `false`.
     - Zero data retention is on, and the request also keeps audio or chat history.
     - The request limits retention on `{{previewSpeechModel}}`.
@@ -43,7 +51,7 @@ The platform refuses the WebSocket upgrade with one of these HTTP statuses. The 
     X-Deepslate-Retain-Chat-History
     ```
 
-    Fix the headers before you retry. To keep audio or chat history, send `X-Deepslate-Retain-Zero-Data: false`.
+    Fix the vendor id or the headers before you retry. To keep audio or chat history, send `X-Deepslate-Retain-Zero-Data: false`.
   </Accordion>
 
   <Accordion title="401 Unauthorized" icon="key" id="handshake-401">
@@ -78,6 +86,10 @@ The platform refuses the WebSocket upgrade with one of these HTTP statuses. The 
     Your organization reached its limit of concurrent sessions. Phone calls and Realtime API sessions count against the same limit.
 
     Retry once a session has ended, or ask for a higher limit. See [Limits](/intro/limits#concurrent-sessions).
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error" icon="building-circle-xmark" id="handshake-500">
+    An unknown or malformed organization id in the URL gets this status. Copy the id again from the dashboard. If the id is correct, email {{supportEmail}}.
   </Accordion>
 </AccordionGroup>
 
@@ -142,7 +154,7 @@ On `{{defaultSpeechModel}}`, the notification has a category and a message, and 
 
   <Accordion title="ERROR_TTS" icon="volume-xmark" id="v2-error-tts">
     - Speech synthesis with a Deepslate voice failed. Retry in a new session.
-    - ElevenLabs refused the session before `SessionReady`. The message names the HTTP status ElevenLabs answered with, such as `403 Forbidden`. Fix the key, voice or account, then open a new session. Close code `1008` follows.
+    - ElevenLabs refused the session, for example because of an invalid API key. The error can arrive after `SessionReady`, and its message carries the reason. Fix the key, voice or account, then open a new session. Close code `1008` follows.
   </Accordion>
 
   <Accordion title="ERROR_INTERNAL" icon="server" id="v2-error-internal">
@@ -159,6 +171,8 @@ The close code and its reason tell what ended a session on `{{defaultSpeechModel
 | `1007` | `malformed frame` | Bad field or frame |
 | `1008` | `session failed` | Client fault |
 | `1011` | `session failed` | Service fault, context overflow |
+
+After the end of an inactivity schedule, the server sends `SessionEnded` and leaves the connection open. Close it from your client. Otherwise the idle timeout ends it with `ERROR_SESSION`.
 
 On `{{defaultSpeechModel}}`, a `UserInput` of 5 MiB gets no error. The server cuts it from the context, and the voice agent still replies.
 
@@ -205,7 +219,7 @@ Retrying the same request fails again. Fix the cause first.
   </Accordion>
 
   <Accordion title="INVALID_CONFIGURATION" icon="sliders" id="code-invalid-configuration">
-    The session cannot run with this configuration, for example a missing required field or a sample rate of 0.
+    The session cannot run with this configuration, for example because an experiment has a malformed value.
 
     - Category: `ERROR_CONFIGURATION`
     - Close code: `1008`
@@ -219,9 +233,10 @@ Retrying the same request fails again. Fix the cause first.
   </Accordion>
 
   <Accordion title="MALFORMED_FRAME" icon="file-circle-exclamation" id="code-malformed-frame">
-    A binary frame does not decode to a valid request.
+    A binary frame does not decode, or a field in it is missing or has an invalid value, such as a sample rate of 0.
 
-    - Category: `ERROR_PROTOCOL`
+    - Category for a bad field: `ERROR_CONFIGURATION`
+    - Category for an undecodable frame: `ERROR_PROTOCOL`
     - Close code: `1007`
   </Accordion>
 
@@ -325,12 +340,14 @@ The close code tells which side ended the session.
 | `1000` | Normal end |
 | `1002` | Socket read failed |
 | `1003` | Text frame |
-| `1007` | Frame not decodable |
+| `1007` | Bad field or frame |
 | `1008` | Client fault |
 | `1009` | Message too large |
 | `1011` | Service fault |
 
-A normal end follows `SessionEnded` with its reason: the idle timeout, a session limit or the end of the inactivity schedule. A close by your client is also answered with `1000`.
+After the idle timeout or a session limit, the server sends `SessionEnded` with the reason and closes with `1000`. A close by your client is also answered with `1000`.
+
+After the end of an inactivity schedule, the server sends `SessionEnded` and leaves the connection open. Close it from your client. Otherwise the idle timeout closes it with `1000`.
 
 <Accordion title="Message texts on the preview model" icon="message-lines" id="v3-messages">
   Errors your client caused describe your input; values in braces stand for that part. Service errors carry a fixed text.
@@ -341,11 +358,11 @@ A normal end follows `SessionEnded` with its reason: the idle timeout, a session
   BAD_PACKET               bad packet: {detail}
   DESYNC                   session desynchronized: {detail}
   INVALID_CONFIGURATION    configuration error: {detail}
+  AUDIO_THROTTLED          audio input exceeded its rate limit
+  MALFORMED_FRAME          malformed frame: {detail}
                            missing field {path}
                            unknown value {n} in field {path}
                            value out of range in field {path}
-  AUDIO_THROTTLED          audio input exceeded its rate limit
-  MALFORMED_FRAME          malformed frame: {detail}
   TEXT_FRAME               text messages are not supported
   INFERENCE_FAILED         inference failed
   TTS_FAILED               speech synthesis failed
@@ -367,16 +384,26 @@ The REST API reports errors with an HTTP status. The OpenAPI spec defines no err
 | Status | Meaning |
 | --- | --- |
 | `400` | Invalid input |
-| `401` | Missing or invalid API key |
+| `401` | Invalid API key |
 | `403` | No permission |
 | `404` | Resource not found |
-| `409` | Planned call already dialed |
+| `409` | Resource in use, duplicate or already dialed |
+| `415` | `Content-Type` header missing |
 | `416` | Recording range invalid |
+| `500` | API key missing, or internal error |
 
-A `400` also comes back when the vendor id in the path does not own the organization, or when you delete a generation strategy that a voice agent still uses. A `409` means you tried to delete a planned call that was already dialed.
+A `400` also comes back when the vendor id in the path does not own the organization. A request without an API key gets `500` with the message `Unauthenticated`.
+
+These are examples of a `409`:
+
+- You delete a generation strategy that a voice agent still uses.
+- You add a phone number that already exists.
+- You delete a planned call that was already dialed.
+
+The deprecated task endpoints of an outbound voice agent return `415` if the request has no `Content-Type: application/json` header.
 
 ## Find a session
 
 Support needs the session id to look up what happened. On the **Sessions** page, open the session and click its ID in the header to copy it.
 
-On `{{previewSpeechModel}}`, the Realtime API also sends the id in `SessionReady.session_id`. Log it when the session starts. To contact support, see [Get help](/intro/troubleshooting#get-help).
+The Realtime API also sends the id in `SessionReady.session_id`, a field [outside the public proto file](/api-reference/realtime#additions-on-both-speech-models). Log it when the session starts. To contact support, see [Get help](/intro/troubleshooting#get-help).

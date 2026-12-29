@@ -137,7 +137,7 @@ For phone calls under zero data retention, run the voice agent in your own code 
   Deepslate stores the full data of every session on `{{previewSpeechModel}}` and uses it for evaluation and training. Your **Data retention** settings, including zero data retention, do not apply to these sessions.
 </Warning>
 
-Your organization agrees to this when it enables the preview model; see [Enable the preview speech model](/intro/choose-speech-model#enable-the-preview-speech-model). A Realtime API handshake for the preview model fails with `400` if a header limits retention: zero data `true`, audio `false` or chat history `false`.
+Your organization agrees to this when it enables the preview model; see [Enable the preview speech model](/intro/choose-speech-model#enable-the-preview-speech-model). A Realtime API handshake for the preview model fails with `400` if a header limits retention: zero data `true`, audio `false` or chat history `false`. Without the zero data retention option, a zero data or chat history header fails with `403` instead.
 
 ## Deletion
 

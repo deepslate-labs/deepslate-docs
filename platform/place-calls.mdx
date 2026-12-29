@@ -41,7 +41,7 @@ An outbound voice agent calls one number for each planned call (API: planned ses
   <Tab title="Dashboard">
     <Steps>
       <Step title="Create the voice agent">
-        In the sidebar, click **Bots**, click **New Bot** and choose **Outbound**. Select the generation strategy in **Model**.
+        In the sidebar, click **Bots**, click **New Bot** and choose **Outbound**. Enter a **Name**. Select the generation strategy in **Model**.
       </Step>
       <Step title="Assign the number">
         Select your number in **SIP Number**. An outbound voice agent always needs a number. Once the voice agent is saved, the number registers at your provider within about 30 seconds.
@@ -199,7 +199,7 @@ stateDiagram-v2
 
 - The phone rings for about {{ringTimeMinutes}} minutes. After that, the call counts as not answered.
 - Busy, declined and unanswered calls end as **Failed**. Create a new planned call to try again.
-- If the callee says nothing within {{outboundNoSpeechHangupSeconds}} seconds of answering, the platform hangs up and the session ends as **Failed**.
+- If the callee never speaks, the platform hangs up after {{outboundNoSpeechHangupSeconds}} seconds and the session ends as **Failed**. The time counts from answering or, with a greeting, from the end of the greeting.
 - There is no voicemail detection. A mailbox that picks up counts as answered, and the voice agent talks to it.
 - If the speech model is not ready within {{speechModelReadyTimeoutSeconds}} seconds, the session fails before dialing.
 

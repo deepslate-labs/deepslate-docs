@@ -3,6 +3,7 @@ title: "List Agent Tasks (deprecated)"
 sidebarTitle: "List Agent Tasks (deprecated)"
 openapi: "GET /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents/{agentId}/tasks"
 deprecated: true
+# Platform bug PLT-631: the header should not be needed. Remove this note when fixed.
 ---
 
 <Warning>
@@ -10,3 +11,9 @@ deprecated: true
 
   [List Planned Sessions](/api-reference/sessions-planned/list) covers the whole organization. Pass the agent ID as the `agentId` query parameter to list one agent's plans. Each plan returns the task's `userValues` as `parameters`.
 </Warning>
+
+This request needs a content type header, even without a body. If the header is missing, the platform returns `415`.
+
+```text inline
+Content-Type: application/json
+```

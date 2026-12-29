@@ -43,7 +43,7 @@ These differences change what callers hear and which of your settings apply.
 | --- | --- | --- |
 | Context window | {{contextWindowTokens}} tokens | {{previewContextWindowTokens}} tokens |
 | [Interruptions](/intro/opal#interruptions) | Stops at once | Turns down, then decides |
-| [Speech detection](/platform/turn-taking) | Your VAD settings | Service's own values |
+| [Speech detection](/platform/turn-taking) | Your VAD settings | [Mostly the service's own values](/platform/turn-taking#vad-on-the-preview-model) |
 | [Temperature](/platform/generation-strategies) | Your setting | Ignored |
 | Replies per caller turn | One | Can be several, such as a lead-in |
 | [Numbers](/platform/system-prompt#write-numbers-for-the-voice) | Write them as words | Digits, with a Deepslate voice or clone |
@@ -55,7 +55,7 @@ A Realtime API client also has to handle these protocol differences.
 
 | | Opal 2.1 | Opal 3 |
 | --- | --- | --- |
-| Messages | The public protobuf file | [Adds messages](/api-reference/realtime#new-server-messages) |
+| Messages | [Shared messages](/api-reference/realtime#server-to-client-messages) | [Adds messages](/api-reference/realtime#new-server-messages) |
 | Errors | [Category](/intro/errors) | [Category and stable code](/intro/errors#preview-speech-model-errors) |
 | Limits | [Shared limits](/intro/limits) | [Adds per-session limits](/intro/limits#preview-model-limits) |
 | Experiments | [Opt-in keys](/realtime/experiments) | [Some keys differ](/realtime/experiments#experiment-keys-on-the-preview-model) |

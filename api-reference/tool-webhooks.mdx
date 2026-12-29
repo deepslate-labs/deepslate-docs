@@ -20,6 +20,7 @@ keywords:
   - "Telefonbot"
   - "KI-Telefonassistent"
   - "bot"
+# Platform bug PLT-632: an empty success response should count as success. Update when fixed.
 ---
 
 A webhook tool (type `tool_webhook`) sends one HTTP request to your endpoint each time the speech model calls it during a call. To add one to a voice agent, follow [Custom Tools](/platform/tools).
@@ -51,7 +52,7 @@ See the [webhook configuration example](/platform/tools#add-a-webhook-tool).
   </Accordion>
 
   <Accordion title="headers" icon="key">
-    Send headers as a list of name and value pairs. An object such as `{"Authorization": "..."}` is accepted with status `200` but not stored. An update without `headers` deletes the stored headers, and a repeated name keeps only its last value.
+    Send headers as a list of name and value pairs. An object such as `{"Authorization": "..."}` is accepted with status `200` but not stored. An update without `headers` deletes the stored headers, and a repeated name keeps only its last value. The platform rejects the same [header names](/api-reference/call-event-hooks#hook-configuration) as for call event hooks.
   </Accordion>
 
   <Accordion title="holdSound" icon="music">
@@ -67,6 +68,8 @@ See the [webhook configuration example](/platform/tools#add-a-webhook-tool).
     0.0.0.0
     ::1
     ```
+
+    A host with a private address, such as `10.0.0.1`, is saved, but every request to it fails with the [error result](#response-handling). Use a host with a public address.
   </Accordion>
 </AccordionGroup>
 
@@ -78,14 +81,14 @@ The platform sends the request as JSON with your configured headers.
 | --- | --- | --- |
 | `type` | string | Always `tool_webhook` |
 | `name` | string | Name of the called tool |
-| `callId` | string | Tool invocation ID |
+| `callId` | string | Internal ID of the call |
 | `sessionId` | string | Session of the call |
 | `transport` | object | `null` without transport information |
 | `parameters` | object | Arguments from the speech model |
 
 `transport` has the same fields as the [transport object of call event hooks](/api-reference/call-event-hooks#transport-object). Phone numbers arrive exactly as your SIP provider sends them.
 
-To match a tool request with the call events of the same call, use `sessionId`. It holds the same id as in [call event hooks](/api-reference/call-event-hooks#shared-fields). The webhook tool and call event hooks use separate call IDs.
+To match a tool request with the call events of the same call, use `sessionId`. It holds the same id as in [call event hooks](/api-reference/call-event-hooks#shared-fields). The `callId` is the same for every tool request of a call and differs from the one in call event hooks. The request has no ID per tool invocation.
 
 This request invokes the appointment booking tool.
 
@@ -115,9 +118,12 @@ The response body becomes the tool result as text, so plain text and JSON both w
 
 | Your endpoint | Tool result |
 | --- | --- |
-| Status below 400 | Response body |
+| Status below 400 with a body | Response body |
+| Status below 400 without a body, such as 204 | `Error executing tool <name>` |
 | Status 4xx or 5xx | `Error executing tool <name>` |
 | No connection | `Error executing tool <name>` |
+
+Always return a short text, such as `Appointment booked`. Without a body, the speech model is told that the tool failed.
 
 ## Failure behaviour
 

@@ -18,7 +18,7 @@
   | REST API | `parameters.vad.stopDuration` |
   | Realtime API | `VadConfiguration.stop_duration` |
 
-  On `{{previewSpeechModel}}` this setting has no effect by default.
+  On `{{previewSpeechModel}}`, this setting has no effect on platform calls. On the Realtime API, it sets the shortest wait before the turn ends. See [VAD on the preview model](/platform/turn-taking#vad-on-the-preview-model).
 
   To check, place a test call and pause mid-sentence. The agent waits until you finish, and the session's details panel shows the new value under **Speech ends after**.
 </Accordion>

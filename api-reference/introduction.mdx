@@ -22,6 +22,7 @@ keywords:
   - "Telefonbot"
   - "KI-Telefonassistent"
   - "bot"
+# Platform bug PLT-589: a missing key should return 401. Update when fixed.
 ---
 
 The REST API manages voice agents, generation strategies, voices, planned calls, sessions and telephony on the platform. Conversations themselves stream over the [Realtime API](/api-reference/realtime).
@@ -89,7 +90,9 @@ List endpoints take three query parameters. Pages count from `0`, and a page hol
 | SIP credentials | `hostname,asc` |
 | SIP phone numbers | `telephoneNumber,asc` |
 | Sessions, session messages, planned calls, deprecated tasks | `createdAt,desc` |
-| Voices | none |
+| Voices | category, then locale, gender, name |
+
+The voice categories come in this order: drafts, your own voices, Deepslate voices, external voices.
 
 ## Response envelope
 
@@ -120,7 +123,7 @@ JSON responses wrap the result in `data`. A list response adds the page fields, 
 
 ## HTTP statuses
 
-Each endpoint page lists the statuses it returns. The causes of error statuses are in [Errors](/intro/errors#rest-api-errors).
+Each endpoint page lists the statuses it returns, except `500`. The causes of error statuses are in [Errors](/intro/errors#rest-api-errors).
 
 | Status | Meaning |
 | --- | --- |
@@ -129,8 +132,16 @@ Each endpoint page lists the statuses it returns. The causes of error statuses a
 | `204` | Deleted, no body |
 | `206` | Part of a recording |
 | `400` | Invalid input |
-| `401` | Missing or invalid API key |
+| `401` | Invalid API key |
 | `403` | No permission |
 | `404` | Resource not found |
-| `409` | Planned call already dialed |
+| `409` | Resource in use, duplicate or already dialed |
+| `415` | `Content-Type` header missing |
 | `416` | Recording range invalid |
+| `500` | API key missing, or internal error |
+
+A request without an API key gets a `500` response with this message:
+
+```text inline
+Unauthenticated
+```

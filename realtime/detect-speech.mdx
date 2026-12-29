@@ -24,7 +24,7 @@ The VAD API detects speech in an audio stream and reports when it starts and sto
 ## Prerequisites
 
 - An API key, your vendor id and your organization id, as in the [Realtime API Quickstart](/intro/quickstart-realtime-api).
-- Python 3.10 or later. The SDKs do not cover the VAD API, so the client uses protobuf bindings directly. {/* facts-ok */}
+- Python {{sdkMinPythonVersion}} or later. The SDKs do not cover the VAD API, so the client uses protobuf bindings directly.
 - A WAV file with speech, 16 kHz mono 16-bit, saved as `speech.wav`.
 
 An organization runs up to {{vadConcurrencyLimit}} VAD sessions at the same time, separate from its other sessions.

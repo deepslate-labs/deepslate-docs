@@ -48,7 +48,7 @@ The voice agent uses the tool from its next call.
         Under **LLM Extensions**, click **Add Extension** and choose `tool_webhook` as **Extension Type**.
       </Step>
       <Step title="Fill in the fields and save">
-        Fill in the [webhook tool fields](#webhook-tool-fields). Under **HTTP Headers**, add a secret header that your endpoint checks. Click **Apply**, then click **Save** on the voice agent.
+        Fill in the [webhook tool fields](#webhook-tool-fields). Click **Add Header** and add a secret header that your endpoint checks. Then click **Save**.
       </Step>
     </Steps>
   </Tab>
@@ -89,7 +89,7 @@ This `extensions` item adds a webhook tool. Send `headers` with every update bec
 ### Webhook tool fields
 
 <AccordionGroup>
-  <Accordion title="Tool Specification" icon="file-code">
+  <Accordion title="Tool Specification (OpenAI Format)" icon="file-code">
     The tool in OpenAI function format, as in the example below. The description tells the speech model when to call the tool.
 
     - Dashboard: the field opens on the **Builder** tab. To paste JSON, open the **JSON** tab and click **Edit JSON**.
@@ -134,7 +134,7 @@ This `extensions` item adds a webhook tool. Send `headers` with every update bec
     - REST: `method`. Default: `POST`.
   </Accordion>
 
-  <Accordion title="HTTP Headers" icon="key">
+  <Accordion title="Headers" icon="key">
     Fixed headers the platform adds to every request, for example an access token for your endpoint.
 
     - Dashboard: click **Add Header** and fill in name and value.
@@ -149,7 +149,7 @@ This `extensions` item adds a webhook tool. Send `headers` with every update bec
   </Accordion>
 </AccordionGroup>
 
-Use the [Tool Webhooks reference](/api-reference/tool-webhooks#request-body) to parse requests and return results.
+Use the [Tool Webhooks reference](/api-reference/tool-webhooks#request-body) to parse requests and return results. Always return a short text, even if the action has no result to report.
 
 ## Connect an MCP server
 
@@ -162,11 +162,11 @@ An MCP tool gives the voice agent every tool exposed by your MCP server. The pla
         Open the voice agent under **Bots**. Under **LLM Extensions**, click **Add Extension** and choose `mcp` as **Extension Type**.
       </Step>
       <Step title="Enter the server details">
-        Enter the Streamable HTTP endpoint in **Target URL**. If the server requires authentication, add the credentials under **HTTP Headers**.
+        Enter the Streamable HTTP endpoint in **Target URL**. If the server requires authentication, click **Add Header** and enter the credentials.
         **Display Name** labels the entry in the dashboard.
       </Step>
       <Step title="Save the tool">
-        Click **Apply**, then click **Save** on the voice agent.
+        Click **Save**.
       </Step>
     </Steps>
   </Tab>
