@@ -459,10 +459,11 @@ html.dark [data-layout-item="page-actions"] > button {
   overflow: hidden;
   visibility: hidden;
 }
-[data-layout-item="page-actions"] > button[aria-haspopup] svg {
+/* Dropdowns share one chevron that turns when the menu is open: Copy page, code language, response status. */
+:is([data-layout-item="page-actions"] > button[aria-haspopup], [data-component-item="code-block-language-select-icon"], [data-component-item="select-icon"]) svg {
   display: none;
 }
-[data-layout-item="page-actions"] > button[aria-haspopup]::after {
+:is([data-layout-item="page-actions"] > button[aria-haspopup], [data-component-item="code-block-language-select-icon"], [data-component-item="select-icon"])::after {
   content: "";
   width: 1rem;
   height: 1rem;
@@ -471,8 +472,30 @@ html.dark [data-layout-item="page-actions"] > button {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: rotate var(--ds-fast) var(--ds-ease);
 }
-[data-layout-item="page-actions"] > button[aria-expanded="true"]::after {
+[aria-expanded="true"]:is([data-layout-item="page-actions"] > button)::after,
+[aria-expanded="true"] > :is([data-component-item="code-block-language-select-icon"], [data-component-item="select-icon"])::after {
   rotate: 180deg;
+}
+/* The language and response status dropdowns take the Copy page colours. */
+button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]) {
+  background-color: var(--ds-box);
+  color: var(--ds-text-muted);
+  transition: background-color var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease);
+}
+html.dark button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]) {
+  background-color: rgb(255 255 255 / 0.03);
+}
+button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"])::after {
+  box-shadow: inset 0 0 0 1px var(--ds-stroke), 0 1px 2px rgb(0 0 0 / 0.04);
+}
+button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]) :is(svg, [data-component-item$="select-icon"]) {
+  color: currentColor;
+}
+@media (hover: hover) {
+  html button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]):not([data-disabled], [data-readonly]):hover {
+    background-color: var(--ds-box-hover);
+    color: var(--ds-text-strong);
+  }
 }
 
 /* 6. Article text. The engine draws link underlines as a border on link-label. */
