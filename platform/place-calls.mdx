@@ -209,10 +209,10 @@ Dialing requires a free slot under both outbound call limits.
 
 | Limit | Default | Set in |
 | --- | --- | --- |
-| Per SIP credentials | 10 | **Max. concurrent outbound calls** |
+| Per SIP credentials | 10 | **Max. concurrent outbound calls** (API: `maxAgentTasks`) |
 | Per organization | {{defaultConcurrencyLimit}} | on request |
 
-The per-credentials limit is `maxAgentTasks` in the API. Inbound calls, outbound calls and Realtime API sessions share the organization limit. To raise it, write to {{supportEmail}}.
+Inbound calls, outbound calls and Realtime API sessions share the organization limit. To raise it, write to {{supportEmail}}.
 
 ## Check the result
 
