@@ -1,0 +1,12 @@
+extends: existence
+message: "Remove filler: '%s'."
+level: warning
+ignorecase: true
+tokens:
+  - simply
+  - in order to
+  - please note
+  - it's worth noting
+  - it is worth noting
+  - as mentioned
+  - note that

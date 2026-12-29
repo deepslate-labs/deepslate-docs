@@ -1,0 +1,19 @@
+<Accordion title="The agent greets the caller a second time" icon="repeat">
+  Several things can cause this. Open the session on the **Sessions** page and read the first turns.
+
+  | What you see | Likely cause | Fix |
+  | --- | --- | --- |
+  | Prompt asks for a greeting | Second greeting requested | Remove that instruction |
+  | Agent greets unprompted | Model's own choice | Tell it not to greet, as below |
+  | First greeting is cut off | Caller or noise interrupted | See the noise entry |
+
+  Use this line only if every call gets a greeting from the platform:
+
+  ```text inline
+  The caller has already been greeted. Do not greet again.
+  ```
+
+  Outbound voice agents skip the greeting by default if the callee speaks first. In that case, leave the line out of the prompt, or nobody may greet.
+
+  To check, place a test call and answer the greeting. The agent replies to your answer without greeting again.
+</Accordion>

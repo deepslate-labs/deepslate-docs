@@ -1,0 +1,18 @@
+<Accordion title="Callers hear a busy signal" icon="phone-volume">
+  A busy signal can come from your provider or from the platform. First check the dashboard for a notification about rejected sessions, then find the call in your provider's log.
+
+  | What you see | Likely cause | Try this |
+  | --- | --- | --- |
+  | Notification about rejected sessions | Concurrency limit reached | Free capacity or raise the limit |
+  | No trace of the call at your provider | Provider or line limit | Ask your provider |
+  | SIP status `486`, no notification | Trunk limit or brief platform fault | Call again |
+  | SIP status `503` | Speech model not ready | Call again |
+  | SIP status `403` | Speech model not available | Check it on the **Models** tab |
+  | SIP status `404` | Voice not found | Choose another voice |
+
+  Inbound calls, outbound calls and Realtime API sessions share one limit of {{defaultConcurrencyLimit}} sessions by default. Yours is in the column **Concurrent** on your organization's **Billing** tab.
+
+  To free capacity, close idle Realtime API sessions or lower the concurrent outbound calls on your SIP credentials. To raise the limit, email {{supportEmail}}.
+
+  To check, call the number again and confirm the voice agent answers. If it stays busy, email support with the time of the call.
+</Accordion>

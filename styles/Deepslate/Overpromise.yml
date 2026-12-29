@@ -1,0 +1,9 @@
+extends: existence
+message: "Do not promise quality or speed in figures: '%s'."
+level: error
+ignorecase: true
+tokens:
+  - no transcription errors
+  - under \d+ ?ms
+  - sub-\d+ ?ms
+  - '\d+ ?ms latency'

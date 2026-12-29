@@ -1,0 +1,17 @@
+extends: substitution
+message: "Use '%s' instead of '%s'."
+level: error
+ignorecase: true
+swap:
+  'voice ?bots?': voice agent
+  'phone ?bots?': voice agent
+  'voicebots?': voice agent
+  'the bot': the voice agent
+  'your bot': your voice agent
+  'Opal WebSocket Protocol': Realtime API
+  'Deepslate Realtime': Realtime API
+  'WebSocket API': Realtime API
+  'LLM extensions?': tool
+  'agent tasks?': planned call
+  'API tokens?': API key
+  'the console': the dashboard

@@ -1,0 +1,52 @@
+---
+title: "API Keys"
+description: "Create and revoke the keys for the REST and Realtime APIs."
+type: "how-to"
+keywords:
+  - "API key"
+  - "API token"
+  - "bearer token"
+  - "vendor id"
+  - "organization id"
+  - "revoke"
+  - "API-Schlüssel"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+An API key authenticates the REST API and the Realtime API. Every API key has admin access to the organization; API keys have no scopes.
+
+<Warning>
+  Keep API keys on your server. Anyone with an API key can change everything in the organization.
+</Warning>
+
+## Prerequisites
+
+- A Deepslate account at {{dashboardUrl}}. The [platform quickstart](/intro/quickstart-platform) covers sign-up.
+- The ADMIN role in the organization. See [Team and Organization](/intro/account#members-and-roles).
+
+## Create an API key
+
+<Steps>
+  <Step title="Open the API keys page">
+    In the sidebar, under Configure, click **API Keys**. The page shows your **Vendor ID** and **Organization ID**, which every API path needs.
+  </Step>
+  <Step title="Create the key">
+    Click **Create API key**, enter a name and click **Create**. A date in **Valid until (optional)** makes the key expire.
+  </Step>
+  <Step title="Copy the key">
+    Copy the key from the dialog. The dashboard shows it only once.
+  </Step>
+</Steps>
+
+API keys exist only in the dashboard; the REST API has no endpoint to create or revoke them.
+
+## Revoke an API key
+
+On the **API Keys** page, click **Revoke** in the key's row and confirm. A revoked key stops working and cannot be reactivated.
+
+## Check the result
+
+Send a request with the key as a bearer token, as described in [Authentication](/api-reference/introduction#authentication). A revoked or expired key no longer authenticates.

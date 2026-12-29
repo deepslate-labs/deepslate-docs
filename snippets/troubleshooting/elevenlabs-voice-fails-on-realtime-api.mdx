@@ -1,0 +1,27 @@
+<Accordion title="An ElevenLabs voice from the dashboard does not work on the Realtime API" icon="cloud">
+  On the Realtime API, ElevenLabs voices run on your own ElevenLabs account. Read the session's error message, then check these:
+
+  | Check | Problem | Fix |
+  | --- | --- | --- |
+  | Voice in **My Voices** | Voice not in your account | Add it in ElevenLabs |
+  | Voice id | Dashboard id instead of ElevenLabs id | Send the ElevenLabs id |
+  | API key | Invalid or missing permission | Use a valid key |
+  | Location | No enterprise access outside the US | Use the default |
+
+  Send your key and voice id in the session's TTS configuration:
+
+  ```json
+  {
+    "ttsConfiguration": {
+      "elevenLabs": {
+        "apiKey": "YOUR_ELEVENLABS_API_KEY",
+        "voiceId": "YOUR_ELEVENLABS_VOICE_ID"
+      }
+    }
+  }
+  ```
+
+  A Deepslate voice or your clone needs no ElevenLabs key.
+
+  To check, start a session and ask a question. The reply arrives as audio in that voice.
+</Accordion>

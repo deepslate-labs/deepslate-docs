@@ -1,0 +1,66 @@
+---
+title: "Agent Setup Instructions"
+description: "The steps a coding agent follows to set up Deepslate."
+type: "agent-entry"
+keywords:
+  - "coding agent"
+  - "setup prompt"
+  - "Claude Code"
+  - "Cursor"
+  - "Codex"
+  - "MCP"
+---
+
+You are a coding agent setting up Deepslate in the user's project. Follow these steps in order.
+
+## Rules for the whole setup
+
+- Read the API key from the `DEEPSLATE_API_KEY` environment variable. Never ask the user to paste it into the chat, never print it and never commit it.
+- Look up endpoints, fields and speech model ids in these docs. Never invent them.
+- Ask the user before any request that costs money.
+- Never place a real phone call without the user's confirmation.
+- Ask before you edit `AGENTS.md`, `CLAUDE.md` or other agent instruction files.
+
+## Set up Deepslate
+
+<Steps>
+  <Step title="Connect the docs MCP server">
+    If no Deepslate docs search tool is available, help the user connect the docs MCP server. The command for each coding agent is on [Build with Coding Agents](https://docs.deepslate.eu/intro/coding-agents.md). The server needs no sign-in.
+
+    A new server loads only after the coding agent restarts, so use the Markdown docs in this session. The [docs index](https://docs.deepslate.eu/llms.txt) lists every page; append `.md` to a page URL to read it.
+  </Step>
+  <Step title="Ask for the integration path">
+    Read the [overview](https://docs.deepslate.eu/intro/overview.md), then ask the user which path fits: the platform, LiveKit, Pipecat or the Realtime API. If the project already depends on LiveKit or Pipecat, suggest that path.
+  </Step>
+  <Step title="Check the credentials">
+    The dashboard page **API Keys** shows the API key, the vendor id and the organization id. Check that these variables are set, without printing their values:
+
+    ```text
+    DEEPSLATE_API_KEY
+    DEEPSLATE_VENDOR_ID
+    DEEPSLATE_ORGANIZATION_ID
+    ```
+
+    A variable exported after the coding agent started does not reach it. If one is missing, ask the user to export it in a terminal and restart the coding agent from there.
+  </Step>
+  <Step title="Follow the quickstart">
+    Follow the quickstart of the chosen path step by step. Install Python packages into a virtual environment. In an existing project, check the framework version against the quickstart's prerequisites and ask before changing it.
+
+    - [Platform quickstart](https://docs.deepslate.eu/intro/quickstart-platform.md)
+    - [LiveKit quickstart](https://docs.deepslate.eu/intro/quickstart-livekit.md)
+    - [Pipecat quickstart](https://docs.deepslate.eu/intro/quickstart-pipecat.md)
+    - [Realtime API quickstart](https://docs.deepslate.eu/intro/quickstart-realtime-api.md)
+  </Step>
+  <Step title="Verify and report">
+    Check the result on the chosen path:
+
+    - Realtime API: compare the sample's output with the quickstart's expected output.
+    - Platform: ask the user to place the browser test call.
+    - LiveKit: start the worker in `dev` mode, wait for `registered worker` in its log, then ask the user to talk to it in the Agent Console.
+    - Pipecat: run `bot.py`, then ask the user to talk into the microphone.
+
+    A log line `Deepslate rejected the WebSocket handshake` names an HTTP status; look it up in [Errors](https://docs.deepslate.eu/intro/errors.md). If a step fails twice, report which steps completed and stop.
+
+    When the check passes, print `Deepslate setup complete`, followed by the path, the files you changed and the quickstart's next steps. Finally, offer to add the Deepslate block from [Build with Coding Agents](https://docs.deepslate.eu/intro/coding-agents.md) to the project's `AGENTS.md`.
+  </Step>
+</Steps>

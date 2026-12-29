@@ -1,0 +1,12 @@
+extends: existence
+message: "Remove the evaluative word '%s'; state the fact."
+level: error
+ignorecase: true
+tokens:
+  - powerful
+  - seamless(?:ly)?
+  - robust
+  - effortless(?:ly)?
+  - comprehensive
+  - cutting-edge
+  - best-in-class

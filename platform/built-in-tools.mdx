@@ -1,0 +1,166 @@
+---
+title: "Built-in Tools"
+description: "Built-in tools that end, transfer and inform platform calls."
+type: "reference"
+keywords:
+  - "hangup_sip"
+  - "redirect_sip"
+  - "number_availability"
+  - "datetime"
+  - "stt_query"
+  - "think"
+  - "hang up"
+  - "transfer"
+  - "call forwarding"
+  - "LLM Extensions"
+  - "auflegen"
+  - "weiterleiten"
+  - "Anrufweiterleitung"
+  - "Rufnummer unterdrückt"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+---
+
+import BuiltInToolNeverTriggers from "/snippets/troubleshooting/built-in-tool-never-triggers.mdx";
+import TransferFails from "/snippets/troubleshooting/transfer-fails.mdx";
+import Experimental from "/snippets/experimental.mdx";
+
+Built-in tools run inside the platform, so no endpoint of yours is involved. Under **LLM Extensions**, click **Add Extension** and pick the tool type. On the REST API, add an item to `extensions`:
+
+```json
+{
+  "type": "hangup_sip",
+  "parameters": {
+    "name": "end_call",
+    "description": "End the call after you have said goodbye."
+  }
+}
+```
+
+The **Tool Description** (`description`) tells the speech model when to use the tool. Your own HTTP and MCP tools are on [Custom Tools](/platform/tools).
+
+## Built-in tools
+
+<AccordionGroup>
+  <Accordion title="hangup_sip: hang up" icon="phone-slash">
+    Ends the call for the caller once the voice agent has finished speaking.
+
+    | Field | Dashboard | Rule |
+    | --- | --- | --- |
+    | `name` | **Tool Name** | Required |
+    | `description` | **Tool Description** | Required in practice |
+
+    - Without a description, the tool is not loaded and the call runs without it.
+  </Accordion>
+
+  <Accordion title="redirect_sip: transfer" icon="share">
+    Connects the caller to a fixed phone number or SIP address.
+
+    | Field | Dashboard | Rule |
+    | --- | --- | --- |
+    | `name` | **Tool Name** | Required |
+    | `description` | **Tool Description** | Required in practice |
+    | `sipTarget` | **SIP Target Address** | Required |
+    | `redirectTimeoutSeconds` | **Redirect timeout in seconds ({{transferTimeoutMinSeconds}}-{{transferTimeoutMaxSeconds}})** | Required |
+    | `holdSound` | **Sound while this tool runs** | Optional |
+
+    - Without a description, the tool is not loaded and the call runs without it.
+    - `sipTarget` is fixed per tool, and the speech model cannot choose another one. For several destinations, add one tool each.
+    - A plain number in `sipTarget` is dialed through your SIP trunk as given, with no conversion, as for planned calls. A full SIP address such as `sip:support@example.com` is used as is.
+    - The tool works only on calls through a SIP number.
+
+    The platform transfers the caller by placing a second call through the same SIP credentials:
+
+    ```mermaid
+    sequenceDiagram
+        accTitle: Call transfer with redirect_sip
+        accDescr: The voice agent places a second call to the target while the caller hears the agent or the hold sound. If the target answers in time, the agent leaves, the session ends and the caller talks to the target. Otherwise the agent stays on the call.
+        participant C as Caller
+        participant A as Voice agent
+        participant T as Transfer target
+        A->>T: Second call through your SIP trunk
+        A-->>C: Voice agent or hold sound while it rings
+        alt Target answers within redirectTimeoutSeconds
+            Note over A: Leaves the call, session ends, billing stops
+            Note over C,T: Calls bridged, caller talks to the target
+        else No answer, declined or unreachable
+            A-->>C: Voice agent stays on the call
+        end
+    ```
+
+    - `redirectTimeoutSeconds` is the answer timeout, from {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds.
+    - Both calls stay open until the end, so your trunk carries two calls for the rest of the conversation. The bridged call no longer counts against the organization limit or the per-credentials limit.
+    - The transferred party sees the voice agent's number on sipgate trunks, and never the original caller's number.
+  </Accordion>
+
+  <Accordion title="number_availability: check the caller number" icon="id-card">
+    Tells the voice agent whether the caller's number is visible, for example before it offers a callback.
+
+    | Field | Dashboard | Rule |
+    | --- | --- | --- |
+    | `name` | **Tool Name** | Required |
+    | `description` | **Tool Description** | Required in practice |
+
+    - Without a description, the tool is not loaded and the call runs without it.
+    - Meant for inbound voice agents.
+    - The result is one of two values:
+
+    ```text wrap
+    available
+    anonymous   empty number, only zeros, or anonymous, private, unknown, restricted, blocked in any case
+    ```
+  </Accordion>
+
+  <Accordion title="datetime: current date and time" icon="clock">
+    Gives the voice agent the current date and time during the call.
+
+    | Field | Dashboard | Rule |
+    | --- | --- | --- |
+    | `name` | **Tool Name** | Required |
+    | `description` | **Tool Description** | Optional |
+    | `timezone` | **Timezone** | Default `Europe/Berlin` |
+
+    - The time zone takes an IANA name such as `America/New_York`.
+    - The result is ISO 8601 with the UTC offset. The number of fraction digits varies:
+
+    ```text inline
+    2026-11-03T14:42:17.512+01:00
+    ```
+  </Accordion>
+
+  <Accordion title="stt_query: read the last caller message" icon="flask" className="ds-experimental">
+    <Experimental />
+
+    Lets the voice agent read a speech-to-text transcript of the caller's last message, for example to check a spelled name.
+
+    | Field | Rule |
+    | --- | --- |
+    | `name` | Optional |
+    | `description` | Optional |
+
+    - An empty field uses the built-in default.
+  </Accordion>
+
+  <Accordion title="think: reason before answering" icon="brain" className="ds-experimental">
+    <Experimental />
+
+    Lets the voice agent run a hidden reasoning step before it answers. The caller does not hear it.
+
+    | Field | Rule |
+    | --- | --- |
+    | `name` | Optional |
+    | `description` | Optional |
+
+    - An empty field uses the built-in default.
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <BuiltInToolNeverTriggers />
+
+  <TransferFails />
+</AccordionGroup>

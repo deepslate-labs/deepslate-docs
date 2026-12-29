@@ -1,0 +1,13 @@
+<Accordion title="Your tool webhook gets requests without your headers" icon="key">
+  For webhook and MCP tools created through the REST API, the platform stores headers only as a list of name and value pairs. It accepts a JSON object with status 200 but drops the headers, and an update without headers deletes them.
+
+  1. Fetch the voice agent. If the tool lists no headers, the platform did not store them.
+  2. Send the headers as a list of name and value pairs, as below.
+  3. Include them in every update request, not only when you create the tool.
+
+  ```json inline wrap
+  "headers": [{ "name": "Authorization", "value": "Bearer YOUR_TOKEN" }]
+  ```
+
+  To check, fetch the voice agent again. The tool lists your headers.
+</Accordion>

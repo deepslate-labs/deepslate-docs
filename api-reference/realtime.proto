@@ -616,17 +616,15 @@ message ConversationQueryResult {
 /*
  * Sent by the client to ping corvidae.
  *
- * This can be used to keep the session alive if no other packets are being
- * sent, or to measure round-trip latency.
+ * This can be used to keep the session alive while the user is silent, or to
+ * measure round-trip latency.
  *
  * As a special case this packet is allowed to be sent before a session is initialized.
  *
- * Corvidae does not require you to send this packet as long as other packets are flowing
- * continuously. Typically (depending on the deployment) a session times out after 30 seconds
- * of not receiving any packets (a silent audio stream still counts as activity, as
- * it sends packets). If you want to make sure that the connection is never dropped, send
- * a Ping unconditionally every 10 seconds (or less, depending on the deployment) to keep
- * the session alive.
+ * A session times out when the client is inactive for the idle timeout, which depends on the
+ * speech model. Detected speech counts as activity, but a silent audio stream does not. If you
+ * want to make sure that the session is never closed as idle, send a Ping unconditionally every
+ * 10 seconds to keep it alive.
  */
 message Ping {}
 

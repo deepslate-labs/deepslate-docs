@@ -1,0 +1,26 @@
+<Accordion title="The agent reacts to background noise" icon="volume-high">
+  Several things can cause this. Play the session's recording and compare it with the transcript.
+
+  | What you hear | Likely cause | Try this |
+  | --- | --- | --- |
+  | Clicks, hum or short sounds | Detection too sensitive | Settings below |
+  | Other people or a TV talking | Real speech is detected | Reduce it at the source |
+  | Nothing matching the transcript | Transcription invented words | Settings below |
+
+  On `{{defaultSpeechModel}}`, try a start duration of {{vadStartDurationStartSeconds}} seconds and a confidence threshold of {{vadConfidenceThresholdStart}}. These are starting points, so test and adjust them.
+
+  | Where | Setting |
+  | --- | --- |
+  | Dashboard | **Speech Start Duration (s)** |
+  | Dashboard | **Confidence Threshold** |
+  | REST API | `parameters.vad.startDuration` |
+  | REST API | `parameters.vad.confidenceThreshold` |
+  | Realtime API | `start_duration` |
+  | Realtime API | `confidence_threshold` |
+
+  In the dashboard, open the **Models** tab, then **Advanced Settings**.
+
+  On `{{previewSpeechModel}}` these settings have no effect by default.
+
+  To check, place a test call with background noise and stay silent. Compare how often the agent reacts before and after the change.
+</Accordion>

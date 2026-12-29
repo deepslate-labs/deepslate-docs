@@ -1,0 +1,148 @@
+---
+title: "Connect a Phone Number"
+description: "Bring your SIP trunk number so voice agents answer and place calls."
+type: "how-to"
+keywords:
+  - "SIP"
+  - "SIP trunk"
+  - "sipgate"
+  - "phone number"
+  - "SIP credentials"
+  - "registration"
+  - "TLS"
+  - "SRTP"
+  - "Voicebot"
+  - "Telefonbot"
+  - "KI-Telefonassistent"
+  - "bot"
+  - "Rufnummer"
+  - "Telefonnummer"
+  - "SIP-Trunk"
+  - "Zugangsdaten"
+---
+
+import InboundCallNotAnswered from "/snippets/troubleshooting/inbound-call-not-answered.mdx";
+import OutboundCallerNumberNotShown from "/snippets/troubleshooting/outbound-caller-number-not-shown.mdx";
+import SipConnectionTestFails from "/snippets/troubleshooting/sip-connection-test-fails.mdx";
+import { Endpoint } from "/snippets/endpoint.jsx";
+
+The platform reaches your phone number by registering at your SIP provider with a username and password. Calls in both directions then run through that registration.
+
+## Prerequisites
+
+- A SIP trunk account with at least one phone number. The platform registers with a username and password; it has no IP-based trunk mode.
+
+Connect the number first. You assign it later, when you create the voice agent in [Answer Calls](/platform/answer-calls) or [Place Calls](/platform/place-calls).
+
+## Connect the number
+
+<Tabs>
+  <Tab title="Dashboard">
+    <Steps>
+      <Step title="Add the SIP credentials">
+        In the sidebar, click **Telephony (SIP)**, then click **SIP Credentials**. The dashboard recommends a provider:
+
+        > For guaranteed compatibility, we recommend sipgate trunking. Other SIP providers may also work but are not officially supported by us.
+
+        Other providers can work if they offer registration with username and password. Fill in the values from your provider:
+
+        | Field | Value |
+        | --- | --- |
+        | **Hostname** | SIP server |
+        | **Port** | SIP port, default 5060 |
+        | **Username** | account username |
+        | **Password** | account password |
+        | **Transport** | UDP, TCP or TLS |
+        | **Outbound Proxy** | only if required |
+        | **Max. concurrent outbound calls** | default 10 |
+
+        If you choose TLS, the call audio is encrypted with SRTP. Click **Test connection** to check that the platform can register.
+
+        These values work for sipgate trunking:
+
+        | Field | sipgate value |
+        | --- | --- |
+        | **Hostname** | `sipconnect.sipgate.de` |
+        | **Port** | `5060` |
+        | **Transport** | UDP |
+      </Step>
+      <Step title="Add the phone number">
+        Under **SIP Phone Numbers**, click **Add Number**, enter the number in **Number** and click **Apply**. Then save the credentials.
+
+        Save the number exactly as your provider sends it on incoming calls. The platform converts nothing. For sipgate trunking, use the form that starts with 0049, without spaces:
+
+        ```text inline
+        004930123456
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="REST API">
+    <Steps>
+      <Step title="Test and create the SIP credentials">
+        Test the credentials with this body. The response field `successful` is `true` if the platform could register.
+
+        <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials/validate" href="/api-reference/sip-credentials/validate" />
+
+        ```json
+        {
+          "hostname": "sip.example.com",
+          "port": 5060,
+          "username": "YOUR_SIP_USERNAME",
+          "password": "YOUR_SIP_PASSWORD",
+          "transport": "udp"
+        }
+        ```
+
+        Send the same body to create the credentials.
+
+        <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials" href="/api-reference/sip-credentials/create" />
+
+        `transport` accepts `udp`, `tcp` or `tls`; the platform treats any other value as UDP. TLS encrypts the call audio with SRTP. The optional field `maxAgentTasks` limits concurrent outbound calls through these credentials and defaults to 10. sipgate trunking is the officially supported provider; other providers can work if they offer registration with username and password.
+      </Step>
+      <Step title="Add the phone number">
+        Add the number with this body. The platform stores `phoneNumber` exactly as given and converts nothing.
+
+        <Endpoint method="POST" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sip/credentials/{sipCredentialsId}/phone-numbers" href="/api-reference/sip-numbers/create" />
+
+        ```json inline
+        { "phoneNumber": "004930123456" }
+        ```
+
+        Use the format your provider sends on incoming calls. For sipgate trunking, that is the form that starts with 0049. The response holds the `id` you later set as `telephoneNumberId` on the voice agent.
+      </Step>
+    </Steps>
+
+    Reference: [Create SIP credentials](/api-reference/sip-credentials/create), [Create a SIP phone number](/api-reference/sip-numbers/create).
+  </Tab>
+</Tabs>
+
+## Check the connection
+
+**Test connection** (REST: `successful: true`) shows that the platform can register with your provider. The platform offers these audio codecs to your provider:
+
+```text inline
+PCMU  PCMA  G.722  Opus
+```
+
+The credentials register only while one of their numbers is assigned to a voice agent. Assign the number next:
+
+<Columns cols={2}>
+  <Card title="Answer Calls" icon="phone-arrow-down-left" href="/platform/answer-calls">
+    Set up the inbound voice agent.
+  </Card>
+
+  <Card title="Place Calls" icon="phone-arrow-up-right" href="/platform/place-calls">
+    Plan outbound calls from your number.
+  </Card>
+</Columns>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <SipConnectionTestFails />
+
+  <InboundCallNotAnswered />
+
+  <OutboundCallerNumberNotShown />
+</AccordionGroup>

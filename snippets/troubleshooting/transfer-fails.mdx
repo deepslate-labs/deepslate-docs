@@ -1,0 +1,22 @@
+<Accordion title="A transfer does not connect" icon="share">
+  For a transfer, the platform places a second call to the target through your own SIP trunk. Open the session on the **Sessions** page and read the result of the transfer tool.
+
+  | Tool result | Likely cause | Try this |
+  | --- | --- | --- |
+  | No tool call | Agent did not use the tool | Check the tool's description |
+  | Could not be started | Web test or Realtime API session | Test on a phone call |
+  | Declined or ended | Target or provider refused | See below |
+  | Nobody answered | Target picks up too late | Raise the redirect timeout |
+  | Ended before connecting | Target unreachable or platform fault | Check the target, retry |
+
+  If the call was declined, call the target from a normal phone. Also ask your provider whether your trunk allows two calls at once.
+
+  The redirect timeout on the tool accepts {{transferTimeoutMinSeconds}} to {{transferTimeoutMaxSeconds}} seconds. The platform dials the target exactly as entered, in one of these forms:
+
+  ```text
+  004930123456
+  sip:support@example.com
+  ```
+
+  To check, call the agent from a phone and ask for a transfer. The target rings, and you are connected once it picks up.
+</Accordion>

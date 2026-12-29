@@ -1,0 +1,26 @@
+<Accordion title="call_concluded fails for long calls, short calls arrive" icon="weight-hanging">
+  Long calls make larger requests that can take longer to process. Open the failed delivery on the session's **Webhooks** tab.
+
+  | What you see | Likely cause | Fix |
+  | --- | --- | --- |
+  | Status `413` or a size error | Request body too large | Shrink the request |
+  | Timeout, no status | Receiver too slow | Respond first, process later |
+
+  The platform waits {{hookResponseTimeoutSeconds}} seconds for your response.
+
+  With **Include Audio** on, the request carries audio as Base64, including the recording if **Record calls** is on. To shrink it:
+
+  1. Open the voice agent and edit its call_concluded event hook.
+  2. Switch off **Include Audio** and save.
+  3. Download the recording from the URL in `stereoRecordingUrl`, with your API key.
+
+  In the REST API, set this in the hook parameters:
+
+  ```json inline
+  "includeAudio": false
+  ```
+
+  Long transcripts alone can exceed a small limit, so also check the body size limit of your server and proxy.
+
+  To check, make a test call of comparable length and confirm delivery on the **Webhooks** tab.
+</Accordion>

@@ -1,11 +1,19 @@
 ---
-title: 'Execute Agent Task'
-openapi: 'POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents/{agentId}/tasks/{taskId}/execute'
+title: "Execute Agent Task (deprecated)"
+sidebarTitle: "Execute Agent Task (deprecated)"
+openapi: "POST /api/v1/vendors/{vendorId}/organizations/{organizationId}/agents/{agentId}/tasks/{taskId}/execute"
 deprecated: true
+# Platform bug PLT-631: the header should not be needed. Remove this note when fixed.
 ---
 
 <Warning>
-Agent tasks are deprecated. Use [planned sessions](/api-reference/sessions-planned/list) instead. A task ID is the same ID as the planned session ID.
+  Agent tasks are deprecated. Use [planned sessions](/api-reference/sessions-planned/list) instead. A task ID is the same ID as the planned session ID.
 
-To queue an existing plan, call [Update Planned Session](/api-reference/sessions-planned/update) with `"state": "PLANNED"`. `PUT` replaces the plan, so send its current `agentId`, `targetNumber`, `timezone`, call window, `onlyWeekdays`, and `parameters` too. Other omitted fields reset to their defaults, and an omitted `parameters` deletes all stored values. An omitted or `null` `state` keeps the current state. A plan that already has a linked session is not dialed again.
+  To queue an existing plan, call [Update Planned Session](/api-reference/sessions-planned/update) with `"state": "PLANNED"`. `PUT` replaces the plan, so send its current `agentId`, `targetNumber`, `timezone`, call window, `onlyWeekdays`, and `parameters` too. Other omitted fields reset to their defaults, and an omitted `parameters` deletes all stored values. An omitted or `null` `state` keeps the current state. A plan that already has a linked session is not dialed again.
 </Warning>
+
+This request needs a content type header, even without a body. If the header is missing, the platform returns `415`.
+
+```text inline
+Content-Type: application/json
+```
