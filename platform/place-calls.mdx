@@ -216,13 +216,16 @@ The per-credentials limit is `maxAgentTasks` in the API. Inbound calls, outbound
 
 ## Check the result
 
-Once dialing starts, the planned call shows **Executed** and a **Linked Session**. The call appears as an outbound call on the **Sessions** page.
+<Tabs>
+  <Tab title="Dashboard">
+    Once dialing starts, the planned call shows **Executed** and a **Linked Session**. The call appears as an outbound call on the **Sessions** page.
+  </Tab>
+  <Tab title="REST API">
+    Read the plan with this request. Once dialing starts, `linkedSessionId` holds the id of the call's session.
 
-<Visibility for="agents">
-  Read the plan with this request. Once dialing starts, `linkedSessionId` holds the id of the call's session.
-
-  <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}" href="/api-reference/sessions-planned/get" />
-</Visibility>
+    <Endpoint method="GET" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/sessions-planned/{planId}" href="/api-reference/sessions-planned/get" />
+  </Tab>
+</Tabs>
 
 If the session ended as **Failed**, check the provider's final SIP status in the session's SIP timeline. You can also use [Get Session SIP Timeline](/api-reference/sessions/sip-timeline). See [call event triggers](/api-reference/call-event-hooks#hook-types) to determine which events to expect.
 

@@ -100,9 +100,7 @@ Your organization runs at most {{defaultConcurrencyLimit}} sessions at once by d
 
 At the limit, the platform rejects a new inbound call as busy. There is no queue, so the caller has to call again.
 
-<Visibility for="humans">
-  In the sidebar, click **Organization** and open the **Billing** tab. Your limit is in the column **Concurrent**. A dashboard notification tells you how many sessions the limit rejected in the last {{concurrencyNoticeDays}} days.
-</Visibility>
+In the sidebar, click **Organization** and open the **Billing** tab. Your limit is in the column **Concurrent**. A dashboard notification tells you how many sessions the limit rejected in the last {{concurrencyNoticeDays}} days.
 
 To raise the limit, write to {{supportEmail}}.
 
@@ -110,16 +108,14 @@ To raise the limit, write to {{supportEmail}}.
 
 A browser test call talks to the inbound voice agent through your microphone. It needs no phone number. If the concurrency limit is reached, the test call does not start.
 
-<Visibility for="humans">
-  <Steps>
-    <Step title="Open the voice agent">
-      In the sidebar, click **Bots** and open a saved inbound voice agent.
-    </Step>
-    <Step title="Start the test call">
-      Click **Test Bot** and allow microphone access. The test uses the last saved version of the voice agent.
-    </Step>
-  </Steps>
-</Visibility>
+<Steps>
+  <Step title="Open the voice agent">
+    In the sidebar, click **Bots** and open a saved inbound voice agent.
+  </Step>
+  <Step title="Start the test call">
+    Click **Test Bot** and allow microphone access. The test uses the last saved version of the voice agent.
+  </Step>
+</Steps>
 
 ## Check the result
 
