@@ -370,6 +370,7 @@ This client streams a recorded question and saves the spoken reply. It needs the
             listener=listener,
         )
         session.start()
+        await asyncio.sleep(0)  # let the session start connecting, or it can lose the sample rate
         while not (session.session_initialized or listener.done.is_set()):
             await stream(session, bytes(PACKET_BYTES))
         if session.session_initialized:

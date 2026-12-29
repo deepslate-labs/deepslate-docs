@@ -16,6 +16,8 @@
   --ds-accent-tint: rgb(0 153 154 / 0.08);
   --ds-accent-stroke: rgb(0 128 129 / 0.32);
   --ds-veil: rgb(10 18 19 / 0.035);
+  --ds-control: var(--ds-box);
+  --ds-control-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
   --ds-btn: #006668;
   --ds-btn-ink: #ffffff;
   --ds-backdrop: color-mix(in srgb, var(--ds-page) 60%, transparent);
@@ -63,6 +65,7 @@ html.dark {
   --ds-accent-tint: rgb(63 196 191 / 0.1);
   --ds-accent-stroke: rgb(63 196 191 / 0.34);
   --ds-veil: rgb(255 255 255 / 0.035);
+  --ds-control: rgb(255 255 255 / 0.03);
   --ds-btn: #3fc4bf;
   --ds-btn-ink: #04201f;
   --ds-backdrop: rgb(0 0 0 / 0.55);
@@ -142,11 +145,8 @@ body {
   font-weight: 400;
 }
 [data-layout-item="search-entry"][data-variant="tertiary"] {
-  background-color: var(--ds-box);
-  box-shadow: inset 0 0 0 1px var(--ds-stroke), 0 1px 2px rgb(0 0 0 / 0.04);
-}
-html.dark [data-layout-item="search-entry"][data-variant="tertiary"] {
-  background-color: rgb(255 255 255 / 0.03);
+  background-color: var(--ds-control);
+  box-shadow: inset 0 0 0 1px var(--ds-stroke), var(--ds-control-shadow);
 }
 [data-layout-item="search-entry"] kbd {
   border-radius: 3px;
@@ -426,16 +426,13 @@ h2 > [data-layout-item="sidebar-group-trigger"] {
   border-radius: var(--ds-r-md);
 }
 [data-layout-item="page-actions"]::after {
-  box-shadow: inset 0 0 0 1px var(--ds-stroke), 0 1px 2px rgb(0 0 0 / 0.04);
+  box-shadow: inset 0 0 0 1px var(--ds-stroke), var(--ds-control-shadow);
 }
 [data-layout-item="page-actions"] > button {
-  background-color: var(--ds-box);
+  background-color: var(--ds-control);
   color: var(--ds-text-muted);
   font-weight: 400;
   transition: background-color var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease);
-}
-html.dark [data-layout-item="page-actions"] > button {
-  background-color: rgb(255 255 255 / 0.03);
 }
 [data-layout-item="page-actions"] > button svg {
   color: currentColor;
@@ -478,15 +475,12 @@ html.dark [data-layout-item="page-actions"] > button {
 }
 /* The language and response status dropdowns take the Copy page colours. */
 button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]) {
-  background-color: var(--ds-box);
+  background-color: var(--ds-control);
   color: var(--ds-text-muted);
   transition: background-color var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease);
 }
-html.dark button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]) {
-  background-color: rgb(255 255 255 / 0.03);
-}
 button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"])::after {
-  box-shadow: inset 0 0 0 1px var(--ds-stroke), 0 1px 2px rgb(0 0 0 / 0.04);
+  box-shadow: inset 0 0 0 1px var(--ds-stroke), var(--ds-control-shadow);
 }
 button:is([data-component-item="code-block-language-select"], [data-component-item="select-trigger"]) :is(svg, [data-component-item$="select-icon"]) {
   color: currentColor;
