@@ -39,7 +39,7 @@ These limits apply on both speech models unless an entry names one.
 
 <AccordionGroup>
   <Accordion title="Idle timeout" icon="hourglass-end">
-    A session ends when your client is inactive for the idle timeout. On `{{defaultSpeechModel}}`, any audio counts as activity. On `{{previewSpeechModel}}`, detected speech counts and silence does not. A WebSocket ping frame never counts. A ping message every {{pingIntervalSeconds}} seconds keeps the session open, also while audio streams.
+    A session ends when your client is inactive for the idle timeout. Detected speech counts as activity; streaming silence does not. A WebSocket ping frame never counts. A ping message every {{pingIntervalSeconds}} seconds keeps the session open, also while audio streams.
 
     ```json inline
     { "ping": {} }

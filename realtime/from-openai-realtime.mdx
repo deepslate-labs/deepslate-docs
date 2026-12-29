@@ -41,7 +41,7 @@ Choose the path that matches your current client. For a WebSocket client, map yo
 ## Prerequisites
 
 - An API key, your vendor id and your organization id from **API Keys** in the dashboard, as in [Realtime API Quickstart](/intro/quickstart-realtime-api).
-- The **Voice ID** of the voice your agent speaks with, from **Voices**. See [Choose a Voice](/platform/voices).
+- The **Voice ID** of a Deepslate voice or your clone, from **Voices**. See [Choose a Voice](/platform/voices).
 
 The Deepslate SDKs and plugins read the credentials from these environment variables:
 
@@ -69,6 +69,8 @@ The OpenAI events a typical client uses map to Deepslate messages. Your client s
 | `conversation.item.create` with `function_call_output` | `ToolCallResponse` | reply follows without `response.create` |
 | `conversation.item.truncate` | `PlaybackPositionReport` | optional |
 | `response.create` | `TriggerInference` | meant for the greeting |
+
+Set the mode of every `UserInput` to `IMMEDIATE`, for audio and for text. Without it, the input starts no reply.
 
 The protocol has no message for `response.cancel`. To send OpenAI's 24 kHz PCM audio, declare a sample rate of 24000 Hz and the signed 16-bit format in the input audio line.
 
@@ -183,10 +185,10 @@ The swap replaces the model passed to `AgentSession`. Instructions and function 
     ```
   </Tab>
   <Tab title="Node.js">
-    Install the Deepslate plugin. It supports `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}, so pin that version:
+    Install the Deepslate plugin. It needs Node.js {{livekitMinNodeVersion}} or later and `@livekit/agents` {{livekitAgentsNodeMinVersion}} or later:
 
     ```bash inline wrap
-    npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
+    npm install @deepslate-labs/livekit @livekit/agents @livekit/rtc-node
     ```
 
     Before, with the OpenAI plugin:

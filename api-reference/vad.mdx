@@ -96,7 +96,7 @@ Carries audio in the `input_audio_line` format. Field numbers 2 and 4 are reserv
 | `audio_data` | [AudioData](#audiodata) | `oneof input`; audio |
 
 ```json inline wrap
-{ "userInput": { "packetId": 42, "audioData": { "data": "<pcm-bytes>" } } }
+{ "userInput": { "packetId": 42, "audioData": { "data": "AAABAP7/AgA=" } } }
 ```
 
 ## Server-to-client messages
@@ -182,6 +182,8 @@ Format of raw PCM audio. All input is resampled to 16 kHz mono before detection.
 | --- | --- | --- |
 | `data` | bytes | PCM in the line's format |
 
+In the JSON form, `data` is Base64; binary clients send the raw bytes.
+
 ### Duration
 
 | Field | Type | Description |
@@ -209,10 +211,10 @@ The detector debounces each frame through four states. A frame is above the thre
 stateDiagram-v2
     [*] --> SILENCE
     SILENCE --> SPEECH_STARTING : frame above threshold
-    SPEECH_STARTING --> SPEECH : start_duration reached
+    SPEECH_STARTING --> SPEECH : frame above threshold, start_duration reached
     SPEECH_STARTING --> SILENCE : frame below threshold
     SPEECH --> SPEECH_ENDING : frame below threshold
-    SPEECH_ENDING --> SILENCE : stop_duration reached
+    SPEECH_ENDING --> SILENCE : frame below threshold, stop_duration reached
     SPEECH_ENDING --> SPEECH : frame above threshold
 ```
 

@@ -10,7 +10,7 @@ Source of the Deepslate documentation available at [docs.deepslate.eu](https://d
 
 ## Run locally
 
-Requires Node.js 22 or 24 and [pnpm](https://pnpm.io).
+Requires Node.js 22.20 to 24 and [pnpm](https://pnpm.io).
 
 ```bash
 git clone https://github.com/deepslate-labs/deepslate-docs.git

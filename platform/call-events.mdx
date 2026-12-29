@@ -63,7 +63,7 @@ Choose which [call events](/api-reference/call-event-hooks#hook-types) your endp
         Add one entry per event, as in the example below. See [hook configuration](/api-reference/call-event-hooks#hook-configuration) for the fields and defaults.
       </Step>
       <Step title="Write the whole voice agent back">
-        Send the complete voice agent object. The update deletes any hooks you omit. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
+        Send the complete object from `data` in the response, without the response envelope. The update deletes any hooks you omit. See [Update Inbound Voice Agent](/api-reference/assistants/update) and [Update Outbound Voice Agent](/api-reference/agents/update).
       </Step>
     </Steps>
 

@@ -93,7 +93,7 @@ For spoken replies, set the voice in `tts_configuration`. See [Choose a Voice](/
 
 ## Send audio
 
-Stream the caller's audio as `UserInput` messages in the input format you configured. Each message carries raw PCM bytes in `audio_data`; the JSON form shows them base64-encoded:
+Stream the caller's audio as `UserInput` messages in the input format you configured. Each message carries raw PCM bytes in `audio_data`; the JSON form shows them base64-encoded. Set the mode to `IMMEDIATE`; without it, the audio starts no reply:
 
 ```json inline wrap
 { "userInput": { "packetId": "1", "mode": "IMMEDIATE", "audioData": { "data": "AAABAP7/AgA=" } } }
@@ -204,7 +204,7 @@ Every error ends the session. The protocol has no way to resume a session, so yo
 
 ## Send audio instead of text
 
-This client streams a recorded question and saves the spoken reply. It needs a voice id from **Voices** in the dashboard and a file `question.wav` with a short spoken question in 16 kHz mono signed 16-bit PCM. Save the code in the same directory as the WAV file and replace `YOUR_VOICE_ID`:
+This client streams a recorded question and saves the spoken reply. It needs the voice id of a Deepslate voice or your clone, from **Voices** in the dashboard, and a file `question.wav` with a short spoken question in 16 kHz mono signed 16-bit PCM. Save the code in the same directory as the WAV file and replace `YOUR_VOICE_ID`:
 
 <Tabs>
   <Tab title="Node.js">
@@ -219,8 +219,13 @@ This client streams a recorded question and saves the spoken reply. It needs a v
 
     function readPcm(path) {
       const wav = readFileSync(path);
-      const data = wav.indexOf("data");
-      return wav.subarray(data + 8, data + 8 + wav.readUInt32LE(data + 4));
+      let chunk = 12;
+      let size = wav.readUInt32LE(chunk + 4);
+      while (wav.toString("latin1", chunk, chunk + 4) !== "data") {
+        chunk += 8 + size + (size % 2);
+        size = wav.readUInt32LE(chunk + 4);
+      }
+      return wav.subarray(chunk + 8, chunk + 8 + size);
     }
 
     function writeWav(path, pcm, sampleRate, channels) {
@@ -268,20 +273,23 @@ This client streams a recorded question and saves the spoken reply. It needs a v
       process.exitCode = 1;
     });
 
-    session.start();
-
     const speech = readPcm("question.wav");
     const silence = Buffer.alloc(SAMPLE_RATE * 2);
-    for (const pcm of [speech, silence]) {
-      for (let offset = 0; offset < pcm.length; offset += PACKET_BYTES) {
-        await session.sendAudio(
-          pcm.subarray(offset, offset + PACKET_BYTES),
-          SAMPLE_RATE,
-          1,
-        );
-        await sleep(20);
+    session.once("sessionInitialized", async () => {
+      for (const pcm of [speech, silence]) {
+        for (let offset = 0; offset < pcm.length; offset += PACKET_BYTES) {
+          await session.sendAudio(
+            pcm.subarray(offset, offset + PACKET_BYTES),
+            SAMPLE_RATE,
+            1,
+          );
+          await sleep(20);
+        }
       }
-    }
+    });
+
+    session.start();
+    await session.sendAudio(Buffer.alloc(PACKET_BYTES), SAMPLE_RATE, 1);
     ```
 
     ```bash inline
@@ -360,7 +368,10 @@ This client streams a recorded question and saves the spoken reply. It needs a v
             listener=listener,
         )
         session.start()
-        await stream(session, speech + bytes(SAMPLE_RATE * 2))
+        while not (session.session_initialized or listener.done.is_set()):
+            await stream(session, bytes(PACKET_BYTES))
+        if session.session_initialized:
+            await stream(session, speech + bytes(SAMPLE_RATE * 2))
         await listener.done.wait()
         await session.close()
 
@@ -374,7 +385,7 @@ This client streams a recorded question and saves the spoken reply. It needs a v
   </Tab>
 </Tabs>
 
-The client sends 20 ms packets at real time, then one second of silence so that the speech model detects the end of the question. The reply audio arrives in the input format and lands in `reply.wav`:
+The SDKs drop audio that you send while they connect. The client therefore opens the session with silence and sends the recording once the session is ready. It sends 20 ms packets at real time, then one second of silence so that the speech model detects the end of the question. The reply audio arrives in the input format and lands in `reply.wav`:
 
 ```text Output
 The capital of France is Paris.

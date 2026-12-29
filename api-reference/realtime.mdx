@@ -125,7 +125,7 @@ Carries caller audio or text. Audio must match `input_audio_line`.
 Any numbering scheme works for `packet_id`, including random values.
 
 ```json inline wrap
-{ "userInput": { "packetId": 42, "mode": "IMMEDIATE", "audioData": { "data": "<pcm-bytes>" } } }
+{ "userInput": { "packetId": 42, "mode": "IMMEDIATE", "audioData": { "data": "AAABAP7/AgA=" } } }
 ```
 
 ### UpdateToolDefinitionsRequest
@@ -206,7 +206,7 @@ Speaks text with the configured voice, without the speech model. On `{{defaultSp
 | `include_in_history` | bool | `false` marks it ephemeral |
 | `uninterruptable` | bool | Plays to the end |
 
-An ephemeral text is spoken, but the speech model does not know it was said.
+An ephemeral text is spoken, but the speech model does not know it was said. The server drops caller speech and text input that finish while an uninterruptable text plays.
 
 ```json inline wrap
 { "directSpeech": { "text": "This call is answered by an AI assistant.", "includeInHistory": true, "uninterruptable": true } }
@@ -306,7 +306,7 @@ Audio of a reply in the `output_audio_line` format, only with a voice configured
 
 ### ModelSpeechProgress
 
-Text of a reply paced to playback, so it shows what the caller has heard. The `text` values of one turn, joined in order, equal its `ModelTextFragment` text.
+Text of a reply paced to playback, so it shows what the caller has heard. The `text` values of one turn, joined in order, are a prefix of its generated text. After an interruption, the prefix can stay shorter than the generated text; the final [TurnSnapshot](#turnsnapshot) holds the turn's content.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -478,6 +478,8 @@ Samples of every format are little-endian.
 | --- | --- | --- |
 | `data` | bytes | PCM in the line's format |
 
+In the JSON form, `data` is Base64; binary clients send the raw bytes.
+
 ### TextData
 
 | Field | Type | Description |
@@ -536,7 +538,7 @@ The preview model ignores `temperature` by default. See [experiment keys on the 
 | Value | No. | Description |
 | --- | --- | --- |
 | `NO_TRIGGER` | 0 | Starts no reply |
-| `QUEUE` | 1 | Reply after the current one |
+| `QUEUE` | 1 | Reply after the current one, or now if idle |
 | `IMMEDIATE` | 2 | Interrupts and replies now |
 
 ### ToolDefinition

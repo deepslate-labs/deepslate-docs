@@ -85,6 +85,8 @@ Every payload starts with these fields. A top-level field without a value is lef
 | Inbound | Session id, equal to `sessionId` |
 | Outbound | Planned call id |
 
+Dashboard test calls exist only for inbound voice agents, so each one has its own `callId`.
+
 ### Transport object
 
 A test call from the dashboard has the type `websocket` and no numbers.
@@ -201,7 +203,7 @@ The platform sends the payload as a JSON body with `Content-Type: application/js
 
 Return a 2xx response within the response timeout, then run slower work. The platform also counts a redirect such as `302` as delivered.
 
-The first retry waits {{hookRetryFirstDelayMinutes}} minute, and the wait doubles up to {{hookRetryMaxDelayHours}} hours. All waits, in minutes, add up to about {{hookRetryWindowDays}} days:
+The first two retries wait {{hookRetryFirstDelayMinutes}} minute each, then the wait doubles up to {{hookRetryMaxDelayHours}} hours. All waits, in minutes, add up to about {{hookRetryWindowDays}} days:
 
 ```text
 1, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024,

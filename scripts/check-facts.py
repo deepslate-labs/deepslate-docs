@@ -64,14 +64,15 @@ HAND_TYPED = {
     "sdkMinPythonVersion": [r"Python:? (version )?3\.10\b"],
     "pipecatMinPythonVersion": [r"Python:? (version )?3\.11\b"],
     "livekitAgentsMinVersion": [r"\b1\.7\.1\b"],
-    "livekitAgentsMaxVersion": [r"@livekit/agents@1\.9\.0", r"\bto 1\.9\.0\b"],
+    "livekitAgentsNodeMinVersion": [r"\b1\.12\.1\b"],
+    "livekitMinNodeVersion": [r"Node\.js:? (version )?22\b"],
     "pipecatMinVersion": [r"Pipecat 1\.13\b", r"pipecat-ai\S*>=1\.13\b"],
 }
 
 VARIABLE_USE = re.compile(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")
 LINK_TARGET = re.compile(r"\]\([^)]*\)|href=\"[^\"]*\"")
 INLINE_CODE = re.compile(r"`[^`]*`")
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 
 def page_lines(path):
@@ -84,13 +85,17 @@ def page_lines(path):
             raise SystemExit(f"{path}: frontmatter is not closed")
         start = closing + 1
 
-    in_fence = False
+    opener = None
     for index in range(start, len(lines)):
         text = lines[index]
-        if FENCE.match(text):
-            in_fence = not in_fence
+        fence = FENCE.match(text)
+        if fence and opener is None:
+            opener = fence[1]
             continue
-        yield index + 1, text, in_fence
+        if fence and fence[1].startswith(opener) and not fence[2].strip():
+            opener = None
+            continue
+        yield index + 1, text, opener is not None
 
 
 def main():

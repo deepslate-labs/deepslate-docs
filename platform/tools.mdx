@@ -60,10 +60,10 @@ The voice agent uses the tool from its next call.
         For an outbound voice agent, use the `agents` resource instead.
       </Step>
       <Step title="Add the tool to extensions">
-        Append an item like the one below to `extensions`. The update creates items without an `id`. Configure a secret header that your endpoint checks.
+        In the response, `data` holds the voice agent. Append an item like the one below to its `extensions`. Keep the `id` of existing items; the update creates items without one. Configure a secret header that your endpoint checks.
       </Step>
       <Step title="Write the voice agent back">
-        Send the whole body back. The list you send replaces the stored tools, so a tool you leave out is deleted.
+        Send the complete object from `data` as the request body, without the response envelope. The list you send replaces the stored tools, so a tool you leave out is deleted.
 
         <Endpoint method="PUT" path="/api/v1/vendors/{vendorId}/organizations/{organizationId}/assistants/{assistantId}" href="/api-reference/assistants/update" />
       </Step>
@@ -176,10 +176,10 @@ An MCP tool gives the voice agent every tool exposed by your MCP server. The pla
         Use the reference for an [inbound voice agent](/api-reference/assistants/get) or an [outbound voice agent](/api-reference/agents/get).
       </Step>
       <Step title="Add the MCP tool">
-        Append the MCP item below to `extensions`. Use the Streamable HTTP endpoint as the server URL.
+        In the response, `data` holds the voice agent. Append the MCP item below to its `extensions`. Use the Streamable HTTP endpoint as the server URL.
       </Step>
       <Step title="Write the voice agent back">
-        Send the complete voice agent object to the [inbound update endpoint](/api-reference/assistants/update) or the [outbound update endpoint](/api-reference/agents/update). The update deletes any tools you omit.
+        Send the complete object from `data`, without the response envelope, to the [inbound update endpoint](/api-reference/assistants/update) or the [outbound update endpoint](/api-reference/agents/update). The update deletes any tools you omit.
       </Step>
     </Steps>
 

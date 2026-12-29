@@ -19,6 +19,16 @@
   --ds-btn: #006668;
   --ds-btn-ink: #ffffff;
   --ds-backdrop: color-mix(in srgb, var(--ds-page) 60%, transparent);
+  --ds-method-get-bg: var(--surface-special-teal);
+  --ds-method-get-ink: var(--text-special-teal);
+  --ds-method-post-bg: var(--surface-special-sky);
+  --ds-method-post-ink: var(--text-special-sky);
+  --ds-method-put-bg: var(--surface-special-plum);
+  --ds-method-put-ink: var(--text-special-plum);
+  --ds-method-patch-bg: var(--surface-special-violet);
+  --ds-method-patch-ink: var(--text-special-violet);
+  --ds-method-delete-bg: var(--surface-special-crimson);
+  --ds-method-delete-ink: var(--text-special-crimson);
   --ds-label-weight: 600;
   --ds-r-sm: 4px;
   --ds-r-md: 6px;
@@ -610,7 +620,8 @@ html.dark [data-layout-item="page-actions"] > button {
   box-shadow: none;
 }
 [data-component-item="card"]:has([data-component-item="card-link"]:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--ds-stroke-hover), 0 0 0 2px var(--ds-page), 0 0 0 4px var(--ds-accent-ui);
+  outline: 2px solid var(--ds-accent-ui);
+  outline-offset: 2px;
 }
 @media (hover: hover) {
   [data-component-item="card"]:has([data-component-item="card-link"]):hover {
@@ -683,10 +694,7 @@ html.dark [data-layout-item="page-actions"] > button {
   border-radius: var(--ds-r-lg);
   background: var(--ds-sunken);
   box-shadow: inset 0 0 0 1px var(--ds-stroke);
-  color: rgb(var(--gray-950));
-}
-html.dark [data-layout-item="article"] [data-component-item="code-block"] {
-  color: rgb(var(--gray-50));
+  color: var(--ds-text-strong);
 }
 [data-layout-item="article"] [data-component-item="code-block-card"] {
   border-radius: var(--ds-r-md);
@@ -1174,7 +1182,8 @@ section[data-component-part] > div:first-child > h4 {
   box-shadow: none;
 }
 [data-layout-item="article"] .ds-endpoint:has(a.ds-endpoint-link:focus-visible) {
-  box-shadow: inset 0 0 0 1px var(--ds-stroke-hover), 0 0 0 2px var(--ds-page), 0 0 0 4px var(--ds-accent-ui);
+  outline: 2px solid var(--ds-accent-ui);
+  outline-offset: 2px;
 }
 .ds-endpoint-copy {
   display: inline-flex;
@@ -1214,11 +1223,11 @@ section[data-component-part] > div:first-child > h4 {
   font-weight: 600;
   line-height: 1.25rem;
 }
-.ds-endpoint[data-method="get"] .ds-endpoint-method { background: var(--surface-special-teal); color: var(--text-special-teal); }
-.ds-endpoint[data-method="post"] .ds-endpoint-method { background: var(--surface-special-sky); color: var(--text-special-sky); }
-.ds-endpoint[data-method="put"] .ds-endpoint-method { background: var(--surface-special-plum); color: var(--text-special-plum); }
-.ds-endpoint[data-method="patch"] .ds-endpoint-method { background: var(--surface-special-violet); color: var(--text-special-violet); }
-.ds-endpoint[data-method="delete"] .ds-endpoint-method { background: var(--surface-special-crimson); color: var(--text-special-crimson); }
+.ds-endpoint[data-method="get"] .ds-endpoint-method { background: var(--ds-method-get-bg); color: var(--ds-method-get-ink); }
+.ds-endpoint[data-method="post"] .ds-endpoint-method { background: var(--ds-method-post-bg); color: var(--ds-method-post-ink); }
+.ds-endpoint[data-method="put"] .ds-endpoint-method { background: var(--ds-method-put-bg); color: var(--ds-method-put-ink); }
+.ds-endpoint[data-method="patch"] .ds-endpoint-method { background: var(--ds-method-patch-bg); color: var(--ds-method-patch-ink); }
+.ds-endpoint[data-method="delete"] .ds-endpoint-method { background: var(--ds-method-delete-bg); color: var(--ds-method-delete-ink); }
 .ds-endpoint-path {
   min-width: 0;
   overflow-x: auto;

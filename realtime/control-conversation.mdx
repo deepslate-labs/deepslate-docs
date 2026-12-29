@@ -52,7 +52,7 @@ await session.triggerInference(
 
 ## Send text instead of audio
 
-A `UserInput` can carry text in place of audio, for example for a chat window next to the call. Send the question below in an initialized session. The new reply starts immediately and interrupts any reply in progress.
+A `UserInput` can carry text in place of audio, for example for a chat window next to the call. Send the question below in an initialized session. The new reply starts immediately and interrupts any reply in progress. On the raw protocol, set the mode to `IMMEDIATE`; without it, the text starts no reply.
 
 <CodeGroup>
 

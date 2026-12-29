@@ -408,10 +408,6 @@
             "href": "/intro/troubleshooting"
           },
           {
-            "label": "Community Discord",
-            "href": "https://discord.gg/suNHQAhBhQ"
-          },
-          {
             "label": "Status",
             "href": "https://status.deepslate.eu"
           }
@@ -514,7 +510,8 @@
     "pipecatMinVersion": "1.13",
     "vadConcurrencyLimit": "100",
     "livekitAgentsMinVersion": "1.7.1",
-    "livekitAgentsMaxVersion": "1.9.0"
+    "livekitAgentsNodeMinVersion": "1.12.1",
+    "livekitMinNodeVersion": "22"
   },
   "description": "Developer documentation for Deepslate: speech-to-speech voice agents on the Opal speech models, through the platform, LiveKit, Pipecat or the Realtime API.",
   "redirects": [

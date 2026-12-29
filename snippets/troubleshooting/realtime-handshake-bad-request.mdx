@@ -10,8 +10,13 @@
 
   For retention headers:
 
-  1. Send `true` or `false` only.
-  2. To keep audio or chat history, also send `X-Deepslate-Retain-Zero-Data: false`.
+  1. Set each header to true or false, no other value.
+  2. To keep audio or chat history, also send this header:
+
+     ```text inline
+     X-Deepslate-Retain-Zero-Data: false
+     ```
+
   3. On `{{previewSpeechModel}}`, if you consented to training, leave out headers that limit retention.
 
   The URL ends in one of these paths:

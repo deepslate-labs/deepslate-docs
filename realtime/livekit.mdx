@@ -42,7 +42,7 @@ For a voice agent that Deepslate hosts, with its phone calls, use the [platform]
 ## Prerequisites
 
 - An API key, your vendor id and your organization id, as in [LiveKit Quickstart](/intro/quickstart-livekit).
-- Node.js: version {{sdkMinNodeVersion}} or later, with `@livekit/agents` {{livekitAgentsMinVersion}} to {{livekitAgentsMaxVersion}}. Later versions need `@livekit/rtc-node` 1.x, which the plugin does not support yet.
+- Node.js: version {{livekitMinNodeVersion}} or later, with `@livekit/agents` {{livekitAgentsNodeMinVersion}} or later.
 - Python: version {{sdkMinPythonVersion}} or later, with `livekit-agents` {{livekitAgentsMinVersion}} or later.
 
 ## Install the plugin
@@ -52,7 +52,7 @@ Install the plugin package for your language:
 <Tabs>
   <Tab title="Node.js">
     ```bash inline wrap
-    npm install @deepslate-labs/livekit @livekit/agents@{{livekitAgentsMaxVersion}} "@livekit/rtc-node@^0.13.34"
+    npm install @deepslate-labs/livekit @livekit/agents @livekit/rtc-node
     ```
   </Tab>
   <Tab title="Python">

@@ -137,6 +137,7 @@ This client offers one tool, asks a question that needs it, and closes the sessi
             self.done = asyncio.Event()
     
         async def on_tool_call(self, call_id, name, params, turn_id=None):
+            self.final_reply = False
             print(f"Tool call: {name} {params}")
             await self.session.send_tool_response(
                 call_id, find_slots(**params)
@@ -156,6 +157,10 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     
         async def on_error(self, category, message, trace_id):
             print(f"{category}: {message}")
+            self.done.set()
+    
+        async def on_fatal_error(self, e):
+            print(e)
             self.done.set()
     
     
@@ -207,6 +212,7 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     let answered = false;
     let finalReply = false;
     session.on("toolCall", async (callId, name, params) => {
+      finalReply = false;
       console.log(`Tool call: ${name} ${JSON.stringify(params)}`);
       await session.sendToolResponse(callId, {
         day: params.day,
@@ -223,6 +229,10 @@ This client offers one tool, asks a question that needs it, and closes the sessi
     session.on("error", async (category, message) => {
       console.error(`${category}: ${message}`);
       await session.close();
+    });
+    session.on("fatalError", (err) => {
+      console.error(err.message);
+      process.exitCode = 1;
     });
     
     await session.updateTools([findSlots]);
